@@ -1,0 +1,95 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
+`MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
+
+## [Não lançado]
+
+## [0.5.0] — 2026-12-19
+
+### Adicionado
+- Motor KV v11.3–v12: medidor de FPS, pré-comp em 4 níveis, preview leve, pré-comp vetorial, canvas com pranchetas (ADR-008).
+
+## [0.4.2] — 2026-12-18
+
+### Adicionado
+- Motor KV v11.2: fila de exportação.
+
+## [0.4.1] — 2026-12-18
+
+### Adicionado
+- Motor KV v11.1: pré-composição (composição dentro de composição) e painel Projeto.
+
+## [0.4.0] — 2026-12-18
+
+### Adicionado
+- Motor KV v11: composições com duração em segundos, timeline com camadas e entrada/saída, zoom no tempo, painel Efeitos, 16 modos de mesclagem.
+
+## [0.3.0] — 2026-12-18
+
+### Adicionado
+- Motor KV v10: várias pranchetas, barra de menus, projeto schema 8 com pranchetas.
+
+## [0.2.1] — 2026-12-18
+
+### Adicionado
+- Motor KV v9.1: exportação de animação vetorial em sequência SVG (.zip) e Lottie (.json).
+
+## [0.2.0] — 2026-12-18
+
+### Adicionado
+- Motor KV v9: módulo vetorial (pontos, pixel, dither Bayer/Floyd, ASCII, emoji, linhas) que lê as camadas abaixo e exporta em SVG.
+
+## [0.1.1] — 2026-12-18
+
+### Adicionado
+- Motor KV v8.1: comportamentos (oscilar, ruído, aleatório, quique, mola, squash e stretch) e membro rubber hose.
+
+## [0.1.0] — 2026-12-18
+
+### Adicionado
+- Motor KV v8: linha do tempo com réguas em frames/segundos/batidas, FPS, BPM, loop em batidas; keyframes por elemento com chave automática; editor de gráfico com 6 curvas.
+
+## [0.0.6] — 2026-12-18
+
+### Adicionado
+- Motor KV v7.3: balões laranja "Novo" com tutorial de uma linha para cada novidade; botão Novidades.
+
+## [0.0.5] — 2026-12-18
+
+### Adicionado
+- Motor KV v7.1: grupos de elementos (Ctrl+G) e pastas de camadas.
+- Motor KV v7.2: painéis encaixáveis (coluna da direita) e faixa de ícones com painéis minimizados.
+
+## [0.0.4] — 2026-12-18
+
+### Alterado
+- Motor KV v7.0.1: interface v2 (sans na interface, números em mono, cantos arredondados, sliders e interruptores novos, barra de cima numa linha).
+
+## [0.0.3] — 2026-12-18
+
+### Adicionado
+- Motor KV v7: documento em px/mm/cm com dpi e presets; resolução de exportação separada; área de trabalho em volta da prancheta; PNG e sequência com fundo transparente; PNG com dpi gravado; SVG em mm/cm; Salvar/Abrir `.motorkv.json` (schema 7).
+- `motor-kv/versoes/motor-kv-v7.html` e `motor-kv/amostras/`.
+
+## [0.0.2] — 2026-12-18
+
+### Adicionado
+- Motor KV v6.1: painel Exportar com PNG, sequência PNG (.zip), MP4, WebM VP9, GIF e SVG vetorial; escolha de fps, resolução e duração.
+- `motor-kv/versoes/motor-kv-v6.1.html`.
+
+## [0.0.1] — 2026-12-18
+
+### Adicionado
+- `motor-kv/index.html` (Motor KV v6, versão atual) e `motor-kv/versoes/` com v5 e v6.
+- Motor KV v6: preview de cada fonte no seletor de fontes.
+- `docs/adr/ADR-002-versionamento-local-e-artefato.md` (aceito) e `docs/06-plano-v6.md`.
+
+## [0.0.0] — 2026-12-18
+
+Organização: pasta do projeto e documentação de base. Nenhuma decisão de marca ainda.
+
+### Adicionado
+- `CLAUDE.md` (contexto), `PROGRESSO.md` (diário), `HANDOFF.md` (fila de pedidos), `README.md`.
+- `docs/01-contexto.md` a `docs/05-fundacoes.md`.
+- `docs/adr/ADR-000-template.md` e `docs/adr/ADR-001-motor-kv-como-base.md` (proposto).

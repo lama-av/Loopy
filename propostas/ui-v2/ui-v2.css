@@ -1,0 +1,209 @@
+/* ================================================================
+   Motor KV — interface v2 (proposta de 18/12/2026)
+   Camada de estilo que vai DEPOIS do <style> atual. Só muda aparência:
+   não renomeia classes, não mexe em JS nem no cartaz.
+   ================================================================ */
+
+/* 1. Tokens ------------------------------------------------------- */
+:root{
+  --paper:#ebebe7;      /* fundo do app */
+  --panel:#fbfbf9;      /* janelas, barras */
+  --raise:#f2f2ee;      /* campos, hover */
+  --ink:#141513;
+  --muted:#6b6f68;
+  --faint:#9a9e96;
+  --line:#dcddd7;       /* bordas */
+  --line-2:#e8e8e3;     /* divisórias internas */
+  --accent:#2b3df0; --onaccent:#fff;
+  --accent-soft:color-mix(in srgb,var(--accent) 10%,transparent);
+  --stage:#dedfd9; --warn:#c2410c;
+  --shadow:rgba(20,22,18,.14);
+  --sh-1:0 1px 2px rgba(20,22,18,.06);
+  --sh-2:0 1px 2px rgba(20,22,18,.05),0 8px 24px -8px rgba(20,22,18,.16);
+  --sh-3:0 2px 6px rgba(20,22,18,.06),0 24px 56px -18px rgba(20,22,18,.28);
+  --r-1:4px; --r-2:6px; --r-3:10px; --r-pill:999px;
+  --h:28px;             /* altura padrão de controle */
+  --sans:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --ui:var(--sans);     /* texto da interface passa a ser sans */
+  --num:"Martian Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; /* números */
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+:root[data-theme="dark"]{
+  --paper:#0f100f; --panel:#181917; --raise:#202220; --ink:#e9eae6; --muted:#9a9e96; --faint:#6c706a;
+  --line:#2a2c29; --line-2:#222421; --accent:#8a96ff; --onaccent:#0c0e0b; --stage:#090a09; --warn:#fb923c;
+  --shadow:rgba(0,0,0,.5); --sh-1:0 1px 2px rgba(0,0,0,.4);
+  --sh-2:0 1px 2px rgba(0,0,0,.4),0 10px 28px -10px rgba(0,0,0,.7);
+  --sh-3:0 2px 6px rgba(0,0,0,.4),0 28px 64px -20px rgba(0,0,0,.8);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f100f; --panel:#181917; --raise:#202220; --ink:#e9eae6; --muted:#9a9e96; --faint:#6c706a;
+    --line:#2a2c29; --line-2:#222421; --accent:#8a96ff; --onaccent:#0c0e0b; --stage:#090a09; --warn:#fb923c;
+    --shadow:rgba(0,0,0,.5); --sh-1:0 1px 2px rgba(0,0,0,.4);
+    --sh-2:0 1px 2px rgba(0,0,0,.4),0 10px 28px -10px rgba(0,0,0,.7);
+    --sh-3:0 2px 6px rgba(0,0,0,.4),0 28px 64px -20px rgba(0,0,0,.8);
+  }
+}
+
+/* 2. Base --------------------------------------------------------- */
+body{font:12.5px/1.45 var(--sans);-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
+.app{gap:10px;padding-block:10px 8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-1)}
+output,#tlabel,#zoomLbl,#seed,.status,.pos input,.palrow input[type=text],input[type=number],.lname .ix{font-family:var(--num);font-size:11px;letter-spacing:0}
+
+/* 3. Barra superior: grupos em "ilhas" --------------------------- */
+.top{gap:6px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--sh-1);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.top::-webkit-scrollbar{display:none}
+.brand{font-size:20px;padding:0 8px 0 6px;margin-right:0}
+.brand small{font-family:var(--num);font-size:9px;color:var(--muted);background:var(--raise);padding:2px 5px;border-radius:var(--r-pill);letter-spacing:.02em}
+.sep{height:18px;background:var(--line);margin:0 4px;flex:none}
+.top>*{flex:none}
+.top .scrub{flex:1 1 200px}
+
+/* 4. Botões ------------------------------------------------------- */
+.btn{height:var(--h);padding:0 10px;border:1px solid transparent;background:var(--raise);border-radius:var(--r-2);font-weight:500;gap:6px;transition:background .12s,border-color .12s,color .12s}
+.btn:hover:not(:disabled){border-color:transparent;background:color-mix(in srgb,var(--ink) 8%,var(--raise))}
+.btn.pri{background:var(--accent);color:var(--onaccent);border-color:transparent;box-shadow:inset 0 -1px 0 rgba(0,0,0,.15)}
+.btn.pri:hover:not(:disabled){background:color-mix(in srgb,#000 10%,var(--accent))}
+.btn.sm{height:24px;padding:0 8px;font-size:11.5px}
+.btn.tg{color:var(--muted);background:transparent}
+.btn.tg:hover:not(:disabled){color:var(--ink)}
+.btn.tg[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.top .btn.sm{height:var(--h)}
+.ib{width:var(--h);height:var(--h);border:0;border-radius:var(--r-2);transition:background .12s,color .12s}
+.ib:hover:not(:disabled){background:var(--raise);border-color:transparent}
+.ib[aria-pressed="true"]{background:var(--accent);color:var(--onaccent)}
+.top .ib{border:0;background:transparent}
+.top .ib:hover:not(:disabled){background:var(--raise)}
+#zoomLbl{min-width:52px;background:transparent;padding:0 4px}
+
+/* 5. Campos ------------------------------------------------------- */
+select,input[type=text],input[type=number],textarea{background:var(--raise);border:1px solid transparent;border-radius:var(--r-2);padding:0 8px;height:var(--h);transition:border-color .12s,background .12s}
+textarea{height:auto;padding:7px 8px}
+select{-webkit-appearance:none;appearance:none;padding-right:24px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236b6f68' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center}
+select:hover,input[type=text]:hover,input[type=number]:hover,textarea:hover{border-color:var(--line)}
+select:focus,input[type=text]:focus,input[type=number]:focus,textarea:focus{border-color:var(--accent);background:var(--panel);outline:0;box-shadow:0 0 0 3px var(--accent-soft)}
+.top select{max-width:148px}
+.top input[type=number]{width:64px}
+.top label[for=seed]{font-size:11px;color:var(--faint);margin-left:2px}
+input[type=checkbox]{border-radius:3px}
+
+/* Slider: trilho fino arredondado, bolinha com borda */
+input[type=range]{height:18px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:var(--r-pill)}
+input[type=range]::-webkit-slider-thumb{width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--panel);border:2px solid var(--accent);box-shadow:var(--sh-1);transition:transform .12s var(--ease)}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]:active::-webkit-slider-thumb{background:var(--accent)}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:var(--r-pill)}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--panel);border:2px solid var(--accent)}
+
+/* 6. Área de trabalho -------------------------------------------- */
+.ws{border:0;border-radius:var(--r-3);background-color:var(--stage);
+  background-image:radial-gradient(color-mix(in srgb,var(--ink) 7%,transparent) 1px,transparent 1px);background-size:20px 20px}
+.sheet{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent),0 2px 4px rgba(0,0,0,.06),0 30px 70px -30px var(--shadow)}
+
+/* Barra de ferramentas flutuante */
+#toolbar{left:12px;top:12px;gap:2px;padding:4px;border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--sh-2)}
+#toolbar button{width:32px;height:32px;border-radius:var(--r-2);color:var(--muted);transition:background .12s,color .12s}
+#toolbar button:hover{background:var(--raise);color:var(--ink)}
+#toolbar button[aria-pressed="true"]{background:var(--accent);color:var(--onaccent)}
+
+/* 7. Janelas ------------------------------------------------------ */
+.win{border:1px solid var(--line);border-radius:var(--r-3);box-shadow:var(--sh-3);opacity:1}
+.wh{background:var(--panel);border-bottom:1px solid var(--line-2);padding:4px 4px 0;gap:2px;align-items:center}
+.wtabs{gap:2px}
+.wtab{border:0;border-radius:var(--r-2) var(--r-2) 0 0;padding:7px 10px 8px;font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted);position:relative}
+.wtab:hover{color:var(--ink)}
+.wtab[aria-selected="true"]{background:none;color:var(--ink);box-shadow:none}
+.wtab[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--accent)}
+.wh .ib{width:26px;height:26px;margin-bottom:3px}
+.wh.drop{outline-offset:-2px;border-radius:var(--r-3) var(--r-3) 0 0}
+.wres{width:16px;height:16px;background:none}
+.wres::after{content:"";position:absolute;right:4px;bottom:4px;width:6px;height:6px;border-right:1.5px solid var(--faint);border-bottom:1.5px solid var(--faint);border-bottom-right-radius:2px}
+.ghost{border-radius:var(--r-2);font-size:11px;letter-spacing:0;text-transform:none;box-shadow:var(--sh-2)}
+.wb{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+
+.phead{padding:10px 8px 10px 12px;border-bottom:1px solid var(--line-2)}
+.phead strong{font-size:12.5px;font-weight:600}
+
+/* Seções sanfonadas: título em caixa normal, sem trilha de letras */
+details.sec{border-bottom:1px solid var(--line-2)}
+details.sec>summary{padding:6px 10px 6px 12px;min-height:38px;font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;gap:6px}
+details.sec>summary:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+details.sec>summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--faint);border-bottom:1.5px solid var(--faint);transform:rotate(-45deg);transition:transform .15s var(--ease);margin:0 4px 0 2px;flex:none}
+details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2px,-2px)}
+.secb{padding:2px 12px 14px;gap:12px}
+.sbtn{width:24px;height:24px;border:0;border-radius:var(--r-1)}
+.sbtn:hover{background:var(--raise)}
+
+/* Interruptor em pílula */
+.tgl{width:30px;height:18px;border:0;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ink) 16%,transparent);transition:background .15s}
+.tgl i{top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s var(--ease)}
+.tgl[aria-checked="true"]{background:var(--accent)}
+.tgl[aria-checked="true"] i{left:15px;background:#fff}
+
+/* Linhas de controle */
+.row{gap:4px}
+.row>label{font-size:12px;color:var(--muted)}
+.row output{color:var(--ink)}
+.modb{width:24px;height:20px;border:0;border-radius:var(--r-1);background:var(--raise);font-size:11px}
+.modb:hover{color:var(--ink)}
+.modrow{border:0;border-radius:var(--r-2);background:var(--raise);padding:8px}
+.modrow select{height:24px;background-color:var(--panel)}
+.axslot{border-top:1px solid var(--line-2)}
+.hint{font-size:11.5px;color:var(--muted)}
+.pos label{font-size:11px}
+
+/* Cores: amostras arredondadas */
+.cchips{gap:4px}
+.cchips button,.cchips .cust,.inks button,.lrow .sw,.gbar{border-radius:var(--r-1);border-color:color-mix(in srgb,var(--ink) 12%,transparent)}
+.cchips button[aria-pressed="true"],.cchips .cust[aria-pressed="true"],.inks button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px}
+.palrow input[type=color]{border-radius:var(--r-2);border-color:var(--line)}
+.lock{border:0;border-radius:var(--r-2);background:var(--raise)}
+.chip{border-radius:var(--r-2);overflow:hidden;border-color:var(--line);transition:border-color .12s,box-shadow .12s}
+.chip:hover{border-color:var(--faint);box-shadow:var(--sh-1)}
+.chip .bars{gap:2px}.chip .bars i{border-radius:2px}
+.chip span{border-top-color:var(--line-2);font-size:11px}
+
+/* 8. Camadas ------------------------------------------------------ */
+.llist{padding:4px}
+.lrow{border-bottom:0;border-radius:var(--r-2);padding:1px 6px 1px 4px;margin-bottom:1px}
+.lrow:hover{background:var(--raise)}
+.lrow.act{background:var(--accent-soft);box-shadow:none}
+.lrow.act .nm{color:var(--ink);font-weight:600}
+.lname{padding:6px 2px}
+.lname .ix{color:var(--faint)}
+.lrow.act .lname .ix{color:var(--accent)}
+.lrow .sw{width:14px;height:14px;border-radius:50%}
+.lrow.dropb{box-shadow:inset 0 2px 0 var(--accent)}.lrow.dropa{box-shadow:inset 0 -2px 0 var(--accent)}
+.ellist button{border:0;border-radius:var(--r-2);padding:6px 8px}
+.ellist button:hover{background:var(--raise)}
+
+/* 9. Seletor de fontes, diálogos, avisos -------------------------- */
+.picker{border-radius:12px;box-shadow:var(--sh-3);overflow:hidden}
+.picker .ph{border-bottom-color:var(--line-2)}
+.picker .btn[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.picker li button{border-bottom-color:var(--line-2);padding:10px 14px}
+.over{background:color-mix(in srgb,var(--paper) 72%,transparent);backdrop-filter:blur(6px)}
+.over .card2{border-radius:12px;box-shadow:var(--sh-3);padding:18px}
+.toast{border-radius:var(--r-pill);padding:8px 16px;font-size:12px;box-shadow:var(--sh-2)}
+.err{border-radius:var(--r-3)}
+.prog{height:4px;border-radius:var(--r-pill);overflow:hidden}.prog i{border-radius:var(--r-pill)}
+
+/* 10. Barra de status --------------------------------------------- */
+.status{padding:0 6px;gap:4px 18px;font-size:10.5px;color:var(--faint)}
+.status b{font-weight:500;color:var(--muted)}
+
+/* 11. Celular ----------------------------------------------------- */
+@media (max-width:860px){
+  .top{flex-wrap:wrap;overflow:visible}
+  .top .scrub{flex-basis:100%}
+  .top .sep{display:none}
+  .ws{border-radius:var(--r-3)}
+  .win{box-shadow:var(--sh-1)}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none!important}
+}

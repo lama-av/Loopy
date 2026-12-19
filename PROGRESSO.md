@@ -1,0 +1,286 @@
+# PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
+
+
+## Renomeado: Motor KV → Loopy (18/12/2026)
+Só o nome visível mudou (título, marca no topo, textos). Pasta, extensão `.motorkv.json` e chaves salvas ficaram iguais.
+
+Diário do projeto, do mais novo para o mais antigo. Cada sessão adiciona uma entrada no topo com:
+**o que foi feito · decisões · pendências · próximo passo.**
+
+---
+
+## Onde estamos agora
+
+- **Fase:** 0 — organização. Pasta e documentação criadas. Nenhuma decisão de marca registrada ainda.
+- **Motor KV:** v12.1 em `motor-kv/index.html` e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
+- **Próximo passo:** v10.1 (linha do tempo com várias faixas, estilo After) e v10.2 (composição aninhada), pedido do Lama em 18/12. Depois: v10 (várias pranchetas e menus). Plano em `docs/06-plano-v6.md`.
+  Em paralelo: reunir a identidade da Pico para `docs/05-fundacoes.md`.
+
+---
+
+## 18/12/2026 — Backup e respostas sobre tempo e arquivo
+
+**Feito**
+- Backup da pasta inteira em `backups/backup-2026-12-18-v6.1.zip` (19 arquivos; `index.html` sha256 `0619cd3b…`).
+- `docs/07-system-design.md` atualizado: seção 5.1 (três réguas de tempo) e seção 9 (um arquivo só).
+
+**Decisões (Raphael)**
+- Tempo com três réguas: FPS/frames, segundos e BPM. O BPM define a velocidade dos loops (loop em batidas).
+- Motor continua em um arquivo só (`motor-kv/index.html`). Nada de `src/`.
+
+- Arquivo do projeto: `.motorkv.json` (JSON comum), já na v7.
+
+**Próximo passo**
+- Abrir ADR-003 (documento com versão e `.motorkv.json`) e ADR-006 (tempo), depois começar a v7.
+
+---
+
+## 18/12/2026 — Desenho do sistema (system design)
+
+**Feito**
+- Lido o `motor-kv/index.html` v6.1 (estado, `normalize`, `mods`, `elAnim`, `renderFrame`, `svgCtx`, desfazer).
+- Escrito `docs/07-system-design.md`: requisitos, diagnóstico, arquitetura alvo (Documento → Avaliador →
+  Lista de desenho → render pixel/vetor → exportadores), modelo de dados com `schema`, parâmetro animável único,
+  tempo em segundos, tokens por referência, migrações em cadeia, trocas e caminho por versão.
+
+**Decisões**
+- Nenhuma ainda. Proposta de ADR-003 a 006 e de aceitar o ADR-001 com a seção 7.
+
+**Perguntas para o Raphael**
+- `.motorkv.json` já na v7? Tempo em segundos na v8? Um arquivo só ou `src/` separado?
+
+**Próximo passo**
+- Raphael responde as 3 perguntas; abrir ADR-003 antes de começar a v7.
+
+---
+
+## 18/12/2026 — Motor KV v9: módulos vetoriais (do SINAL)
+
+**Feito**
+- Elemento novo **Módulo vetorial** (botão no painel Elemento): uma grade que lê tudo o que está nas camadas abaixo (no meio da composição, sem atraso de quadro) e desenha cada célula como forma vetorial.
+- Módulos: pontos (tamanho pelo tom), pixel (cor da amostra), **dither** (Bayer 4×4 ou difusão de erro Floyd–Steinberg), **ASCII** (rampa editável), **emoji** (lista editável) e linhas (giro pelo tom).
+- Controles: colunas, espaço entre células, contraste, inverter, usar a cor da amostra e cobrir o que está abaixo com o papel.
+- Tudo sai no **SVG** como formas e texto. A grade só é selecionada pela borda, para não atrapalhar o clique nos elementos de baixo.
+- Algoritmos padrão (Bayer e Floyd–Steinberg). O código do SINAL não foi copiado nem alterado.
+
+**Ainda não**
+- Animar a grade célula a célula (cada célula vira elemento com comportamento) e fonte variável por célula.
+
+---
+
+## 18/12/2026 — Motor KV v8.1: comportamentos e rubber hose
+
+**Feito**
+- **Comportamentos** por elemento em X, Y, giro, escala e opacidade (botão ∿ em cada linha da linha do tempo). Eles somam por cima do valor e das chaves. Tipos:
+  - oscilar, ruído (fecha o loop) e aleatório (degraus);
+  - gravidade com quique: altura, quedas por loop e elasticidade;
+  - mola: segue as chaves com sobra; tem rigidez e amortecimento;
+  - squash e stretch: estica com a velocidade e amassa no impacto.
+- **Membro (rubber hose):** botão no painel Elemento. É um IK de 2 ossos, com o início no topo da caixa e o fim no "pé" (qualquer elemento), mais comprimento, espessura, curvatura, inverter e esticar. Sai no SVG também.
+- Arquivo: `b` (lista de comportamentos) em cada elemento; tipo de elemento novo `membro`.
+
+**Ainda não**
+- Afinar o membro ao longo do comprimento (taper) e controladores de rotação nas pontas.
+- Comportamentos em parâmetros de camada (geradores) e migração dos loops antigos; alças Bézier no gráfico.
+
+---
+
+## 18/12/2026 — Motor KV v8: linha do tempo
+
+**Feito**
+- Painel **Linha do tempo** embaixo da prancheta (recolhe). Régua em **frames, segundos ou batidas**, FPS (12 a 60), **BPM** e **loop em batidas** (muda a duração; as chaves acompanham em proporção). ADR-006.
+- **Chaves** por elemento em X, Y, largura, altura, giro, opacidade e peso da fonte. O ◆ marca ou apaga a chave no tempo atual. Arrastar a chave muda o tempo (gruda nos frames); duplo clique apaga.
+- **Chave automática:** com o tempo parado, mexer num parâmetro que já tem chaves grava a chave sozinho.
+- **Editor de gráfico:** curva do parâmetro com pontos arrastáveis (tempo e valor). Curvas por chave: linear, suave, entrada, saída, segurar e elástico.
+- Teclas `,` e `.` andam um frame. Chaves vão no arquivo (`k` em cada elemento, cabe no schema 7).
+- Balões "Novo" da v8.
+
+**Ainda não (vai para a v8.1)**
+- Comportamentos ("+ comportamento") em qualquer parâmetro, inclusive camadas, e migração dos loops antigos para comportamentos.
+- Alças de Bézier livres no gráfico e curva de velocidade.
+
+---
+
+## 18/12/2026 — Motor KV v7.3: balões "Novo"
+
+- Pedido do Lama: a cada versão, balões laranja "Novo · vX" apontam cada novidade com uma linha de tutorial. "Entendi" some com o balão (fica guardado no navegador); o botão "Novidades" na barra de status mostra todos de novo. No máximo 3 por vez, só dos lugares visíveis.
+- **Regra daqui pra frente:** toda versão nova acrescenta suas entradas na lista `NEWS` (id, versão, seletor do elemento, lado, texto).
+
+---
+
+## 18/12/2026 — Motor KV v7.1 (grupos) e v7.2 (painéis encaixáveis)
+
+**v7.1**
+- Elementos: Ctrl+G agrupa a seleção (mesma camada), Ctrl+Shift+G desfaz. Clicar num membro seleciona o grupo; duplicar e colar criam grupos novos.
+- Camadas: pastas. Botão "Pasta" no painel Camadas, seletor "Pasta" no painel Camada, arrastar para dentro ou para fora. A pasta recolhe, mostra ou oculta tudo e pode ser renomeada (duplo clique) ou desfeita.
+- No arquivo: `groups` no documento e `grp` em camadas e elementos (cabe no schema 7, campos opcionais).
+
+**v7.2**
+- As janelas podem flutuar, **encaixar na coluna da direita** (empilhadas; a borda de baixo muda a altura) ou ficar **minimizadas na faixa de ícones**. Clicar no ícone abre o painel ao lado; clicar fora fecha.
+- Para mudar, basta arrastar a aba ou o cabeçalho até a coluna ou a faixa (aparece um aviso tracejado), ou usar os botões do cabeçalho. Soltar sobre outra janela junta em abas, como antes.
+- Layout novo por padrão: Camadas e Camada/Elemento encaixadas; Paleta/Cartaz/Exportar na faixa. O "ajustar à tela" desconta a coluna.
+
+Testado no Chrome: pastas, Ctrl+G, encaixar, minimizar e soltar. Sem erros.
+
+---
+
+## 18/12/2026 — Motor KV v7.0.1: interface v2 aplicada
+
+- Bloco `propostas/ui-v2/ui-v2.css` aplicado como `<style id="ui-v2">` logo depois do estilo principal. Só aparência; para desfazer, apagar o bloco.
+- Conferido no Chrome com a seção Documento nova da v7: sem erros, controles novos herdam o visual.
+
+---
+
+## 18/12/2026 — Motor KV v7: documento, resolução e arquivo de projeto
+
+**Feito**
+- **Documento:** seção nova no painel Cartaz. Tamanho em px, mm ou cm, com dpi, presets (A2, A3, A4, 50×70, post, story, 1:1, 16:9, 4K) e botão de girar. O seletor do topo usa os mesmos presets.
+- **Resolução de exportação** separada: tamanho do documento (px reais no dpi escolhido), escalas ou outra largura em px. O PNG grava o dpi no arquivo, e o SVG sai com largura e altura em mm/cm.
+- **Área de trabalho em volta da prancheta:** o que sai da prancheta aparece apagado em volta e continua selecionável.
+- **Fundo transparente** (PNG e sequência PNG): a composição das camadas passou a levar alfa. O papel começa vazio e a cor do papel nos mapas de cor vira transparência. Rastro e grão ficam desligados nesse modo.
+- **Salvar e Abrir projeto** em `.motorkv.json`, com `schema: 7`, `ui` separado e migração da estrutura 6 (ADR-003). Amostras em `motor-kv/amostras/`.
+- Testado no Chrome: troca de documento, conversão de unidade, salvar e abrir (v7 e arquivo antigo), PNG com alfa e dpi. Sem erros.
+
+**Ainda não**
+- Coordenadas por unidade real (ADR/07 seção 4.3): por dentro a prancheta continua com 1080 de largura lógica; só a escala muda.
+- Chaves do localStorage continuam `motorkv4:*`.
+
+---
+
+## 18/12/2026 — Motor KV v6.1: exportação
+
+**Feito**
+- Painel Exportar unificado: formato, resolução, quadros por segundo (12 a 60) e duração (1 a 4 loops).
+- Formatos: PNG, sequência PNG (.zip, um arquivo por quadro), MP4 H.264, WebM VP9, GIF (até 50 fps) e SVG vetorial do quadro atual.
+- SVG: as camadas de conteúdo são redesenhadas num contexto que grava formas em vez de pixels, então posição,
+  clones, gradientes e eixos da fonte variável batem com o cartaz. Texto sai como texto. Geradores de shader ficam de fora.
+- Bibliotecas carregadas só quando usadas: gifenc 1.0.3 e webm-muxer 5.1.4 (jsdelivr).
+- Testado no Chrome: SVG, PNG, GIF, WebM e sequência PNG geraram arquivos sem erro. MP4 usa o mesmo caminho da v6.
+
+**Limites honestos**
+- ProRes: o navegador não codifica. Candidato: `prores-wasm-encoder` (LGPL, ~1 MB), a testar.
+- Fundo transparente: ainda não (o canvas WebGL é opaco). Fica para junto da prancheta (v7).
+
+**Próximo passo**
+- Teste do ProRes, depois v7 (prancheta com área em volta).
+
+---
+
+## 18/12/2026 — Versionamento local e Motor KV v6
+
+**Feito**
+- Código do Motor KV v5 trazido do artefato para `motor-kv/versoes/motor-kv-v5.html` (conferido: idêntico ao artefato).
+- Fluxo decidido em `docs/adr/ADR-002-versionamento-local-e-artefato.md`: local é a fonte, artefato é republicado dele.
+- **v6:** o seletor de fontes mostra o nome de cada família escrito na própria fonte. Carrega só as letras
+  do nome e só das fontes que aparecem na tela (6 por vez), com nome de família separado para não
+  interferir na fonte usada no cartaz. Testado no Chrome: prévias carregam sem erro.
+- Pedidos novos organizados em `docs/06-plano-v6.md` (SVG, prancheta, grupos, módulos/dithering do SINAL, menus).
+
+**Decisões**
+- Ordem: SVG → prancheta com área em volta → grupos → módulos por ponto → várias pranchetas → menus.
+
+**Próximo passo**
+- v6.1 exportar SVG. Raphael pode mandar o link do Artcraft como referência.
+
+---
+
+## 18/12/2026 — Criação da pasta e da documentação
+
+**Feito**
+- Criada a pasta `E:\CODE\AI PROJECTS\DESIGN SYSTEM`.
+- Lidas (sem alterar) as pastas GRÃO e SINAL para seguir o mesmo modelo: `CLAUDE.md`, `HANDOFF.md`,
+  `CHANGELOG.md`, `docs/` numerados e `docs/adr/`.
+- Escritos: `CLAUDE.md`, `PROGRESSO.md`, `HANDOFF.md`, `CHANGELOG.md`, `README.md`, `docs/01` a `05`,
+  `docs/adr/ADR-000-template.md` e `ADR-001-motor-kv-como-base.md` (proposto).
+- Contexto recuperado da conversa antiga "Sistema modular de motion design" (Motor KV v1 → v5).
+
+**Decisões**
+- Trabalhar só dentro desta pasta (pedido do Raphael).
+- Mesmo fluxo dos outros projetos: decisões no chat, registro aqui, código pelo `HANDOFF.md`.
+
+**Pendências / perguntas abertas** (detalhe em `docs/02-escopo-e-perguntas.md`)
+- O design system vive **dentro** do Motor KV (presets da marca) ou é um documento/arquivo de tokens separado
+  que o Motor KV lê? Proposta em ADR-001.
+- Trazer o código do Motor KV v5 para o computador (hoje só existe no artefato)?
+- Qual a fonte da Pico em exploração e quais eixos ela tem?
+- Cores da marca, logo, onde o conteúdo é publicado (formatos: post, story, cartaz, vídeo, TV).
+
+**Próximo passo**
+- Raphael manda o que já tem da identidade; registramos as fundações e criamos o primeiro preset "Pico" no Motor KV.
+
+## 2026-12-18 — Motor KV v9.1 (exportar animação vetorial)
+
+- Exportar ganhou **Sequência SVG (.zip)**: um SVG por quadro, só camadas de conteúdo.
+- Exportar ganhou **Lottie (.json)**: cada quadro vira uma camada de forma (caminhos com a matriz aplicada; arcos e curvas Q viram Bézier cúbica) visível só naquele quadro; texto vira camada de texto Lottie; papel vira camada sólida. Testado no lottie-web 5.12.2.
+- `exportSVG` foi dividido em `svgString(o)` (gera) + oferta do arquivo.
+- Balões "Novo" v9.1 no formato de exportação.
+- Limite conhecido: Lottie por quadro fica pesado (cartaz padrão a 12 fps, 1 loop: 2,3 MB). Peso da fonte variável não passa para o Lottie.
+
+## 2026-12-18 — Motor KV v10 (pranchetas + menus)
+
+- **Várias pranchetas:** faixa no topo do palco (+ cria, clique duplo renomeia, Ctrl+[ e Ctrl+] trocam). Só a ativa renderiza; as outras guardam estado serializado e miniatura (localStorage `motorkv:pranchetas`).
+- **Barra de menus:** Arquivo (abrir/salvar Ctrl+O/Ctrl+S, exportar Ctrl+E, exportar todas as pranchetas em .zip de PNG), Editar, Ferramentas, Prancheta, Janela, Preferências. Navegação por setas e Esc.
+- Projeto schema 8: campo `boards` quando há mais de uma prancheta. Projetos 6 e 7 continuam abrindo.
+- Excluir prancheta pede confirmação (escolher de novo em 4 s).
+- Pedido novo do Lama: linha do tempo com várias camadas visíveis e composições aninhadas (pré-comp). Planejado como v10.1 e v10.2.
+
+## 2026-12-18 — Motor KV v11 (composições, primeira parte do ADR-007)
+
+- Pranchetas viraram **composições**. Nova composição (Ctrl+K ou +) abre janela com nome, formato, fps, duração em segundos e repetir.
+- **Timeline com todas as camadas** (topo primeiro): olho, modo de mesclagem, barra de entrada/saída arrastável (`L.tin`/`L.tout`), ▸ abre os elementos, elemento selecionado abre as propriedades com chaves. Zoom no tempo (+/−, Ctrl+roda) e rolagem horizontal.
+- **Duração em segundos** no lugar do loop em batidas; BPM só aparece na régua de batidas. **Repetir** liga/desliga o loop.
+- **Painel Efeitos** separado: efeitos da camada (Tom, Transformar, Simetria, Onda, Domain warp, Repetir, Desfoque, Pixelizar, Retícula) e do elemento (texto em movimento, movimento em loop, relações, clonador) saíram de Camada/Elemento.
+- **16 modos de mesclagem** (novos: luz suave, luz forte, subexpor/superexpor cor, exclusão, matiz, saturação, cor, luminosidade), também no SVG.
+- Projeto schema 9.
+- Falta do ADR-007: pré-comp (camada que aponta para outra composição), painel Projeto (comps/pastas/mídias) e fila de exportação. Próximas: v11.1 e v11.2.
+
+## 2026-12-18 — Motor KV v11.1 (pré-comp e painel Projeto)
+
+- **Pré-comp:** elemento `comp` aponta para outra composição pelo id (`e.p.ref`), com velocidade e deslocamento no tempo. Antes de cada quadro, `renderPrecomps()` troca o estado para a composição filha, renderiza e copia para um canvas; o elemento desenha esse canvas na caixa. Duplo clique abre a composição original. Limite atual: 1 nível (a inserida não pode ter outra pré-comp).
+- **Painel Projeto:** lista as composições (tamanho, fps, duração), abre com clique, "Usar aqui" insere como pré-comp; lista as mídias (camadas de imagem) da composição aberta.
+- Composições ganharam `id` (projeto e localStorage).
+- No SVG/Lottie a pré-comp sai como retângulo marcador (ainda não vetorial).
+- Próximo: v11.2 fila de exportação.
+
+## 2026-12-18 — Motor KV v11.2 (fila de exportação)
+
+- Painel **Fila** (estilo Render Queue): "Adicionar à fila" no Exportar guarda composição + formato + resolução + fps + duração. "Exportar fila" abre cada composição e exporta em sequência; status por item (na fila, exportando, pronto, falhou), subir, tirar, limpar prontos, refazer tudo. Fila salva no navegador (`motorkv:fila`).
+- Testado: fila com 2 composições em PNG gerou os 2 arquivos.
+- ADR-007 completo, exceto pré-comp em mais de um nível e pré-comp vetorial no SVG/Lottie.
+
+## 2026-12-18 — Motor KV v11.2.1 (correção)
+
+- Lama viu os painéis piscando no ritmo do loop (Windows). Aqui o DOM dos painéis não muda entre quadros e as capturas ficam idênticas, então é composição da GPU: painéis, faixa, timeline e abas de composição agora ficam em camada própria (`transform:translateZ(0);contain:paint;isolation:isolate`). Falta ele confirmar.
+- Faixa de ícones: botões ocupam a largura toda (o estilo geral `.sbtn` de 24 px tirava do centro) e ganharam divisória entre eles.
+
+## 2026-12-19 — Motor KV v11.3
+
+- Medidor de FPS no viewport (fps real do preview / fps da composição; verde, amarelo, laranja).
+- Pré-comp em até 4 níveis, com bloqueio de ciclo (`compContains`) e trilha de hierarquia (Comp 1 › Comp 2) clicável ao entrar por duplo clique.
+- Painéis pulando (Windows): não reproduzido aqui em 1280–1920 px e 125% de escala. Travado tudo o que podia mudar de altura por quadro: barra de status e barra do topo sem quebra de linha, tempo com largura fixa, barras de rolagem escondidas nas abas (Windows mostra barra clássica de 17 px que podia aparecer e sumir), `scrollbar-gutter:stable` nos painéis, cabeçalho das janelas com altura fixa.
+- Decisão do Lama (18/12): virar app local com Electron (v12), ProRes pelo FFmpeg dele.
+
+## 2026-12-19 — Motor KV v11.4 + ADR-008
+
+- ADR-008 aceito: canvas com pranchetas (cada uma com timeline própria) + projeto com composições (instâncias estilo Figma, "Tornar independente").
+- Preferências › Preview leve ao tocar: tocando cai para 50%, pausado volta à qualidade escolhida (`PVW`).
+- Preferências › Desligar grão, rastro e aberração no preview: exportação continua com eles.
+- Pré-comp vetorial: no SVG, sequência SVG e Lottie a pré-comp desenha os elementos da composição de dentro (até 4 níveis), com o papel dela como fundo, no tempo certo.
+- Próximo: v12 canvas e pranchetas (ADR-008).
+
+## 2026-12-19 — Motor KV v12 (canvas com pranchetas, ADR-008)
+
+- Itens do projeto ganharam `kind`: `prancheta` ou `comp`. Pranchetas ficam lado a lado no canvas (ordem do painel, 160 de espaço); a ativa é a editável (WebGL ao vivo), as outras são renderizadas a meia resolução a cada quadro (`renderOthers`, troca de estado igual à pré-comp) e tocam no próprio tempo (`GT`).
+- Clique numa prancheta do canvas para editá-la. Elemento arrastado para dentro de outra prancheta muda de dono (`checkTransfer`).
+- Aba **Pranchetas** (lista, nova, reordenar ←/→, fundo do canvas). **Projeto** lista só composições. "Nova prancheta…" Ctrl+Shift+K, "Nova composição…" Ctrl+K.
+- Migração: projeto sem pranchetas vira Prancheta 1 com a composição aberta dentro como pré-comp em tela cheia. Schema 10 (`boards` com `kind` e `bg`).
+- Falta: instância x "Tornar independente" (hoje a mesma comp em várias pranchetas já funciona como instância; o botão de tornar independente vem depois), arrastar pranchetas livremente no canvas.
+
+## 2026-12-19 — Motor KV v12.1 (revisão e correções pedidas pelo Lama)
+
+- **Bug grave:** painel minimizado a partir da coluna abria com 3 px de altura (o `hh` do dock é peso, não pixel). Fly-out agora usa 72% da altura quando `hh` < 120.
+- **Bug achado no teste:** com 4 abas numa janela encaixada, as abas excedentes ficavam fora de alcance (barra de rolagem escondida na v11.3). Abas agora quebram linha.
+- Abas do alto mostram só composições (+ "Prancheta: nome"). Prancheta se escolhe clicando nela ou com a **ferramenta Prancheta (Shift+O)**: arrastar cria (tamanho em px), clicar escolhe.
+- Aba **Tipografia** (seções Texto e Texto em movimento saíram de Elemento/Efeitos). Painel "Camada" renomeado **Propriedades**; camada de conteúdo com ícone de camadas (não mais o T); botões "Camada" e "Camada geradora".
+- Teste automático novo (t33): abre os 11 painéis encaixados e minimizados e aciona 62 itens de menu, sem erros.
+- Pendências: posicionar pranchetas livremente (hoje em fileira), redimensionar prancheta arrastando, "Tornar independente".
