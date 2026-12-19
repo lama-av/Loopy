@@ -3,6 +3,9 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.6.1 — v12.4 (19/12/2026)
+- Curva procedural na timeline, cronômetro em contorno e cores, coluna de máscara.
+
 ## 0.6.0 — v12.3 (19/12/2026)
 - Números arrastáveis, nulos, parenting com espiral, ícones por tipo, objeto em Propriedades, contorno tracejado.
 

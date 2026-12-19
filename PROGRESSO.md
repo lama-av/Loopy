@@ -1,6 +1,13 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v12.4 (19/12/2026)
+- Procedural visível na timeline: curva laranja na faixa da propriedade com comportamento e valor ao vivo (`behSpark`, usa `behAt`).
+- Reloginho (ícone de cronômetro) em cada propriedade; novas propriedades com chave: contorno, cor e cor do contorno (cor troca de tinta na chave, easing segurar; `KCOL`, `CTOK`).
+- Coluna de máscara em cada camada da timeline: sem máscara / recorte / outra camada, e + / − para positiva ou negativa (usa `clip`, `mask`, `maskInv`). Coluna de nomes da timeline mais larga (320 px).
+- Testes: t33 sem erros; t41 curva procedural e máscara.
+- Próximo: v13 (app local Electron + ProRes via FFmpeg do PC do Lama; precisa de sessão no PC dele).
+
 ## v12.3 (19/12/2026)
 - Números arrastáveis em todo controle deslizante (arrastar o valor; Shift 10×, Alt fino; clique digita e aceita conta).
 - Nulo (Ferramentas › Novo nulo, Ctrl+Alt+Y): elemento invisível só para ser pai.
@@ -36,8 +43,8 @@ Diário do projeto, do mais novo para o mais antigo. Cada sessão adiciona uma e
 ## Onde estamos agora
 
 - **Fase:** 0 — organização. Pasta e documentação criadas. Nenhuma decisão de marca registrada ainda.
-- **Loopy (ex-Motor KV):** v12.3 em `motor-kv/index.html` e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
-- **Próximo passo:** v12.4 (procedural na timeline, cronômetro em toda propriedade, máscara) e v13 (app local + ProRes). Repositório: github.com/lama-av/Loopy.
+- **Loopy (ex-Motor KV):** v12.4 em `motor-kv/index.html` e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
+- **Próximo passo:** v13 (app local + ProRes). Repositório: github.com/lama-av/Loopy.
   Em paralelo: reunir a identidade da Pico para `docs/05-fundacoes.md`.
 
 ---
