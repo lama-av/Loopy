@@ -16,7 +16,7 @@ function enginePath() {
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1600, height: 1000, backgroundColor: '#e6e8e1', title: 'Loopy',
+    icon: path.join(__dirname, 'build', 'icon.png'), width: 1600, height: 1000, backgroundColor: '#e6e8e1', title: 'Loopy',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.setMenuBarVisibility(false);

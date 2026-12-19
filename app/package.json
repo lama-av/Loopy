@@ -7,7 +7,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win portable"
+    "dist": "electron-builder --win"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -15,7 +15,29 @@
   },
   "build": {
     "appId": "av.lama.loopy",
-    "files": ["main.js", "preload.js", "../motor-kv/index.html"],
-    "extraResources": [{ "from": "../motor-kv/index.html", "to": "motor-kv/index.html" }]
+    "files": [
+      "main.js",
+      "preload.js",
+      "build/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../motor-kv/index.html",
+        "to": "motor-kv/index.html"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Loopy"
+    }
   }
 }

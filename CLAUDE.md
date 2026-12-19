@@ -27,7 +27,7 @@ ou traduza o jargão.
 - **SINAL** — dithering + tipografia variável (pasta `SINAL`). Já é "da Pico".
 - **DESIGN SYSTEM** — esta pasta.
 
-**Regra do Raphael (18/12):** trabalhar **só dentro desta pasta**. Pode ler as outras para entender a estrutura,
+**Regra do Raphael (18/12):** trabalhar **só dentro desta pasta** (no PC: `E:\CODE\AI PROJECTS\LOOPY`, renomeada de DESIGN SYSTEM em 19/12; nunca recriar DESIGN SYSTEM). Pode ler as outras para entender a estrutura,
 mas nunca alterar nada fora de `DESIGN SYSTEM`.
 
 ## Como trabalhamos (mesmo modelo do GRÃO e do SINAL)
