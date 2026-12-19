@@ -1,6 +1,11 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v13.1 (19/12/2026)
+- Botão Novidades liga e desliga todos os balões (`toggleNews`).
+- Preferências › Modo escuro (Ctrl+Alt+D), guardado em `motorkv:tema` (`:root.dark` troca as variáveis de cor).
+- Menu "sem pai" da timeline mais largo (setinha não cobre o texto).
+
 ## v13 (19/12/2026)
 - App local em `app/` (Electron): abre o mesmo `motor-kv/index.html`; `preload.js` expõe só `window.loopyNative`; `main.js` grava ProRes com o FFmpeg do PC (422 HQ, ou 4444 com alfa) via pipe de PNGs. Como rodar: `app/LEIA-ME.md`.
 - Exportar ganha "ProRes .mov (app)" só quando roda no app; no navegador nada muda.
@@ -51,7 +56,7 @@ Diário do projeto, do mais novo para o mais antigo. Cada sessão adiciona uma e
 ## Onde estamos agora
 
 - **Fase:** 0 — organização. Pasta e documentação criadas. Nenhuma decisão de marca registrada ainda.
-- **Loopy (ex-Motor KV):** v13 em `motor-kv/index.html` (+ app local em `app/`) e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
+- **Loopy (ex-Motor KV):** v13.1 em `motor-kv/index.html` (+ app local em `app/`) e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
 - **Próximo passo:** Lama testa ProRes real no app; depois, sessão de revisão (code review do motor inteiro). Cada versão nova: GitHub + gerar o .exe de novo.
   Em paralelo: reunir a identidade da Pico para `docs/05-fundacoes.md`.
 

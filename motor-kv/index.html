@@ -525,17 +525,19 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 #boards .ctxsel{display:flex;align-items:center;gap:4px;padding:0 6px;font-size:11px;color:var(--muted);white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}#boards .ctxsel b{color:var(--ink);font-weight:600}#boards .ctxsel i{font-style:normal}
 .rv output{cursor:ew-resize;border-bottom:1px dotted currentColor;user-select:none}body.scrubbing,body.scrubbing *{cursor:ew-resize!important}.rvedit{width:64px;font:inherit;font-size:11px;padding:1px 4px;border:1px solid var(--accent);border-radius:4px}
 #pwline{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:999}#pwline line{stroke:#ff6a00;stroke-width:2;stroke-dasharray:4 3}#pwline circle{fill:#ff6a00}
-.tlr.el .kic{font-style:normal;font-size:11px;width:14px;text-align:center;flex:none}.tlr.el .pw{margin-left:auto;font:inherit;font-size:12px;border:0;background:none;color:var(--muted);cursor:grab;padding:0 3px;border-radius:4px}.tlr.el .pw.on{color:#ff6a00}.tlr.el .pk{max-width:96px;font-size:10px;flex:none}.tlr.el .pn{font-size:10px;color:#ff6a00;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlr.el.pwt{outline:2px solid #ff6a00;outline-offset:-2px}
+.tlr.el .kic{font-style:normal;font-size:11px;width:14px;text-align:center;flex:none}.tlr.el .pw{margin-left:auto;font:inherit;font-size:12px;border:0;background:none;color:var(--muted);cursor:grab;padding:0 3px;border-radius:4px}.tlr.el .pw.on{color:#ff6a00}.tlr.el .pk{width:92px;min-width:92px;font-size:10px;flex:none;padding:0 16px 0 4px;text-overflow:ellipsis}.tlr.el .pn{font-size:10px;color:#ff6a00;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlr.el.pwt{outline:2px solid #ff6a00;outline-offset:-2px}
 .objbox{margin:6px 10px 10px;padding:8px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--accent) 4%,transparent)}.objh{display:flex;gap:6px;align-items:center;margin-bottom:4px}.objh i{font-style:normal}.objbox .row{padding:2px 0}
 .tla .bspark{position:absolute;inset:2px 0;width:100%;height:calc(100% - 4px);pointer-events:none;overflow:visible}.tla .bspark polyline{fill:none;stroke:#ff6a00;stroke-width:1.4;vector-effect:non-scaling-stroke;opacity:.85}.tla .bval{position:absolute;right:4px;top:1px;font-size:9px;color:#ff6a00;pointer-events:none;font-variant-numeric:tabular-nums}
 .tlr.lay .ln{flex:1;min-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlr.lay select{max-width:72px;font-size:10px;flex:none}.tlr.lay .mk{max-width:78px}.tlr.lay .mki{font:inherit;font-size:12px;width:18px;border:1px solid var(--line);background:none;border-radius:4px;cursor:pointer;padding:0;color:var(--ink)}.tlr.lay .mki.on{background:#ff6a00;color:#fff;border-color:#ff6a00}.tlr.lay .mki:disabled{opacity:.3;cursor:default}
+:root.dark{color-scheme:dark;--paper:#141513;--panel:#1c1d1b;--raise:#262825;--ink:#ecece6;--muted:#a3a79e;--faint:#73776f;--line:#33352f;--line-2:#2a2c28;--accent:#6b7bff;--accent-soft:color-mix(in srgb,var(--accent) 18%,transparent);--stage:#232421;--shadow:rgba(0,0,0,.5);--sh-1:0 1px 2px rgba(0,0,0,.4)}
+:root.dark body{background:var(--paper);color:var(--ink)}:root.dark .ws{background-color:var(--stage)}:root.dark input,:root.dark select,:root.dark textarea{background-color:var(--raise);color:var(--ink);border-color:var(--line)}
 .mrow{display:flex;align-items:center;gap:10px;padding:0 6px;min-height:26px}.mrow .brand{margin-right:6px}
 .app.has-mrow{grid-template-rows:auto auto minmax(0,1fr) auto;row-gap:6px}
 </style>
 
 <div class="app">
   <header class="top" aria-label="Controles gerais">
-    <div class="brand">LOOPY<small>v13</small></div>
+    <div class="brand">LOOPY<small>v13.1</small></div>
     <button class="ib" id="undoB" type="button" data-icon="undo" aria-label="Desfazer (Ctrl+Z)" title="Desfazer · Ctrl+Z"></button>
     <button class="ib" id="redoB" type="button" data-icon="redo" aria-label="Refazer (Ctrl+Shift+Z)" title="Refazer · Ctrl+Shift+Z"></button>
     <span class="sep"></span>
@@ -4146,7 +4148,8 @@ function openPicker(current,onPick){const pk=h('div','picker');pk.setAttribute('
   pk.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.c;pk.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));limit=150;run()}));
   pk.querySelector('[data-var]').addEventListener('click',ev=>{onlyVar=!onlyVar;ev.currentTarget.setAttribute('aria-pressed',onlyVar);limit=150;run()});
   q.addEventListener('input',()=>{limit=150;run()});const close=()=>{io.disconnect();pk.remove();document.removeEventListener('keydown',ek,true)};const ek=ev=>{if(ev.key==='Escape'){ev.stopPropagation();close()}};
-  document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.altKey&&ev.code==='KeyY'&&!ev.target.closest('input,textarea,select,[contenteditable]')){ev.preventDefault();addNull()}});
+  document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.altKey&&ev.code==='KeyD'&&!ev.target.closest('input,textarea,select,[contenteditable]')){ev.preventDefault();toggleDark()}});
+document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.altKey&&ev.code==='KeyY'&&!ev.target.closest('input,textarea,select,[contenteditable]')){ev.preventDefault();addNull()}});
 document.addEventListener('keydown',ek,true);pk.querySelector('[data-close]').addEventListener('click',close);document.body.append(pk);run();q.focus()}
 
 /* ================= composições de exemplo ================= */
@@ -4638,6 +4641,7 @@ new ResizeObserver(()=>renderTLsoon()).observe(ws);
 /* ================= balões "Novo" (v7.3): cada versão aponta o que mudou, uma linha por novidade ================= */
 const NEWS=[
  {id:'v121-tool',v:'12.1',q:'#toolbar [data-tool="prancheta"]',side:'right',t:'Ferramenta Prancheta (Shift+O): arraste no canvas para criar uma prancheta, clique numa para escolher.'},
+ {id:'v131-dark',v:'13.1',q:'.mrow .mbar',side:'bottom',t:'Preferências › Modo escuro (Ctrl+Alt+D). E o botão Novidades agora liga e desliga todos os balões.'},
  {id:'v13-app',v:'13',q:'.wtab[data-t="exportar"],.sbtn[data-t="exportar"]',side:'left',t:'Loopy agora roda também como app no seu computador (pasta app/). No app, Exportar ganha ProRes .mov feito pelo FFmpeg da máquina.'},
  {id:'v124-spark',v:'12.4',q:'.tla .bspark,.tl',side:'top',t:'A animação procedural (oscilar, ruído, quique…) agora aparece como curva laranja na faixa da propriedade, com o valor ao vivo.'},
  {id:'v124-relogio',v:'12.4',q:'.tlr.pr .kb,.tl',side:'top',t:'Reloginho em cada propriedade, como no After: clique pra marcar uma chave. Agora também em contorno, cor e cor do contorno (a cor troca de tinta na chave).'},
@@ -4699,11 +4703,16 @@ function placeNews(){const vis=[];for(const n of NEWS){if(newsSeen.has(n.id))con
     if(n.side==='left'){x=r.left-bw-12;y=r.top+r.height/2-bh/2}else if(n.side==='top'){x=r.left+r.width/2-bw/2;y=r.top-bh-10}else if(n.side==='right'){x=r.right+12;y=r.top+Math.min(r.height/2,60)-bh/2}else{x=r.left+r.width/2-bw/2;y=r.bottom+10}
     b.style.left=clamp(x,6,innerWidth-bw-6)+'px';b.style.top=clamp(y,6,innerHeight-bh-6)+'px'}}
 setInterval(placeNews,400);addEventListener('resize',placeNews);
+function hideAllNews(){NEWS.forEach(n=>newsSeen.add(n.id));LS.set(NEWSKEY,JSON.stringify([...newsSeen]));newsLayer.querySelectorAll('.newsb').forEach(b=>b.remove());toast('Novidades escondidas. Clique em Novidades de novo para ver')}
+function toggleNews(){if(newsLayer.querySelector('.newsb'))hideAllNews();else showAllNews()}
+/* v13.1: modo escuro (Preferências) */
+var DARK=LS.get('motorkv:tema')==='escuro';function applyTheme(){document.documentElement.classList.toggle('dark',DARK)}applyTheme();
+function toggleDark(){DARK=!DARK;LS.set('motorkv:tema',DARK?'escuro':'claro');applyTheme();toast(DARK?'Modo escuro':'Modo claro')}
 function showAllNews(){newsSeen=new Set();LS.set(NEWSKEY,'[]');placeNews();toast('Mostrando as novidades de novo')}
 
 /* ================= laço principal ================= */
 let last=performance.now(),acc=0,cnt=0,fps=0,ms=0,lastUI=0;
-function status(){const s=$('#status');if(!s)return;if(!s._nb){s._nb=1;s.addEventListener('click',ev=>{if(ev.target.closest('[data-news]'))showAllNews()})}const T={prancheta:'Prancheta',sel:'Seleção',texto:'Texto',ret:'Retângulo',elipse:'Elipse',linha:'Linha',caneta:'Caneta',laco:'Laço',lente:'Lente',mao:'Mão'};
+function status(){const s=$('#status');if(!s)return;if(!s._nb){s._nb=1;s.addEventListener('click',ev=>{if(ev.target.closest('[data-news]'))toggleNews()})}const T={prancheta:'Prancheta',sel:'Seleção',texto:'Texto',ret:'Retângulo',elipse:'Elipse',linha:'Linha',caneta:'Caneta',laco:'Laço',lente:'Lente',mao:'Mão'};
   s.innerHTML=`<span>${pickMode?'<b>escolhendo alvo</b>':txEdit?'<b>escrevendo</b>':T[tool]}</span><span><b>${sel.length}</b> selecionado${sel.length===1?'':'s'}</span><span><b>${state.layers.length}</b>/10 camadas</span><span><b>${W}×${H}</b> px</span><span><b>${fps.toFixed(0)}</b> fps</span><span><b>${ms.toFixed(1)}</b> ms na CPU</span><span>histórico ${HIST.i+1}/${HIST.stack.length}</span><button type="button" class="newsbtn" data-news>Novidades</button>`}
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!busy){setSize(...dims(state.quality));
@@ -4806,7 +4815,7 @@ const MENUS=()=>[
    ...[['.5','Prévia 50%'],['.75','Prévia 75%'],['1','Prévia 100%']].map(([v,t])=>({t,on:Math.abs(state.quality-v)<.01,f:()=>{const q=$('#quality');q.value=[...q.options].find(o=>Math.abs(o.value-v)<.01)?.value||q.value;q.dispatchEvent(new Event('change'))}})),'-',
    {t:'Preview leve ao tocar (50%)',on:PVW.lite,f:()=>{PVW.lite=!PVW.lite;LS.set('motorkv:prev-leve',PVW.lite?'1':'0');prevLite();toast(PVW.lite?'Tocando em 50%, pausado em qualidade cheia':'Preview leve desligado')}},
    {t:'Desligar grão, rastro e aberração no preview',on:PVW.nofx,f:()=>{PVW.nofx=!PVW.nofx;LS.set('motorkv:prev-semfx',PVW.nofx?'1':'0');needs=true;toast(PVW.nofx?'Efeitos pesados desligados só no preview (a exportação sai com eles)':'Efeitos do preview religados')}},'-',
-   {t:'Mostrar as novidades de novo',f:showAllNews}]}];
+   {t:'Modo escuro',k:'Ctrl+Alt+D',on:DARK,f:toggleDark},{t:'Mostrar / esconder novidades',f:toggleNews}]}];
 const mbar=document.createElement('nav');mbar.className='mbar';mbar.setAttribute('role','menubar');mbar.setAttribute('aria-label','Menu');document.querySelector('header.top .brand').after(mbar);
 /* v12.2: barra de menus numa linha própria, acima dos controles */
 (function(){const top=document.querySelector('header.top'),row=document.createElement('div');row.className='mrow';row.append(top.querySelector('.brand'),mbar);top.before(row);document.querySelector('.app').classList.add('has-mrow')})();

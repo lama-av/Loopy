@@ -3,6 +3,9 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.7.1 — v13.1 (19/12/2026)
+- Modo escuro; botão Novidades liga/desliga os balões.
+
 ## 0.7.0 — v13 (19/12/2026)
 - App local (Electron) com exportação ProRes pelo FFmpeg do computador; coluna de pai na timeline.
 
