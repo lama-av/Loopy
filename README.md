@@ -1,3 +1,12 @@
+# Loopy
+
+Ferramenta web de motion e cartazes generativos (antes chamada Motor KV), base do design system PICO.
+
+- Abra `motor-kv/index.html` no navegador. É um arquivo único, sem instalação.
+- Versões antigas em `motor-kv/versoes/`.
+- Contexto e regras: `CLAUDE.md`. Onde paramos: `PROGRESSO.md`. Decisões: `docs/adr/`.
+
+# DESIGN SYSTEM — PICO
 # DESIGN SYSTEM — PICO
 
 O sistema visual e de movimento do estúdio PICO, construído a partir do **Motor KV** (ferramenta de cartazes e
