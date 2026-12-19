@@ -3,6 +3,9 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.7.2 — v13.1.1 (19/12/2026)
+- Corrige quebra ao reabrir com projeto salvo (menus sumiam).
+
 ## 0.7.1 — v13.1 (19/12/2026)
 - Modo escuro; botão Novidades liga/desliga os balões.
 

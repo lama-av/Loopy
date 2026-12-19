@@ -537,7 +537,7 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 
 <div class="app">
   <header class="top" aria-label="Controles gerais">
-    <div class="brand">LOOPY<small>v13.1</small></div>
+    <div class="brand">LOOPY<small>v13.1.1</small></div>
     <button class="ib" id="undoB" type="button" data-icon="undo" aria-label="Desfazer (Ctrl+Z)" title="Desfazer · Ctrl+Z"></button>
     <button class="ib" id="redoB" type="button" data-icon="redo" aria-label="Refazer (Ctrl+Shift+Z)" title="Refazer · Ctrl+Shift+Z"></button>
     <span class="sep"></span>
@@ -4713,7 +4713,7 @@ function showAllNews(){newsSeen=new Set();LS.set(NEWSKEY,'[]');placeNews();toast
 /* ================= laço principal ================= */
 let last=performance.now(),acc=0,cnt=0,fps=0,ms=0,lastUI=0;
 function status(){const s=$('#status');if(!s)return;if(!s._nb){s._nb=1;s.addEventListener('click',ev=>{if(ev.target.closest('[data-news]'))toggleNews()})}const T={prancheta:'Prancheta',sel:'Seleção',texto:'Texto',ret:'Retângulo',elipse:'Elipse',linha:'Linha',caneta:'Caneta',laco:'Laço',lente:'Lente',mao:'Mão'};
-  s.innerHTML=`<span>${pickMode?'<b>escolhendo alvo</b>':txEdit?'<b>escrevendo</b>':T[tool]}</span><span><b>${sel.length}</b> selecionado${sel.length===1?'':'s'}</span><span><b>${state.layers.length}</b>/10 camadas</span><span><b>${W}×${H}</b> px</span><span><b>${fps.toFixed(0)}</b> fps</span><span><b>${ms.toFixed(1)}</b> ms na CPU</span><span>histórico ${HIST.i+1}/${HIST.stack.length}</span><button type="button" class="newsbtn" data-news>Novidades</button>`}
+  if(!s.querySelector('.newsbtn'))s.insertAdjacentHTML('beforeend','<button type="button" class="newsbtn" data-news>Novidades</button>');s.querySelectorAll(':scope>span').forEach(x=>x.remove());s.insertAdjacentHTML('afterbegin',`<span>${pickMode?'<b>escolhendo alvo</b>':txEdit?'<b>escrevendo</b>':T[tool]}</span><span><b>${sel.length}</b> selecionado${sel.length===1?'':'s'}</span><span><b>${state.layers.length}</b>/10 camadas</span><span><b>${W}×${H}</b> px</span><span><b>${fps.toFixed(0)}</b> fps</span><span><b>${ms.toFixed(1)}</b> ms na CPU</span><span>histórico ${HIST.i+1}/${HIST.stack.length}</span>`)}
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!busy){setSize(...dims(state.quality));
     if(state.playing){if(typeof GT!=='undefined')GT+=dt;let np=phase+dt/state.loop;if(np>=1&&state.time.rep===false){np=.999999;setTimeout(()=>setPlaying(false),0)}np=np%1;{const wa=WA();if(wa&&(np>=wa[1]||np<wa[0])){if(state.time.rep===false){np=wa[1]-1e-6;setTimeout(()=>setPlaying(false),0)}else np=wa[0]}}phase=np;frameIdx++;simRun=true;simDt=dt;simClock+=dt;needs=true}else simRun=false;
@@ -4730,7 +4730,7 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
 /* ================= v10: várias pranchetas + barra de menus ================= */
 /* Só a prancheta ativa é renderizada; as outras guardam o estado serializado e uma miniatura (ADR-007) */
 const BKEY='motorkv:pranchetas';
-let BOARDS=(()=>{try{const b=JSON.parse(LS.get(BKEY)||'null');return b&&Array.isArray(b.list)&&b.list.length?b:null}catch(e){return null}})()||{cur:0,list:[{name:'Composição 1',data:null,thumb:''}]};
+var BOARDS=(()=>{try{const b=JSON.parse(LS.get(BKEY)||'null');return b&&Array.isArray(b.list)&&b.list.length?b:null}catch(e){return null}})()||{cur:0,list:[{name:'Composição 1',data:null,thumb:''}]};
 BOARDS.cur=Math.max(0,Math.min(BOARDS.cur|0,BOARDS.list.length-1));BOARDS.list.forEach(b=>{b.id=b.id||uid()});
 function boardThumb(){try{renderFrame();const c=document.createElement('canvas'),w=72,h=Math.max(8,Math.round(72*glc.height/glc.width));c.width=w;c.height=h;c.getContext('2d').drawImage(glc,0,0,w,h);return c.toDataURL('image/jpeg',.7)}catch(e){return''}}
 function boardsPersist(){try{LS.set(BKEY,JSON.stringify({cur:BOARDS.cur,bg:BOARDS.bg||'',list:BOARDS.list.map((b,i)=>({id:b.id,kind:b.kind,name:b.name,thumb:b.thumb,data:i===BOARDS.cur?null:b.data}))}))}catch(e){toast('Sem espaço para guardar as pranchetas neste navegador; salve o projeto em arquivo')}}
@@ -4892,7 +4892,7 @@ ensurePranchetas();applyCanvasBg();layoutOthers();renderBoards();
     boardSnap();const last=Math.max(...prList().map(b=>BOARDS.list.indexOf(b)));const n=prList().length+1;BOARDS.list.splice(last+1,0,{id:uid(),kind:'prancheta',name:'Prancheta '+n,data:sd,thumb:''});
     boardLoad(last+1);othDirty=true;layoutOthers();renderBoards();toast(`Prancheta ${n} criada: ${wp} × ${hp} px. Troque o formato no painel Cartaz`)},true)})();
 
-if(BOARDS.list[BOARDS.cur].data===null)BOARDS.list[BOARDS.cur].data=null;boardsPersist();
+if(BOARDS.list[BOARDS.cur].data===null)BOARDS.list[BOARDS.cur].data=null;boardsPersist();needs=true;renderTL();
 
 
 })();
