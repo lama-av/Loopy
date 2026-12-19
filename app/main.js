@@ -7,6 +7,17 @@ const fs = require('fs');
 // FFmpeg: variável LOOPY_FFMPEG, depois o PATH do sistema.
 const FFMPEG = process.env.LOOPY_FFMPEG || 'ffmpeg';
 const jobs = new Map();
+let mainWin = null;
+// Arquivo .motorkv.json aberto com dois cliques: o Windows passa o caminho na linha de comando.
+const fileFromArgs = (argv) => argv.slice(1).find((a) => /\.json$/i.test(a) && fs.existsSync(a)) || null;
+let pendingFile = fileFromArgs(process.argv);
+function sendFile(p) {
+  if (!p || !mainWin) return;
+  try { const text = fs.readFileSync(p, 'utf8'); mainWin.webContents.send('open-file', { name: path.basename(p), text }); } catch (e) {}
+}
+// Uma janela só: abrir outro arquivo com o app aberto manda pra janela que já existe.
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', (ev, argv) => { const p = fileFromArgs(argv); if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } sendFile(p); });
 let nextId = 1;
 
 function enginePath() {
@@ -15,12 +26,13 @@ function enginePath() {
 }
 
 function createWindow() {
-  const win = new BrowserWindow({
+  const win = mainWin = new BrowserWindow({
     icon: path.join(__dirname, 'build', 'icon.png'), width: 1600, height: 1000, backgroundColor: '#e6e8e1', title: 'Loopy',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.setMenuBarVisibility(false);
   win.loadFile(enginePath());
+  win.webContents.on('did-finish-load', () => { setTimeout(() => { sendFile(pendingFile); pendingFile = null; }, 1200); });
   // Links externos abrem no navegador, não dentro do app.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
 }

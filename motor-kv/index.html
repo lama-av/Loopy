@@ -537,7 +537,7 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 
 <div class="app">
   <header class="top" aria-label="Controles gerais">
-    <div class="brand">LOOPY<small>v13.1.1</small></div>
+    <div class="brand">LOOPY<small>v13.1.2</small></div>
     <button class="ib" id="undoB" type="button" data-icon="undo" aria-label="Desfazer (Ctrl+Z)" title="Desfazer · Ctrl+Z"></button>
     <button class="ib" id="redoB" type="button" data-icon="redo" aria-label="Refazer (Ctrl+Shift+Z)" title="Refazer · Ctrl+Shift+Z"></button>
     <span class="sep"></span>
@@ -4798,6 +4798,7 @@ function histDialog(){const l=histList(),o=document.createElement('div');o.class
 setInterval(()=>{const bb=document.getElementById('boards');if(!bb)return;let c=bb.querySelector('.ctxsel');const L=activeLayer(),items=sel.map(id=>findEl(id)).filter(Boolean);
   const t=(L?`<i>›</i><span title="Camada ativa">${esc(L.name)}</span>`:'')+(items.length?`<i>›</i><b title="Selecionado">${items.length>1?items.length+' elementos':esc(elName(items[0].e))}</b>`:'');
   if(!c){c=document.createElement('span');c.className='ctxsel';bb.append(c)}if(c._t!==t){c._t=t;c.innerHTML=t}},300);
+if(window.loopyNative&&loopyNative.onOpenFile)loopyNative.onOpenFile(f=>{try{openProject(JSON.parse(f.text));toast('Projeto aberto: '+f.name)}catch(e){console.error(e);toast(e.userMsg||'Não deu para abrir: o arquivo não é um projeto do Loopy')}});
 projIn.addEventListener('change',async()=>{const f=projIn.files[0];projIn.value='';if(!f)return;try{openProject(JSON.parse(await f.text()));toast('Projeto aberto: '+f.name)}catch(e){console.error(e);toast(e.userMsg||'Não deu para abrir: o arquivo não é um projeto do Loopy')}});
 const MENUS=()=>[
  {t:'Arquivo',it:[{t:'Nova prancheta…',k:'Ctrl+Shift+K',f:()=>newCompDialog('prancheta')},{t:'Nova composição…',k:'Ctrl+K',f:()=>newCompDialog('comp')},{t:'Abrir projeto…',k:'Ctrl+O',f:()=>projIn.click()},{t:'Salvar projeto',k:'Ctrl+S',f:saveProject},{t:'Histórico de versões…',f:()=>histDialog()},'-',

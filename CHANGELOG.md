@@ -3,6 +3,9 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.7.3 — v13.1.2 (19/12/2026)
+- App abre o projeto clicado duas vezes no Windows.
+
 ## 0.7.2 — v13.1.1 (19/12/2026)
 - Corrige quebra ao reabrir com projeto salvo (menus sumiam).
 

@@ -1,6 +1,10 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v13.1.2 (19/12/2026)
+- App abre o projeto com dois cliques no arquivo `.motorkv.json` (o Windows passa o caminho; `main.js` lê e manda pra página via `loopyNative.onOpenFile`). Com o app já aberto, o arquivo vai pra janela existente (uma instância só).
+- Sem associação automática de `.json` no instalador (pegaria todo .json do Windows); o Lama já escolheu "Abrir com › Loopy".
+
 ## v13.1.1 (19/12/2026)
 - Corrigido: ao reabrir o app com projeto salvo, o motor quebrava ("Cannot access 'BOARDS' before initialization") e a barra de menus sumia. `BOARDS` virou `var`; depois de carregar as pranchetas, redesenha a timeline; o botão Novidades da barra de status é criado uma vez só.
 - App no PC do Lama: `app\dist\Loopy 13.1.1.exe` e `Loopy Setup 13.1.1.exe` (package.json 13.1.1).
@@ -60,7 +64,7 @@ Diário do projeto, do mais novo para o mais antigo. Cada sessão adiciona uma e
 ## Onde estamos agora
 
 - **Fase:** 0 — organização. Pasta e documentação criadas. Nenhuma decisão de marca registrada ainda.
-- **Loopy (ex-Motor KV):** v13.1.1 em `motor-kv/index.html` (+ app local em `app/`) e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
+- **Loopy (ex-Motor KV):** v13.1.2 em `motor-kv/index.html` (+ app local em `app/`) e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
 - **Próximo passo:** Lama testa ProRes real no app; depois, sessão de revisão (code review do motor inteiro). Cada versão nova: GitHub + gerar o .exe de novo.
   Em paralelo: reunir a identidade da Pico para `docs/05-fundacoes.md`.
 

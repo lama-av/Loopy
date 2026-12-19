@@ -6,4 +6,5 @@ contextBridge.exposeInMainWorld('loopyNative', {
   proresFinish: (job) => ipcRenderer.invoke('prores:finish', job),
   proresAbort: (job) => ipcRenderer.invoke('prores:abort', job),
   ffmpegInfo: () => ipcRenderer.invoke('ffmpeg:info'),
+  onOpenFile: (cb) => ipcRenderer.on('open-file', (ev, f) => cb(f)),
 });
