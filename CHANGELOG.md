@@ -3,6 +3,9 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.6.0 — v12.3 (19/12/2026)
+- Números arrastáveis, nulos, parenting com espiral, ícones por tipo, objeto em Propriedades, contorno tracejado.
+
 ## 0.5.2 — v12.2.1 (19/12/2026)
 - Histórico de versões automático; caminho de contexto no topo do canvas.
 

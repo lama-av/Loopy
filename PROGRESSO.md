@@ -1,6 +1,16 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v12.3 (19/12/2026)
+- Números arrastáveis em todo controle deslizante (arrastar o valor; Shift 10×, Alt fino; clique digita e aceita conta).
+- Nulo (Ferramentas › Novo nulo, Ctrl+Alt+Y): elemento invisível só para ser pai.
+- Parenting com espiral @ na linha do tempo: arrastar até outro elemento (lista ou canvas); clique solta. Usa o `p.pai` que já existia em Relações.
+- Tipos com ícone e cor: shape △, tipografia T, mídia ▣, nulo ⊕ (`elKind`, `KIND_UI`).
+- Propriedades mostra o objeto selecionado no topo (X, Y, largura, altura, giro, opacidade, contorno, peso, cor).
+- Contorno: pontas, cantos, tracejado e tracejado andando em loop (`cPonta`, `cJunta`, `cTraco`, `cVao`, `cAnda`).
+- Testes: t33 (64 itens de menu) sem erros; t40 nulo, parenting, números arrastáveis.
+- Ficou para v12.4: procedural visível na timeline (curva e valor), cronômetro em toda propriedade (cor, contorno), coluna de máscara.
+
 ## v12.2.1 (19/12/2026)
 - Arquivo › Histórico de versões: guarda o projeto inteiro a cada 5 min se mudou (10 últimas, chave `motorkv:historico`); voltar guarda a atual antes.
 - Caminho de contexto no topo do canvas: prancheta › camada ativa › elemento selecionado (`.ctxsel`).
@@ -26,8 +36,8 @@ Diário do projeto, do mais novo para o mais antigo. Cada sessão adiciona uma e
 ## Onde estamos agora
 
 - **Fase:** 0 — organização. Pasta e documentação criadas. Nenhuma decisão de marca registrada ainda.
-- **Loopy (ex-Motor KV):** v12.2.1 em `motor-kv/index.html` e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
-- **Próximo passo:** v12.3 (nulos + parenting, procedural na timeline, números arrastáveis, cronômetro em toda propriedade, máscara, tipos de camada, janela Propriedades) e v13 (app local + ProRes). Repositório: github.com/lama-av/Loopy.
+- **Loopy (ex-Motor KV):** v12.3 em `motor-kv/index.html` e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
+- **Próximo passo:** v12.4 (procedural na timeline, cronômetro em toda propriedade, máscara) e v13 (app local + ProRes). Repositório: github.com/lama-av/Loopy.
   Em paralelo: reunir a identidade da Pico para `docs/05-fundacoes.md`.
 
 ---
