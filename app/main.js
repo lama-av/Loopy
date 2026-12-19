@@ -45,6 +45,8 @@ ipcMain.handle('prores:start', async (ev, o) => {
   const id = nextId++;
   const job = { p, filePath, err: '', done: null };
   p.stderr.on('data', (d) => { job.err = (job.err + d.toString()).slice(-4000); });
+  // Se o FFmpeg fechar no meio, o pipe dá erro: guarda em vez de derrubar o app.
+  p.stdin.on('error', (e) => { job.pipeErr = e.message; });
   job.done = new Promise((res) => {
     p.on('error', (e) => res({ ok: false, err: 'Não achei o FFmpeg (' + e.message + '). Instale ou defina LOOPY_FFMPEG.' }));
     p.on('close', (code) => res(code === 0 ? { ok: true, path: filePath } : { ok: false, err: job.err.split('\n').slice(-4).join(' ') }));
@@ -56,8 +58,13 @@ ipcMain.handle('prores:start', async (ev, o) => {
 ipcMain.handle('prores:frame', (ev, id, bytes) => new Promise((res, rej) => {
   const job = jobs.get(id);
   if (!job) return rej(new Error('exportação não encontrada'));
+  const st = job.p.stdin;
+  if (st.destroyed || job.p.exitCode !== null || job.pipeErr) return rej(new Error('o FFmpeg parou: ' + (job.err.split('\n').slice(-3).join(' ') || job.pipeErr || 'sem detalhes')));
   const buf = Buffer.from(bytes);
-  if (job.p.stdin.write(buf)) res(true); else job.p.stdin.once('drain', () => res(true));
+  if (st.write(buf)) return res(true);
+  const done = (ok, e) => { st.off('drain', onDrain); st.off('close', onClose); st.off('error', onErr); ok ? res(true) : rej(e); };
+  const onDrain = () => done(true), onClose = () => done(false, new Error('o FFmpeg fechou durante a exportação')), onErr = (e) => done(false, e);
+  st.once('drain', onDrain); st.once('close', onClose); st.once('error', onErr);
 }));
 
 ipcMain.handle('prores:finish', async (ev, id) => {

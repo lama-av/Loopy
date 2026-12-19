@@ -6,7 +6,8 @@
 - Exportar ganha "ProRes .mov (app)" só quando roda no app; no navegador nada muda.
 - Coluna de pai (parenting) na timeline: menu "sem pai / elementos", igual às colunas de mesclagem e máscara (pedido do Lama).
 - Testes: t33 sem erros; t43 coluna de pai; t42 quadros saindo da página para o app simulado; FFmpeg local gerou ProRes HQ válido com esses quadros.
-- Falta: rodar `npm install` e `npm start` no PC do Lama (precisa Node.js) e testar uma exportação real lá.
+- Instalado no PC do Lama (19/12): `npm install` + `npm run dist` geraram `app\dist\Loopy 13.0.0.exe` (portátil) e `Loopy Setup 13.0.0.exe`, com ícone ∞ (`app/build`). Pasta local agora é `E:\CODE\AI PROJECTS\LOOPY`.
+- Fechamento: code review do app (corrigido: FFmpeg parando no meio travava/derrubava a exportação); Electron 45 e electron-builder 26 no package.json (rodar `npm install` e `npm run dist` de novo pra valer). Falta testar ProRes real no app.
 
 ## v12.4 (19/12/2026)
 - Procedural visível na timeline: curva laranja na faixa da propriedade com comportamento e valor ao vivo (`behSpark`, usa `behAt`).
@@ -51,7 +52,7 @@ Diário do projeto, do mais novo para o mais antigo. Cada sessão adiciona uma e
 
 - **Fase:** 0 — organização. Pasta e documentação criadas. Nenhuma decisão de marca registrada ainda.
 - **Loopy (ex-Motor KV):** v13 em `motor-kv/index.html` (+ app local em `app/`) e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
-- **Próximo passo:** testar o app (v13) no PC do Lama; depois, próximos pedidos dele.
+- **Próximo passo:** Lama testa ProRes real no app; depois, sessão de revisão (code review do motor inteiro). Cada versão nova: GitHub + gerar o .exe de novo.
   Em paralelo: reunir a identidade da Pico para `docs/05-fundacoes.md`.
 
 ---
