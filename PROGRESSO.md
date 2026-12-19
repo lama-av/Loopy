@@ -1,6 +1,13 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v13 (19/12/2026)
+- App local em `app/` (Electron): abre o mesmo `motor-kv/index.html`; `preload.js` expõe só `window.loopyNative`; `main.js` grava ProRes com o FFmpeg do PC (422 HQ, ou 4444 com alfa) via pipe de PNGs. Como rodar: `app/LEIA-ME.md`.
+- Exportar ganha "ProRes .mov (app)" só quando roda no app; no navegador nada muda.
+- Coluna de pai (parenting) na timeline: menu "sem pai / elementos", igual às colunas de mesclagem e máscara (pedido do Lama).
+- Testes: t33 sem erros; t43 coluna de pai; t42 quadros saindo da página para o app simulado; FFmpeg local gerou ProRes HQ válido com esses quadros.
+- Falta: rodar `npm install` e `npm start` no PC do Lama (precisa Node.js) e testar uma exportação real lá.
+
 ## v12.4 (19/12/2026)
 - Procedural visível na timeline: curva laranja na faixa da propriedade com comportamento e valor ao vivo (`behSpark`, usa `behAt`).
 - Reloginho (ícone de cronômetro) em cada propriedade; novas propriedades com chave: contorno, cor e cor do contorno (cor troca de tinta na chave, easing segurar; `KCOL`, `CTOK`).
@@ -43,8 +50,8 @@ Diário do projeto, do mais novo para o mais antigo. Cada sessão adiciona uma e
 ## Onde estamos agora
 
 - **Fase:** 0 — organização. Pasta e documentação criadas. Nenhuma decisão de marca registrada ainda.
-- **Loopy (ex-Motor KV):** v12.4 em `motor-kv/index.html` e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
-- **Próximo passo:** v13 (app local + ProRes). Repositório: github.com/lama-av/Loopy.
+- **Loopy (ex-Motor KV):** v13 em `motor-kv/index.html` (+ app local em `app/`) e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
+- **Próximo passo:** testar o app (v13) no PC do Lama; depois, próximos pedidos dele.
   Em paralelo: reunir a identidade da Pico para `docs/05-fundacoes.md`.
 
 ---

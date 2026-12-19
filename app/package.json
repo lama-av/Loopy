@@ -1,0 +1,21 @@
+{
+  "name": "loopy",
+  "productName": "Loopy",
+  "version": "13.0.0",
+  "description": "Loopy como app local: mesmo motor do navegador, com exportação ProRes pelo FFmpeg do computador.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "av.lama.loopy",
+    "files": ["main.js", "preload.js", "../motor-kv/index.html"],
+    "extraResources": [{ "from": "../motor-kv/index.html", "to": "motor-kv/index.html" }]
+  }
+}

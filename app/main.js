@@ -1,0 +1,77 @@
+// Loopy v13 — app local. Abre o mesmo motor/index.html e grava ProRes chamando o FFmpeg do computador.
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { spawn, spawnSync } = require('child_process');
+const path = require('path');
+const fs = require('fs');
+
+// FFmpeg: variável LOOPY_FFMPEG, depois o PATH do sistema.
+const FFMPEG = process.env.LOOPY_FFMPEG || 'ffmpeg';
+const jobs = new Map();
+let nextId = 1;
+
+function enginePath() {
+  const packed = path.join(process.resourcesPath || '', 'motor-kv', 'index.html');
+  return fs.existsSync(packed) ? packed : path.join(__dirname, '..', 'motor-kv', 'index.html');
+}
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1600, height: 1000, backgroundColor: '#e6e8e1', title: 'Loopy',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  win.setMenuBarVisibility(false);
+  win.loadFile(enginePath());
+  // Links externos abrem no navegador, não dentro do app.
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+}
+
+ipcMain.handle('ffmpeg:info', () => {
+  const r = spawnSync(FFMPEG, ['-hide_banner', '-version'], { encoding: 'utf8' });
+  return r.error ? { ok: false, err: String(r.error.message) } : { ok: true, version: (r.stdout || '').split('\n')[0] };
+});
+
+ipcMain.handle('prores:start', async (ev, o) => {
+  const win = BrowserWindow.fromWebContents(ev.sender);
+  const { canceled, filePath } = await dialog.showSaveDialog(win, {
+    title: 'Salvar ProRes', defaultPath: o.name || 'loopy.mov', filters: [{ name: 'QuickTime ProRes', extensions: ['mov'] }],
+  });
+  if (canceled || !filePath) return null;
+  const alpha = !!o.alpha;
+  const profile = alpha ? '4' : ({ proxy: '0', lt: '1', '422': '2', hq: '3' }[o.profile] || '3');
+  const args = ['-hide_banner', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(o.fps || 30), '-i', '-',
+    '-c:v', 'prores_ks', '-profile:v', profile, '-vendor', 'apl0',
+    '-pix_fmt', alpha ? 'yuva444p10le' : 'yuv422p10le', filePath];
+  const p = spawn(FFMPEG, args, { stdio: ['pipe', 'ignore', 'pipe'] });
+  const id = nextId++;
+  const job = { p, filePath, err: '', done: null };
+  p.stderr.on('data', (d) => { job.err = (job.err + d.toString()).slice(-4000); });
+  job.done = new Promise((res) => {
+    p.on('error', (e) => res({ ok: false, err: 'Não achei o FFmpeg (' + e.message + '). Instale ou defina LOOPY_FFMPEG.' }));
+    p.on('close', (code) => res(code === 0 ? { ok: true, path: filePath } : { ok: false, err: job.err.split('\n').slice(-4).join(' ') }));
+  });
+  jobs.set(id, job);
+  return id;
+});
+
+ipcMain.handle('prores:frame', (ev, id, bytes) => new Promise((res, rej) => {
+  const job = jobs.get(id);
+  if (!job) return rej(new Error('exportação não encontrada'));
+  const buf = Buffer.from(bytes);
+  if (job.p.stdin.write(buf)) res(true); else job.p.stdin.once('drain', () => res(true));
+}));
+
+ipcMain.handle('prores:finish', async (ev, id) => {
+  const job = jobs.get(id); if (!job) return { ok: false, err: 'exportação não encontrada' };
+  job.p.stdin.end(); const r = await job.done; jobs.delete(id);
+  if (r.ok) shell.showItemInFolder(r.path);
+  return r;
+});
+
+ipcMain.handle('prores:abort', (ev, id) => {
+  const job = jobs.get(id); if (!job) return false;
+  try { job.p.kill(); fs.rmSync(job.filePath, { force: true }); } catch (e) {}
+  jobs.delete(id); return true;
+});
+
+app.whenReady().then(createWindow);
+app.on('window-all-closed', () => app.quit());

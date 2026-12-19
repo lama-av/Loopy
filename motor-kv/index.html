@@ -525,7 +525,7 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 #boards .ctxsel{display:flex;align-items:center;gap:4px;padding:0 6px;font-size:11px;color:var(--muted);white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}#boards .ctxsel b{color:var(--ink);font-weight:600}#boards .ctxsel i{font-style:normal}
 .rv output{cursor:ew-resize;border-bottom:1px dotted currentColor;user-select:none}body.scrubbing,body.scrubbing *{cursor:ew-resize!important}.rvedit{width:64px;font:inherit;font-size:11px;padding:1px 4px;border:1px solid var(--accent);border-radius:4px}
 #pwline{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:999}#pwline line{stroke:#ff6a00;stroke-width:2;stroke-dasharray:4 3}#pwline circle{fill:#ff6a00}
-.tlr.el .kic{font-style:normal;font-size:11px;width:14px;text-align:center;flex:none}.tlr.el .pw{margin-left:auto;font:inherit;font-size:12px;border:0;background:none;color:var(--muted);cursor:grab;padding:0 3px;border-radius:4px}.tlr.el .pw.on{color:#ff6a00}.tlr.el .pn{font-size:10px;color:#ff6a00;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlr.el.pwt{outline:2px solid #ff6a00;outline-offset:-2px}
+.tlr.el .kic{font-style:normal;font-size:11px;width:14px;text-align:center;flex:none}.tlr.el .pw{margin-left:auto;font:inherit;font-size:12px;border:0;background:none;color:var(--muted);cursor:grab;padding:0 3px;border-radius:4px}.tlr.el .pw.on{color:#ff6a00}.tlr.el .pk{max-width:96px;font-size:10px;flex:none}.tlr.el .pn{font-size:10px;color:#ff6a00;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlr.el.pwt{outline:2px solid #ff6a00;outline-offset:-2px}
 .objbox{margin:6px 10px 10px;padding:8px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--accent) 4%,transparent)}.objh{display:flex;gap:6px;align-items:center;margin-bottom:4px}.objh i{font-style:normal}.objbox .row{padding:2px 0}
 .tla .bspark{position:absolute;inset:2px 0;width:100%;height:calc(100% - 4px);pointer-events:none;overflow:visible}.tla .bspark polyline{fill:none;stroke:#ff6a00;stroke-width:1.4;vector-effect:non-scaling-stroke;opacity:.85}.tla .bval{position:absolute;right:4px;top:1px;font-size:9px;color:#ff6a00;pointer-events:none;font-variant-numeric:tabular-nums}
 .tlr.lay .ln{flex:1;min-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlr.lay select{max-width:72px;font-size:10px;flex:none}.tlr.lay .mk{max-width:78px}.tlr.lay .mki{font:inherit;font-size:12px;width:18px;border:1px solid var(--line);background:none;border-radius:4px;cursor:pointer;padding:0;color:var(--ink)}.tlr.lay .mki.on{background:#ff6a00;color:#fff;border-color:#ff6a00}.tlr.lay .mki:disabled{opacity:.3;cursor:default}
@@ -535,7 +535,7 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 
 <div class="app">
   <header class="top" aria-label="Controles gerais">
-    <div class="brand">LOOPY<small>v12.4</small></div>
+    <div class="brand">LOOPY<small>v13</small></div>
     <button class="ib" id="undoB" type="button" data-icon="undo" aria-label="Desfazer (Ctrl+Z)" title="Desfazer · Ctrl+Z"></button>
     <button class="ib" id="redoB" type="button" data-icon="redo" aria-label="Refazer (Ctrl+Shift+Z)" title="Refazer · Ctrl+Shift+Z"></button>
     <span class="sep"></span>
@@ -3847,7 +3847,7 @@ async function queueRun(btn,bar){if(qRun||busy||!QUEUE.length)return;qRun=true;c
   try{for(const it of QUEUE){if(it.st==='pronto')continue;const i=BOARDS.list.findIndex(b=>b.id===it.board);if(i<0){it.st='composição apagada';continue}
       it.st='exportando';buildFila();if(i!==BOARDS.cur){boardSnap();boardLoad(i)}await new Promise(r=>setTimeout(r,120));
       const o={fmt:it.fmt,scale:it.scale,fps:it.fps,loops:it.loops,alpha:it.alpha,paper:it.paper};
-      try{if(o.fmt==='png')await exportPNG(o.scale,o.alpha);else if(o.fmt==='svg')exportSVG(o);else if(o.fmt==='seq')await exportSeq(o,btn,bar);else if(o.fmt==='svgseq')await exportSVGSeq(o,btn,bar);
+      try{if(o.fmt==='png')await exportPNG(o.scale,o.alpha);else if(o.fmt==='svg')exportSVG(o);else if(o.fmt==='seq')await exportSeq(o,btn,bar);else if(o.fmt==='prores')await exportProRes(o,btn,bar);else if(o.fmt==='svgseq')await exportSVGSeq(o,btn,bar);
         else if(o.fmt==='lottie')await exportLottie(o,btn,bar);else if(o.fmt==='gif')await exportGIF(o,btn,bar);else await exportCodec(o,btn,bar);it.st='pronto';ok++}
       catch(e){console.error(e);it.st='falhou'}buildFila()}}
   finally{if(BOARDS.cur!==keep){boardSnap();boardLoad(keep)}qRun=false;queueSave();buildFila();toast(`Fila terminada: ${ok} arquivo${ok===1?'':'s'}`)}}
@@ -4246,7 +4246,7 @@ async function exportPNG(scale,alpha){if(busy)return;busy=true;const[w,hh]=dims(
     const blob=await canvasPNG(alpha?matteCanvas():glc);if(blob)offer(`motor-kv-${w}x${hh}${alpha?'-alfa':''}-${stamp()}.png`,blob,'image');else toast('Não foi possível gerar a imagem')}
   catch(e){console.error(e);toast('Falha ao exportar: '+e.message)}finally{setSize(...keep);needs=true;busy=false}}
 /* ================= exportação v6.1: formatos, fps, trecho e SVG ================= */
-const EXPF={png:'PNG (quadro atual)',seq:'Sequência PNG (.zip)',mp4:'MP4 · H.264',webm:'WebM · VP9',gif:'GIF animado',svg:'SVG vetorial (quadro atual)',svgseq:'Sequência SVG (.zip)',lottie:'Lottie (.json)'};
+const EXPF={...(window.loopyNative?{prores:'ProRes .mov (app)'}:{}),png:'PNG (quadro atual)',seq:'Sequência PNG (.zip)',mp4:'MP4 · H.264',webm:'WebM · VP9',gif:'GIF animado',svg:'SVG vetorial (quadro atual)',svgseq:'Sequência SVG (.zip)',lottie:'Lottie (.json)'};
 const EXPO={fmt:'mp4',fps:30,scale:null,loops:1,paper:true,alpha:false};
 function loadScript(src,glob){return window[glob]?Promise.resolve(window[glob]):new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>window[glob]?res(window[glob]):rej(new Error('biblioteca não carregou'));s.onerror=()=>rej(new Error('sem acesso a '+src.split('/')[2]));document.head.append(s)})}
 /* zip simples (sem compressão), suficiente para sequências de PNG */
@@ -4268,6 +4268,12 @@ async function runFrames(scale,fps,loops,onFrame,btn,bar){const[w,hh]=dims(scale
       if(i%3===0){fill.style.width=(i/N*100).toFixed(1)+'%';btn.textContent=`Quadro ${i+1}/${N}`;await new Promise(r=>setTimeout(r,0))}}
     return[w,hh,N]}
   finally{setSize(...keep);phase=ph0;needs=true;btn.disabled=false;btn.textContent=lbl;bar.hidden=true;fill.style.width='0%';busy=false;setPlaying(wasPlaying)}}
+/* v13: no app local (Electron), o FFmpeg do computador grava ProRes; o navegador só manda os quadros PNG */
+async function exportProRes(o,btn,bar){if(busy||!window.loopyNative)return;let job=null;
+  try{const[w0,h0]=dims(o.scale);job=await loopyNative.proresStart({name:`loopy-${w0}x${h0}-${o.fps}fps-${stamp()}.mov`,fps:o.fps,alpha:!!o.alpha,profile:o.alpha?'4444':(EXPO.prores||'hq')});if(!job){toast('Exportação cancelada');return}
+    await runFrames(o.scale,o.fps,o.loops,async i=>{const b=await canvasPNG(o.alpha?matteCanvas():glc);await loopyNative.proresFrame(job,new Uint8Array(await b.arrayBuffer()))},btn,bar);
+    const r=await loopyNative.proresFinish(job);toast(r&&r.ok?'ProRes salvo: '+r.path:'O FFmpeg falhou: '+((r&&r.err)||'erro desconhecido'))}
+  catch(e){console.error(e);if(job)try{await loopyNative.proresAbort(job)}catch(_){}toast('Falha ao exportar ProRes: '+(e.message||e))}}
 async function exportSeq(o,btn,bar){if(busy)return;const files=[];
   try{const[w,hh,N]=await runFrames(o.scale,o.fps,o.loops,async i=>{const b=await canvasPNG(o.alpha?matteCanvas():glc);files.push({name:`quadro_${String(i).padStart(5,'0')}.png`,data:new Uint8Array(await b.arrayBuffer())})},btn,bar);
     offer(`motor-kv-seq-${w}x${hh}-${o.fps}fps-${stamp()}.zip`,makeZip(files),'file')}catch(e){console.error(e);toast('Falha ao exportar: '+(e.message||e))}}
@@ -4413,7 +4419,7 @@ function buildExportar(){const P=PANELS.exportar.el;P.replaceChildren();
     b.querySelector('[data-del]').addEventListener('click',()=>{const v=s.value;if(!v.startsWith('u:'))return;const o=savedComps();delete o[v.slice(2)];LS.set('motorkv4:cartazes',JSON.stringify(o));buildExportar();toast('Composição excluída')})});
   section(P,'Exportar',true,b=>{const o=EXPO,dsc=docPx()[0]/1080,ok=s=>Math.max(...dims(s))<=MAXDIM;let sc=[dsc,.5,1,2,3,4].filter((s,i)=>ok(s)&&(i===0||Math.abs(s-dsc)>.001));
     if(o.scale==null||o.scale==='doc')o.scale=ok(dsc)?dsc:1;if(!sc.some(s=>Math.abs(s-o.scale)<1e-6))sc.push(o.scale);
-    const anim=['seq','mp4','webm','gif','svgseq','lottie'].includes(o.fmt),vec=['svg','svgseq','lottie'].includes(o.fmt);
+    const anim=['prores','seq','mp4','webm','gif','svgseq','lottie'].includes(o.fmt),vec=['svg','svgseq','lottie'].includes(o.fmt);
     b.innerHTML=`<div class="row"><label for="ex-f"><span>Formato</span></label><select id="ex-f">${Object.entries(EXPF).map(([k,v])=>`<option value="${k}"${k===o.fmt?' selected':''}>${v}</option>`).join('')}</select></div>
       ${vec?'':`<div class="row"><label for="ex-s"><span>Resolução de exportação</span></label><select id="ex-s">${sc.map(s=>{const[w,hh]=dims(s);return`<option value="${s}"${Math.abs(s-o.scale)<1e-6?' selected':''}>${w} × ${hh} px${Math.abs(s-dsc)<.001?' · tamanho do documento':''}</option>`}).join('')}<option value="c">Outra largura…</option></select></div>
       ${o.cw?`<div class="line"><label class="grow">Largura em px<input type="number" id="ex-w" min="16" max="${MAXDIM}" value="${dims(o.scale)[0]}"></label></div>`:''}
@@ -4425,7 +4431,7 @@ function buildExportar(){const P=PANELS.exportar.el;P.replaceChildren();
       <div class="line"><button class="btn pri" type="button" data-go>Exportar</button><button class="btn" type="button" data-q title="Guarda estas opções e a composição aberta na fila">Adicionar à fila</button></div><div class="prog" hidden><i></i></div>
       <p class="hint">${({png:'Imagem do quadro atual, com todos os efeitos. A3 a 300 dpi tem 3508 × 4961 px.',
         seq:'Um PNG por quadro num .zip, para montar no After Effects, Premiere ou Resolve. Arquivo grande em resoluções altas.',
-        mp4:'H.264, o formato que abre em qualquer lugar.',webm:'VP9, boa qualidade em arquivo menor. Abre no navegador, Premiere e Resolve.',
+        prores:'ProRes 422 HQ (ou 4444 com fundo transparente), gravado pelo FFmpeg do seu computador. Só no app local.',mp4:'H.264, o formato que abre em qualquer lugar.',webm:'VP9, boa qualidade em arquivo menor. Abre no navegador, Premiere e Resolve.',
         gif:'Até 50 quadros por segundo. Comece com resolução pequena: GIF fica pesado rápido.',
         svgseq:'Um SVG por quadro num .zip, só as camadas de conteúdo. Bom para plotter, Illustrator ou montar animação vetorial.',lottie:'Animação vetorial em Lottie (.json) para web, apps e After Effects (Bodymovin). Formas e caminhos entram como vetor, texto entra como camada de texto (instale a fonte). Geradores e shaders ficam de fora.',svg:'Só as camadas de conteúdo (formas, caminhos, texto), no quadro atual. Geradores e efeitos de shader (retícula, grão, lente) ficam de fora. O texto sai como texto: instale a fonte para editar no Illustrator.'})[o.fmt]}${anim?' Movimentos e ondas fecham o loop; reação-difusão, partículas e rastro são simulações e não voltam ao início.':''} ${['png','seq'].includes(o.fmt)?' Com fundo transparente, rastro e grão ficam desligados no arquivo.':''} ProRes ainda não.</p>`;
     const re=()=>buildExportar();b.querySelector('#ex-f').addEventListener('change',ev=>{o.fmt=ev.target.value;re()});
@@ -4434,7 +4440,7 @@ function buildExportar(){const P=PANELS.exportar.el;P.replaceChildren();
     b.querySelector('#ex-a')?.addEventListener('change',ev=>{o.alpha=ev.target.checked});b.querySelector('#ex-r')?.addEventListener('change',ev=>{o.fps=+ev.target.value});
     b.querySelector('#ex-l')?.addEventListener('change',ev=>{o.loops=+ev.target.value});b.querySelector('#ex-p')?.addEventListener('change',ev=>{o.paper=ev.target.checked});
     const bt=b.querySelector('[data-go]'),bar=b.querySelector('.prog');b.querySelector('[data-q]').addEventListener('click',()=>queueAdd());
-    bt.addEventListener('click',()=>{if(o.fmt==='png')exportPNG(o.scale,o.alpha);else if(o.fmt==='svg')exportSVG(o);else if(o.fmt==='seq')exportSeq(o,bt,bar);else if(o.fmt==='svgseq')exportSVGSeq(o,bt,bar);else if(o.fmt==='lottie')exportLottie(o,bt,bar);else if(o.fmt==='gif')exportGIF(o,bt,bar);else exportCodec(o,bt,bar)})});
+    bt.addEventListener('click',()=>{if(o.fmt==='png')exportPNG(o.scale,o.alpha);else if(o.fmt==='svg')exportSVG(o);else if(o.fmt==='seq')exportSeq(o,bt,bar);else if(o.fmt==='prores')exportProRes(o,bt,bar);else if(o.fmt==='svgseq')exportSVGSeq(o,bt,bar);else if(o.fmt==='lottie')exportLottie(o,bt,bar);else if(o.fmt==='gif')exportGIF(o,bt,bar);else exportCodec(o,bt,bar)})});
   section(P,'Projeto',true,b=>{b.innerHTML=`<div class="line"><button class="btn pri" type="button" data-sv>Salvar projeto</button><button class="btn" type="button" data-op>Abrir projeto…</button><input type="file" accept=".json,.motorkv.json,application/json" hidden></div>
       <p class="hint">Salva tudo num arquivo <b>.motorkv.json</b> (camadas, elementos, paleta, documento). Dá para abrir em outro computador ou guardar como backup. Imagens carregadas não vão junto.</p>`;
     const fi=b.querySelector('input');b.querySelector('[data-sv]').addEventListener('click',saveProject);b.querySelector('[data-op]').addEventListener('click',()=>fi.click());
@@ -4523,7 +4529,7 @@ function renderTL(){if(!state||!tlEl)return;tlPlace();const T=state.time,e=primE
       `<div class="tla lay" data-l="${L.id}"><div class="lbar${L.kind==='gerador'?' gen':''}${L.on?'':' off'}" data-lb="${L.id}" style="left:${pct(tin)};width:calc(${pct(tout)} - ${pct(tin)})" title="Entrada ${fmtT(tin)} · saída ${fmtT(tout)} · arraste as pontas para cortar"><i class="h0"></i><i class="h1"></i></div></div>`]);
     if(ex&&L.kind==='conteúdo')[...L.els].reverse().forEach(x=>{const ts=[...new Set(Object.values(x.k||{}).flat().map(k=>+k.t.toFixed(3)))];const on=e&&x.id===e.id;
       const KU=KIND_UI[elKind(x)],par=x.p&&x.p.pai&&secOn(x,'Relações')?findEl(x.p.pai):null;
-      rows.push([`<div class="tlr el${on?' cur':''}" data-e="${x.id}">${x.type==='comp'?'':`<i class="kic" style="color:${KU[2]}" title="${KU[1]}">${KU[0]}</i>`}<span class="ln">${esc(elName(x))}</span><button type="button" class="pw${par?' on':''}" data-pw="${x.id}" title="${par?'Pai: '+esc(elName(par.e))+' · arraste até outro elemento para trocar, clique para soltar':'Parenting: arraste esta espiral até outro elemento para ele virar o pai'}" aria-label="Parenting">@</button><span class="pn">${par?esc(elName(par.e)):''}</span>${x.b&&x.b.length?'<i class="hint">∿</i>':''}</div>`,`<div class="tla el" data-e="${x.id}">${ts.map(t=>`<i class="kdot" style="left:${pct(t)}"></i>`).join('')}</div>`]);
+      rows.push([`<div class="tlr el${on?' cur':''}" data-e="${x.id}">${x.type==='comp'?'':`<i class="kic" style="color:${KU[2]}" title="${KU[1]}">${KU[0]}</i>`}<span class="ln">${esc(elName(x))}</span><button type="button" class="pw${par?' on':''}" data-pw="${x.id}" title="${par?'Pai: '+esc(elName(par.e))+' · arraste até outro elemento para trocar, clique para soltar':'Parenting: arraste esta espiral até outro elemento para ele virar o pai'}" aria-label="Parenting">@</button><select class="pk" data-pk="${x.id}" aria-label="Pai" title="Pai (parenting): o elemento passa a seguir o movimento do pai"><option value="">sem pai</option>${allEls().filter(o=>o.e.id!==x.id&&!wouldCycle(x.id,o.e.id)).map(o=>`<option value="${o.e.id}"${par&&par.e.id===o.e.id?' selected':''}>${KIND_UI[elKind(o.e)][0]} ${esc(elName(o.e))}</option>`).join('')}</select>${x.b&&x.b.length?'<i class="hint">∿</i>':''}</div>`,`<div class="tla el" data-e="${x.id}">${ts.map(t=>`<i class="kdot" style="left:${pct(t)}"></i>`).join('')}</div>`]);
       if(on)props.forEach(p=>rows.push(propRow(p)))})});
   else props.forEach(p=>rows.push(propRow(p)));
   const durSel=`<label title="Duração da composição">Duração<input type="number" data-a="dur" min="0.5" max="120" step="0.5" value="${+loop.toFixed(2)}"><span class="hint">s</span></label><label class="chk" title="No fim volta ao começo"><input type="checkbox" data-a="rep"${T.rep!==false?' checked':''}>Repetir</label>`;
@@ -4554,6 +4560,7 @@ function renderTL(){if(!state||!tlEl)return;tlPlace();const T=state.time,e=primE
   const LB=id=>state.layers.find(x=>x.id===id);
   tlEl.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();TLU.exp[b.dataset.ex]=!TLU.exp[b.dataset.ex];renderTL()}));
   tlEl.querySelectorAll('[data-eye]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();const L=LB(b.dataset.eye);L.on=!L.on;dirty(true);commitNow();re()}));
+  tlEl.querySelectorAll('[data-pk]').forEach(sl=>{sl.addEventListener('click',ev=>ev.stopPropagation());sl.addEventListener('pointerdown',ev=>ev.stopPropagation());sl.addEventListener('change',()=>setParent(sl.dataset.pk,sl.value))});
   tlEl.querySelectorAll('[data-mk]').forEach(sl=>{sl.addEventListener('click',ev=>ev.stopPropagation());sl.addEventListener('change',()=>{const L=LB(sl.dataset.mk);if(sl.value==='clip'){L.p.clip=true;L.p.mask=''}else{L.p.clip=false;L.p.mask=sl.value}L.off=L.off||{};delete L.off['Máscara'];L._dirty=true;dirty(true);commitNow();refreshPanels('camada','camadas');renderTL();saveSoon()})});
   tlEl.querySelectorAll('[data-mi]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();const L=LB(b.dataset.mi);L.p.maskInv=!L.p.maskInv;L._dirty=true;dirty(true);commitNow();refreshPanels('camada');renderTL();saveSoon()}));
   tlEl.querySelectorAll('[data-bl]').forEach(sl=>{sl.addEventListener('click',ev=>ev.stopPropagation());sl.addEventListener('change',()=>{const L=LB(sl.dataset.bl);L.p.blend=sl.value;dirty(true);commitNow();refreshPanels('camada');saveSoon()})});
@@ -4631,6 +4638,7 @@ new ResizeObserver(()=>renderTLsoon()).observe(ws);
 /* ================= balões "Novo" (v7.3): cada versão aponta o que mudou, uma linha por novidade ================= */
 const NEWS=[
  {id:'v121-tool',v:'12.1',q:'#toolbar [data-tool="prancheta"]',side:'right',t:'Ferramenta Prancheta (Shift+O): arraste no canvas para criar uma prancheta, clique numa para escolher.'},
+ {id:'v13-app',v:'13',q:'.wtab[data-t="exportar"],.sbtn[data-t="exportar"]',side:'left',t:'Loopy agora roda também como app no seu computador (pasta app/). No app, Exportar ganha ProRes .mov feito pelo FFmpeg da máquina.'},
  {id:'v124-spark',v:'12.4',q:'.tla .bspark,.tl',side:'top',t:'A animação procedural (oscilar, ruído, quique…) agora aparece como curva laranja na faixa da propriedade, com o valor ao vivo.'},
  {id:'v124-relogio',v:'12.4',q:'.tlr.pr .kb,.tl',side:'top',t:'Reloginho em cada propriedade, como no After: clique pra marcar uma chave. Agora também em contorno, cor e cor do contorno (a cor troca de tinta na chave).'},
  {id:'v124-mask',v:'12.4',q:'#tl [data-mk],.tl',side:'top',t:'Coluna de máscara em cada camada: escolha outra camada como máscara ou recorte, e use + / − para positiva ou negativa.'},
