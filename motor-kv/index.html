@@ -520,11 +520,15 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 
 #prrect{position:absolute;z-index:7;border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);pointer-events:none}
 .ws[data-tool="prancheta"]{cursor:crosshair}#boards .bhint{font-size:11px;color:var(--muted);padding:0 6px;white-space:nowrap}
+.tlru{position:relative}.tlwa{position:absolute;top:0;height:6px;background:color-mix(in srgb,#ff6a00 35%,transparent);border-radius:3px;cursor:grab;z-index:3}.tlwa.on{background:#ff6a00}
+.tlwa i{position:absolute;top:-3px;width:8px;height:12px;background:#ff6a00;border-radius:2px;cursor:ew-resize}.wa-a{left:-4px}.wa-b{right:-4px}
+.mrow{display:flex;align-items:center;gap:10px;padding:0 6px;min-height:26px}.mrow .brand{margin-right:6px}
+.app.has-mrow{grid-template-rows:auto auto minmax(0,1fr) auto;row-gap:6px}
 </style>
 
 <div class="app">
   <header class="top" aria-label="Controles gerais">
-    <div class="brand">LOOPY<small>v12.1</small></div>
+    <div class="brand">LOOPY<small>v12.2</small></div>
     <button class="ib" id="undoB" type="button" data-icon="undo" aria-label="Desfazer (Ctrl+Z)" title="Desfazer · Ctrl+Z"></button>
     <button class="ib" id="redoB" type="button" data-icon="redo" aria-label="Refazer (Ctrl+Shift+Z)" title="Refazer · Ctrl+Shift+Z"></button>
     <span class="sep"></span>
@@ -2799,7 +2803,7 @@ function migrateEl(e){const p={...(e.p||{})};if(p.preencher==='sólido')p.preenc
   if(p.tom!=null&&p.opac==null)p.opac=p.tom;if(p.gradA!=null&&!p.gcores)p.gcores=['1',''];if(p.contorno>0&&p.corContorno==null)p.corContorno='1';return p}
 function normalize(s){
   const fromV3=!s.grid&&(s.layers||[]).some(L=>L.grid);
-  const fmt=DOCS[s.format]!==undefined?s.format:OLDFMT[s.format]||'A3 · 297×420 mm';const out={format:fmt,doc:mkDoc(s.doc||DOCS[fmt]||DOCS['A3 · 297×420 mm']),loop:+s.loop>=.5&&+s.loop<=120?+s.loop:8,time:{fps:[12,15,24,25,30,50,60].includes(+(s.time&&s.time.fps))?+s.time.fps:30,bpm:clamp(+(s.time&&s.time.bpm)||120,20,300),unit:['f','s','b'].includes(s.time&&s.time.unit)?s.time.unit:'s',rep:!(s.time&&s.time.rep===false)},seed:Math.max(0,s.seed|0),
+  const fmt=DOCS[s.format]!==undefined?s.format:OLDFMT[s.format]||'A3 · 297×420 mm';const out={format:fmt,doc:mkDoc(s.doc||DOCS[fmt]||DOCS['A3 · 297×420 mm']),loop:+s.loop>=.5&&+s.loop<=120?+s.loop:8,time:{fps:[12,15,24,25,30,50,60].includes(+(s.time&&s.time.fps))?+s.time.fps:30,bpm:clamp(+(s.time&&s.time.bpm)||120,20,300),unit:['f','s','b'].includes(s.time&&s.time.unit)?s.time.unit:'s',rep:!(s.time&&s.time.rep===false),wa:(s.time&&Array.isArray(s.time.wa)&&s.time.wa.length===2&&s.time.wa[0]>=0&&s.time.wa[1]<=1&&s.time.wa[0]<s.time.wa[1])?[+s.time.wa[0],+s.time.wa[1]]:[0,1]},seed:Math.max(0,s.seed|0),
     rastro:clamp(+s.rastro||0,0,.95),grao:clamp(s.grao??.05,0,.4),graoAnim:!!s.graoAnim,graoTam:clamp(+s.graoTam||1,1,4),
     aber:clamp(+s.aber||0,0,1),aberModo:s.aberModo==='horizontal'?'horizontal':'radial',colorama:clamp(+s.colorama||0,0,1),colorVoltas:clamp(s.colorVoltas|0,0,4),
     quality:[.25,.5,.75,1].includes(+s.quality)?+s.quality:.5,off:s.off&&typeof s.off==='object'?{...s.off}:{},guides:s.guides!==false,snap:s.snap!==false,playing:s.playing!==false,active:s.active||null};
@@ -3057,6 +3061,10 @@ function setSize(w,hh){if(w===W&&hh===H)return;W=w;H=hh;glc.width=W;glc.height=H
   FB={A:mkFB(W,H),B:mkFB(W,H),C:[],acc:[mkFB(W,H),mkFB(W,H)],fin:[mkFB(W,H),mkFB(W,H)],cur:0};
   clearFin();state.layers.forEach(L=>{L._dirty=true;if(L._rd)L._rd.reset=true;L._ps=null});sizeCanvases()}
 const Cfb=i=>FB.C[i]||(FB.C[i]=mkFB(W,H));
+/* v12.2: cada composição/prancheta renderiza no próprio formato; conjuntos de framebuffers guardados por tamanho */
+var FBC=new Map();function sizeFor(){const w0=PRE.w0||W;return[w0,Math.max(2,Math.round(baseH()*w0/1080/2)*2)]}
+function swapSize(w,h){if(w===W&&h===H)return;FBC.set(W+'x'+H,FB);const k=w+'x'+h;W=w;H=h;glc.width=w;glc.height=h;FB=FBC.get(k)||{A:mkFB(W,H),B:mkFB(W,H),C:[],acc:[mkFB(W,H),mkFB(W,H)],fin:[mkFB(W,H),mkFB(W,H)],cur:0};FBC.delete(k);
+  if(FBC.size>8){const[k0,v]=FBC.entries().next().value;[v.A,v.B,...v.C,...v.acc,...v.fin].forEach(delFB);FBC.delete(k0)}sizeCanvases()}
 function freeLayer(L){if(L._tex)gl.deleteTexture(L._tex);if(L._rd)L._rd.fb.forEach(delFB);L._tex=null;L._rd=null;L._cv=null;L._g=null}
 function clearFin(){if(!FB)return;const p=hex3(state.palette.paper);FB.fin.forEach(x=>{gl.bindFramebuffer(gl.FRAMEBUFFER,x.f);gl.clearColor(p[0],p[1],p[2],1);gl.clear(gl.COLOR_BUFFER_BIT)})}
 function dims(scale){return[Math.round(1080*scale/2)*2,Math.round(baseH()*scale/2)*2]}
@@ -3118,13 +3126,13 @@ function preState(b){if(!b._st)b._st=normalize(clone(b.data||blankBoard()));retu
 function dropPre(b){if(b&&b._st){try{b._st.layers.forEach(freeLayer)}catch(e){}b._st=null}}
 function renderPrecomps(depth=0,chain){if(typeof BOARDS==='undefined'||depth>3)return;chain=chain||[BOARDS.list[BOARDS.cur].id];const refs=[];
   for(const L of state.layers){if(L.kind!=='conteúdo'||!L.on||!inT(L))continue;for(const e of L.els)if(e.type==='comp'){refs.push(e);L._dirty=true}}if(!refs.length)return;
-  const S0=state,ph0=phase,sr=simRun,b0=PRE.busy;
+  const S0=state,ph0=phase,sr=simRun,b0=PRE.busy;if(!depth){PRE.w0=W;PRE.h0=H}
   try{for(const e of refs){const b=boardById(e.p.ref);if(!b||chain.includes(b.id))continue;const t=curT(),cs=preState(b);
-      state=cs;const lt=t*(e.p.vel??1)+(+e.p.off||0);phase=cs.time&&cs.time.rep===false?clamp(lt/cs.loop,0,.999999):((lt/cs.loop)%1+1)%1;keysT=-1;applyKeys(true);
-      renderPrecomps(depth+1,[...chain,b.id]);cs.layers.forEach(L=>{L._dirty=true});simRun=false;PRE.busy=true;renderFrame();PRE.busy=b0;
+      const Wp=W,Hp=H;state=cs;const lt=t*(e.p.vel??1)+(+e.p.off||0);phase=cs.time&&cs.time.rep===false?clamp(lt/cs.loop,0,.999999):((lt/cs.loop)%1+1)%1;keysT=-1;applyKeys(true);
+      if(!PRE.w0)PRE.w0=W;swapSize(...sizeFor());renderPrecomps(depth+1,[...chain,b.id]);cs.layers.forEach(L=>{L._dirty=true});simRun=false;PRE.busy=true;renderFrame();PRE.busy=b0;
       let c=PRE.cv.get(e.id);if(!c){c=document.createElement('canvas');PRE.cv.set(e.id,c)}if(c.width!==W||c.height!==H){c.width=W;c.height=H}c.getContext('2d').drawImage(glc,0,0);
-      state=S0;phase=ph0;keysT=-1;applyKeys(true)}}
-  catch(err){console.error(err)}finally{state=S0;phase=ph0;keysT=-1;applyKeys(true);simRun=sr;PRE.busy=b0}}
+      state=S0;swapSize(Wp,Hp);phase=ph0;keysT=-1;applyKeys(true)}}
+  catch(err){console.error(err)}finally{state=S0;if(!depth){if(PRE.h0)swapSize(PRE.w0,PRE.h0);PRE.w0=0;PRE.h0=0}phase=ph0;keysT=-1;applyKeys(true);simRun=sr;PRE.busy=b0}}
 function compContains(id,target,d=0){if(d>6)return true;const b=boardById(id);if(!b)return false;if(id===target)return true;const data=b===BOARDS.list[BOARDS.cur]?serial():b.data;
   return(data?.layers||[]).some(L=>(L.els||[]).some(x=>x.type==='comp'&&compContains(x.p.ref,target,d+1)))}
 function compDepth(id,d=0){if(d>6)return 99;const b=boardById(id);const data=b?.data;let m=0;(data?.layers||[]).forEach(L=>(L.els||[]).forEach(x=>{if(x.type==='comp')m=Math.max(m,1+compDepth(x.p.ref,d+1))}));return m}
@@ -3997,7 +4005,7 @@ function renderWM(){wins.replaceChildren();const{r,hasS,dockX,stripX}=dockGeom()
   const ds=nar?[]:docked(),HD=36;let free=r.height-ds.filter(g=>g.col).length*HD-Math.max(0,ds.length-1)*6;const wsum=ds.filter(g=>!g.col).reduce((a,g)=>a+Math.max(.5,g.hh>20?1:g.hh),0)||1;
   let yy=0;const pos=new Map();ds.forEach(g=>{const hgt=g.col?HD:Math.max(120,free*Math.max(.5,g.hh>20?1:g.hh)/wsum);pos.set(g.id,{x:dockX,y:yy,w:DOCKW,h:hgt});yy+=hgt+6});
   if(hasS){const st=h('nav','wstrip');st.setAttribute('aria-label','Painéis minimizados');st.style.left=stripX+'px';
-    stripped().forEach(g=>g.tabs.forEach(t=>{const b=h('button','sbtn'+(WM.fly===g.id&&g.active===t?' on':''));b.type='button';b.title=PANELS[t].t+' (arraste para fora para soltar)';b.setAttribute('aria-label',PANELS[t].t);b.dataset.g=g.id;b.dataset.t=t;
+    stripped().forEach(g=>g.tabs.forEach(t=>{const b=h('button','sbtn'+(WM.fly===g.id&&g.active===t?' on':''));b.type='button';b.title=PANELS[t].t+' · arraste na faixa para reordenar, ou para fora para soltar';b.setAttribute('aria-label',PANELS[t].t);b.dataset.g=g.id;b.dataset.t=t;
       b.innerHTML=`${icon(PICON[t]||'janelas',17)}<span>${PANELS[t].t.slice(0,4)}</span>`;st.append(b)}));wins.append(st)}
   WM.groups.forEach(g=>{if(!nar&&g.strip&&WM.fly!==g.id)return;
     let geo=null;if(!nar){if(g.dock)geo=pos.get(g.id);else if(g.strip){const bt=wins.querySelector(`.sbtn[data-g="${g.id}"][data-t="${g.active}"]`),by=bt?bt.offsetTop:8;
@@ -4032,10 +4040,18 @@ wins.addEventListener('pointermove',ev=>{if(!wdrag)return;const d=wdrag,dx=ev.cl
 function dockHint(zn){let e=wins.querySelector('.dockhint');if(!zn||zn.z==='float'){if(e)e.remove();return}if(!e){e=h('div','dockhint');wins.append(e)}
   const{r,dockX,stripX,hasD,hasS}=dockGeom(),dx=hasD?dockX:r.width-DOCKW;e.textContent=zn.z==='dock'?'Encaixar na coluna':'Minimizar na faixa';
   Object.assign(e.style,zn.z==='dock'?{left:dx+'px',width:(r.width-dx)+'px'}:{left:(hasS?stripX:dx-STRIPW)+'px',width:STRIPW+'px'})}
+/* v12.2: arrastar ícones da faixa vertical para reordenar */
+function reorderStrip(d,sb2,ev){if(!sb2||(sb2.dataset.t===d.t)){renderWM();return}const tg=WM.groups.find(x=>x.id===sb2.dataset.g);if(!tg){renderWM();return}
+  const rr=sb2.getBoundingClientRect(),after=ev.clientY>rr.top+rr.height/2;
+  if(tg===d.g){const a=d.g.tabs.filter(t=>t!==d.t);let i=a.indexOf(sb2.dataset.t)+(after?1:0);a.splice(i,0,d.t);d.g.tabs=a}
+  else{let g=d.g;if(d.g.tabs.length>1){d.g.tabs=d.g.tabs.filter(t=>t!==d.t);if(d.g.active===d.t)d.g.active=d.g.tabs[0];g={...d.g,id:uid(),tabs:[d.t],active:d.t};}
+    WM.groups=WM.groups.filter(x=>x!==g);let i=WM.groups.indexOf(tg)+(after?1:0);WM.groups.splice(i,0,g)}
+  WM.groups=WM.groups.filter(g=>g.tabs.length);renderWM();saveWM()}
 function wEnd(ev){if(!wdrag)return;const d=wdrag;wdrag=null;
   dockHint(null);
   if(d.kind==='tab'){if(d.ghost)d.ghost.remove();wins.querySelectorAll('.wh').forEach(x=>x.classList.remove('drop'));
     if(!d.moved){if(d.strip){WM.fly=WM.fly===d.g.id&&d.g.active===d.t?null:d.g.id}d.g.active=d.t;d.g.col=false;renderWM();saveWM();return}
+    {const ov0=document.elementFromPoint(ev.clientX,ev.clientY),sb2=ov0&&ov0.closest('.wstrip .sbtn');if(d.strip&&(sb2||(ov0&&ov0.closest('.wstrip')))){reorderStrip(d,sb2,ev);return}}
     const over=document.elementFromPoint(ev.clientX,ev.clientY),tw=over&&over.closest('.win'),tg=tw&&WM.groups.find(x=>x.id===tw.dataset.g),r=wins.getBoundingClientRect();
     if(tg&&tg!==d.g){d.g.tabs=d.g.tabs.filter(t=>t!==d.t);if(d.g.active===d.t)d.g.active=d.g.tabs[0];tg.tabs.push(d.t);tg.active=d.t;tg.col=false}
     else if(!tg){const zn=dropZone(ev);let g=d.g;
@@ -4195,11 +4211,11 @@ function makeZip(files){const parts=[],cen=[];let off=0;const enc=new TextEncode
   const cs=cen.reduce((a,b)=>a+(b.byteLength||b.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);
   e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
 /* percorre os quadros do trecho; simulações (rastro, partículas, reação-difusão) aquecem um loop antes */
-async function runFrames(scale,fps,loops,onFrame,btn,bar){const[w,hh]=dims(scale),N=Math.round(state.loop*fps*loops),keep=[W,H],wasPlaying=state.playing,ph0=phase;
+async function runFrames(scale,fps,loops,onFrame,btn,bar){const[w,hh]=dims(scale),wa=WA(),wk=wa?wa[1]-wa[0]:1,N=Math.round(state.loop*wk*fps*loops),keep=[W,H],wasPlaying=state.playing,ph0=phase;
   busy=true;setPlaying(false);btn.disabled=true;bar.hidden=false;const fill=bar.querySelector('i'),lbl=btn.textContent;
-  try{setSize(w,hh);const per=Math.round(state.loop*fps);
-    if(fx('rastro')>0||state.layers.some(L=>L.kind==='gerador'&&['reação-difusão','partículas'].includes(L.p.gen))){for(let i=0;i<per;i++){phase=i/per;frameIdx=i;simRun=true;simDt=1/fps;simClock+=simDt;renderFrame();if(i%10===0){btn.textContent=`Aquecendo ${i}/${per}`;await new Promise(r=>setTimeout(r,0))}}}
-    for(let i=0;i<N;i++){phase=(i%per)/per;frameIdx=i;simRun=true;simDt=1/fps;simClock+=simDt;renderFrame();await onFrame(i,N,w,hh);
+  try{setSize(w,hh);const per=Math.round(state.loop*wk*fps),P=i=>wa?wa[0]+i/per*wk:i/per;
+    if(fx('rastro')>0||state.layers.some(L=>L.kind==='gerador'&&['reação-difusão','partículas'].includes(L.p.gen))){for(let i=0;i<per;i++){phase=P(i);frameIdx=i;simRun=true;simDt=1/fps;simClock+=simDt;renderFrame();if(i%10===0){btn.textContent=`Aquecendo ${i}/${per}`;await new Promise(r=>setTimeout(r,0))}}}
+    for(let i=0;i<N;i++){phase=P(i%per);frameIdx=i;simRun=true;simDt=1/fps;simClock+=simDt;renderFrame();await onFrame(i,N,w,hh);
       if(i%3===0){fill.style.width=(i/N*100).toFixed(1)+'%';btn.textContent=`Quadro ${i+1}/${N}`;await new Promise(r=>setTimeout(r,0))}}
     return[w,hh,N]}
   finally{setSize(...keep);phase=ph0;needs=true;btn.disabled=false;btn.textContent=lbl;bar.hidden=true;fill.style.width='0%';busy=false;setPlaying(wasPlaying)}}
@@ -4482,7 +4498,7 @@ function renderTL(){if(!state||!tlEl)return;tlPlace();const T=state.time,e=primE
   if(!TLU.open){tlHead();return}
   const w=q('.tlw');w.addEventListener('wheel',ev=>{if(ev.ctrlKey||ev.metaKey){ev.preventDefault();zoom(ev.deltaY<0?1.25:.8)}else if(ev.shiftKey){ev.preventDefault();w.scrollLeft+=ev.deltaY}},{passive:false});
   if(TLU.sx)w.scrollLeft=TLU.sx;w.addEventListener('scroll',()=>{TLU.sx=w.scrollLeft});
-  const m=q('.tlm'),ru=q('.tlru');drawRuler(ru);
+  const m=q('.tlm'),ru=q('.tlru');drawRuler(ru);drawWA(ru);
   const xToT=ev=>{const r=m.getBoundingClientRect();return clamp((ev.clientX-r.left)/r.width,0,1)*state.loop};
   ru.addEventListener('pointerdown',ev=>{ru.setPointerCapture(ev.pointerId);setTime(xToT(ev));const mv=e2=>setTime(xToT(e2));ru.addEventListener('pointermove',mv);ru.addEventListener('pointerup',()=>{ru.removeEventListener('pointermove',mv);renderTL()},{once:true})});
   const LB=id=>state.layers.find(x=>x.id===id);
@@ -4527,6 +4543,16 @@ function behEditor(box,e,prop){const list=(e.b||[]).filter(b=>b.prop===prop),f=e
   box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{e.b=e.b.filter(x=>x.id!==b.dataset.del);if(!e.b.length)delete e.b;renderTL();f();commitNow()}));
   box.querySelectorAll('[data-on]').forEach(c=>c.addEventListener('change',()=>{const b=e.b.find(x=>x.id===c.dataset.on);b.off=!c.checked;renderTL();f()}));
   box.querySelectorAll('input[type=range]').forEach(i=>i.addEventListener('input',()=>{const b=e.b.find(x=>x.id===i.dataset.id);b[i.dataset.k]=+i.value;i.nextElementSibling.textContent=+(+i.value).toFixed(2);f()}))}
+/* v12.2: área de trabalho (como no After): trecho [a,b] do tempo, em fração do loop */
+function WA(){const w=state.time&&state.time.wa;return w&&w[1]-w[0]<.999?w:null}
+function drawWA(ru){const T=state.time,w=T.wa||[0,1];let bar=document.createElement('div');bar.className='tlwa'+(WA()?' on':'');bar.title='Área de trabalho: arraste as pontas para escolher o trecho que toca e exporta. Clique duplo para voltar ao tempo todo';
+  bar.innerHTML='<i class="wa-a"></i><i class="wa-b"></i>';bar.style.left=w[0]*100+'%';bar.style.width=(w[1]-w[0])*100+'%';ru.append(bar);
+  const fr=ev=>{const r=ru.getBoundingClientRect();return clamp((ev.clientX-r.left)/r.width,0,1)},snap=v=>{const n=state.loop*T.fps;return Math.round(v*n)/n};
+  bar.addEventListener('dblclick',ev=>{ev.stopPropagation();T.wa=[0,1];renderTL();dirty(true);commitNow()});
+  bar.addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault();const k=ev.target.classList.contains('wa-a')?'a':ev.target.classList.contains('wa-b')?'b':'m',f0=fr(ev),w0=[...(T.wa||[0,1])];bar.setPointerCapture(ev.pointerId);
+    const mv=e2=>{const d=fr(e2)-f0,mn=1/(state.loop*T.fps);let a=w0[0],b=w0[1];if(k==='a')a=clamp(snap(a+d),0,b-mn);else if(k==='b')b=clamp(snap(b+d),a+mn,1);else{const L=b-a;a=clamp(snap(a+d),0,1-L);b=a+L}
+      T.wa=[a,b];bar.style.left=a*100+'%';bar.style.width=(b-a)*100+'%';bar.classList.toggle('on',!!WA());if(phase<a||phase>b)setTime(a*state.loop)};
+    bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',()=>{bar.removeEventListener('pointermove',mv);renderTL();dirty(true);commitNow()},{once:true})})}
 function drawRuler(ru){const T=state.time,loop=state.loop,w=ru.getBoundingClientRect().width||600;let step,lab;
   if(T.unit==='f'){const N=loop*T.fps,px=w/N;step=[1,2,5,10,15,30,60,120].find(s=>s*px>=34)||240;lab=i=>i;ru.innerHTML=Array.from({length:Math.floor(N/step)+1},(_,j)=>{const i=j*step;return`<span style="left:${i/N*100}%">${lab(i)}</span>`}).join('')}
   else if(T.unit==='b'){const N=loop*T.bpm/60,px=w/N;step=[1,2,4,8,16].find(s=>s*px>=30)||32;ru.innerHTML=Array.from({length:Math.floor(N/step)+1},(_,j)=>{const i=j*step;return`<span class="${i%4===0?'bar':''}" style="left:${i/N*100}%">${i+1}</span>`}).join('')}
@@ -4548,6 +4574,9 @@ new ResizeObserver(()=>renderTLsoon()).observe(ws);
 /* ================= balões "Novo" (v7.3): cada versão aponta o que mudou, uma linha por novidade ================= */
 const NEWS=[
  {id:'v121-tool',v:'12.1',q:'#toolbar [data-tool="prancheta"]',side:'right',t:'Ferramenta Prancheta (Shift+O): arraste no canvas para criar uma prancheta, clique numa para escolher.'},
+ {id:'v122-wa',v:'12.2',q:'.tlwa',side:'top',t:'Área de trabalho: arraste as pontas da barra laranja em cima da régua para escolher o trecho que toca, repete e exporta. Clique duplo volta ao tempo todo.'},
+ {id:'v122-faixa',v:'12.2',q:'.wstrip',side:'left',t:'Arraste os ícones da faixa para cima ou para baixo para mudar a ordem.'},
+ {id:'v122-menu',v:'12.2',q:'.mrow .mbar',side:'bottom',t:'Os menus agora ficam numa linha própria, acima dos controles. E as pranchetas de formatos diferentes aparecem certinhas, todas ao vivo.'},
  {id:'v121-tipo',v:'12.1',q:'.wtab[data-t="tipografia"],.sbtn[data-t="tipografia"]',side:'left',t:'Aba Tipografia: fonte, eixos variáveis, tamanho, entrelinha, alinhamento e letras animadas do texto selecionado.'},
  {id:'v12-pr',v:'12',q:'#others .oth,#boards',side:'bottom',t:'Pranchetas lado a lado no canvas: clique numa para editar; arraste um elemento para outra prancheta e ele muda de dono.'},
  {id:'v12-aba',v:'12',q:'.wtab[data-t="pranchetas"]',side:'left',t:'Aba Pranchetas: crie, reordene e mude o fundo do canvas. Composições ficam no Projeto.'},
@@ -4604,7 +4633,7 @@ function status(){const s=$('#status');if(!s)return;if(!s._nb){s._nb=1;s.addEven
   s.innerHTML=`<span>${pickMode?'<b>escolhendo alvo</b>':txEdit?'<b>escrevendo</b>':T[tool]}</span><span><b>${sel.length}</b> selecionado${sel.length===1?'':'s'}</span><span><b>${state.layers.length}</b>/10 camadas</span><span><b>${W}×${H}</b> px</span><span><b>${fps.toFixed(0)}</b> fps</span><span><b>${ms.toFixed(1)}</b> ms na CPU</span><span>histórico ${HIST.i+1}/${HIST.stack.length}</span><button type="button" class="newsbtn" data-news>Novidades</button>`}
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!busy){setSize(...dims(state.quality));
-    if(state.playing){if(typeof GT!=='undefined')GT+=dt;let np=phase+dt/state.loop;if(np>=1&&state.time.rep===false){np=.999999;setTimeout(()=>setPlaying(false),0)}phase=np%1;frameIdx++;simRun=true;simDt=dt;simClock+=dt;needs=true}else simRun=false;
+    if(state.playing){if(typeof GT!=='undefined')GT+=dt;let np=phase+dt/state.loop;if(np>=1&&state.time.rep===false){np=.999999;setTimeout(()=>setPlaying(false),0)}np=np%1;{const wa=WA();if(wa&&(np>=wa[1]||np<wa[0])){if(state.time.rep===false){np=wa[1]-1e-6;setTimeout(()=>setPlaying(false),0)}else np=wa[0]}}phase=np;frameIdx++;simRun=true;simDt=dt;simClock+=dt;needs=true}else simRun=false;
     applyKeys(false);
     if(needs){const a=performance.now();try{if(typeof renderOthers==='function')renderOthers();renderFrame();drawPasteboard()}catch(e){console.error(e)}ms=lerp(ms,performance.now()-a,.1);needs=false;if(txEdit)styleTextEdit()}
     if(now-lastUI>120){lastUI=now;$('#scrub').value=phase;if(typeof tlHead==='function')tlHead();$('#tlabel').textContent=`${(phase*state.loop).toFixed(1).replace('.',',')} / ${state.loop} s`;if(act&&(act.kind==='move'||act.kind==='scale'||act.kind==='rotate'))syncPos()}}
@@ -4688,6 +4717,8 @@ const MENUS=()=>[
    {t:'Desligar grão, rastro e aberração no preview',on:PVW.nofx,f:()=>{PVW.nofx=!PVW.nofx;LS.set('motorkv:prev-semfx',PVW.nofx?'1':'0');needs=true;toast(PVW.nofx?'Efeitos pesados desligados só no preview (a exportação sai com eles)':'Efeitos do preview religados')}},'-',
    {t:'Mostrar as novidades de novo',f:showAllNews}]}];
 const mbar=document.createElement('nav');mbar.className='mbar';mbar.setAttribute('role','menubar');mbar.setAttribute('aria-label','Menu');document.querySelector('header.top .brand').after(mbar);
+/* v12.2: barra de menus numa linha própria, acima dos controles */
+(function(){const top=document.querySelector('header.top'),row=document.createElement('div');row.className='mrow';row.append(top.querySelector('.brand'),mbar);top.before(row);document.querySelector('.app').classList.add('has-mrow')})();
 let mOpen=-1;const mdrop=document.createElement('div');mdrop.className='mdrop';mdrop.setAttribute('role','menu');mdrop.hidden=true;document.body.append(mdrop);
 function renderMbar(){mbar.innerHTML=MENUS().map((m,i)=>`<button type="button" role="menuitem" aria-haspopup="true" aria-expanded="${i===mOpen}" data-m="${i}">${m.t}</button>`).join('')}
 function openMenu(i){mOpen=i;renderMbar();if(i<0){mdrop.hidden=true;return}const m=MENUS()[i],bt=mbar.querySelector(`[data-m="${i}"]`).getBoundingClientRect();
@@ -4718,9 +4749,9 @@ function layoutOthers(){const cur=BOARDS.list[BOARDS.cur],o0=prOff(cur),want=isP
     w.querySelector('span').textContent=b.name;w.title=b.name+' · clique para editar esta prancheta';const bh=bhOf(b);Object.assign(w.style,{left:(prOff(b)-o0)+'px',top:'0px',width:'1080px',height:bh+'px'})}
   let lab=sheet.querySelector('.prl');if(isPr(cur)){if(!lab){lab=document.createElement('span');lab.className='prl';sheet.append(lab)}lab.textContent=cur.name}else if(lab)lab.remove()}
 function renderOthers(){if(!OTH.size||busy)return;if(!state.playing&&!othDirty)return;othDirty=false;const S0=state,ph0=phase,sr=simRun;
-  try{for(const[id,w]of OTH){const b=boardById(id);if(!b)continue;const cs=preState(b);state=cs;phase=((GT/cs.loop)%1+1)%1;if(cs.time&&cs.time.rep===false&&GT>=cs.loop)phase=.999999;
+  try{for(const[id,w]of OTH){const b=boardById(id);if(!b)continue;const cs=preState(b),Wp=W,Hp=H;state=cs;PRE.w0=Wp;swapSize(...sizeFor());phase=((GT/cs.loop)%1+1)%1;if(cs.time&&cs.time.rep===false&&GT>=cs.loop)phase=.999999;
       keysT=-1;applyKeys(true);renderPrecomps(1,[b.id]);cs.layers.forEach(L=>{L._dirty=true});simRun=false;PRE.busy=true;renderFrame();PRE.busy=false;
-      const c=w.querySelector('canvas');const cw=Math.round(W/2),ch=Math.round(H/2);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}c.getContext('2d').drawImage(glc,0,0,cw,ch);state=S0;phase=ph0}}
+      const c=w.querySelector('canvas');const cw=Math.round(W/2),ch=Math.round(H/2);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}c.getContext('2d').drawImage(glc,0,0,cw,ch);state=S0;swapSize(Wp,Hp);PRE.w0=0;phase=ph0}}
   catch(e){console.error(e)}finally{state=S0;phase=ph0;keysT=-1;applyKeys(true);simRun=sr;PRE.busy=false}}
 /* elemento arrastado para outra prancheta muda de dono */
 function checkTransfer(){const cur=BOARDS.list[BOARDS.cur];if(!isPr(cur)||!sel.length)return;const o0=prOff(cur);let moved=0,tgt=null;

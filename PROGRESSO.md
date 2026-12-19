@@ -1,6 +1,14 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v12.2 (19/12/2026)
+- Corrigido: pranchetas e pré-comps de formatos diferentes agora renderizam no próprio formato (antes usavam o tamanho da prancheta aberta e ficavam cortadas/sumiam). Framebuffers guardados por tamanho (`swapSize`, `FBC`).
+- Barra de menus numa linha própria (`.mrow`), acima dos controles.
+- Ícones da faixa vertical reordenáveis arrastando (`reorderStrip`).
+- Área de trabalho na régua (`state.time.wa`, frações do loop): alças laranja, arrastar o trecho todo, clique duplo zera. Vale para tocar, repetir e exportar.
+- Testes: t33 (11 painéis, 62 itens de menu) sem erros; t36 pranchetas; t37 área de trabalho e faixa.
+- Próximo: cabeçalho de contexto, estados vazios, histórico de salvamento (v12.2.1), depois v12.3.
+
 ## Renomeado: Motor KV → Loopy (18/12/2026)
 Só o nome visível mudou (título, marca no topo, textos). Pasta, extensão `.motorkv.json` e chaves salvas ficaram iguais.
 
@@ -12,8 +20,8 @@ Diário do projeto, do mais novo para o mais antigo. Cada sessão adiciona uma e
 ## Onde estamos agora
 
 - **Fase:** 0 — organização. Pasta e documentação criadas. Nenhuma decisão de marca registrada ainda.
-- **Motor KV:** v12.1 em `motor-kv/index.html` e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
-- **Próximo passo:** v10.1 (linha do tempo com várias faixas, estilo After) e v10.2 (composição aninhada), pedido do Lama em 18/12. Depois: v10 (várias pranchetas e menus). Plano em `docs/06-plano-v6.md`.
+- **Loopy (ex-Motor KV):** v12.2 em `motor-kv/index.html` e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
+- **Próximo passo:** v12.2.1 (cabeçalho de contexto, estados vazios, histórico de salvamento), v12.3 (nulos + parenting, procedural na timeline, números arrastáveis, cronômetro em toda propriedade, máscara, tipos de camada, janela Propriedades) e v13 (app local + ProRes). Repositório: github.com/lama-av/Loopy.
   Em paralelo: reunir a identidade da Pico para `docs/05-fundacoes.md`.
 
 ---
