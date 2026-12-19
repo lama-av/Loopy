@@ -3,6 +3,9 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.5.2 — v12.2.1 (19/12/2026)
+- Histórico de versões automático; caminho de contexto no topo do canvas.
+
 ## 0.5.1 — v12.2 (19/12/2026)
 - Pranchetas de formatos diferentes ao vivo; menus em linha própria; faixa reordenável; área de trabalho na régua.
 

@@ -522,13 +522,14 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 .ws[data-tool="prancheta"]{cursor:crosshair}#boards .bhint{font-size:11px;color:var(--muted);padding:0 6px;white-space:nowrap}
 .tlru{position:relative}.tlwa{position:absolute;top:0;height:6px;background:color-mix(in srgb,#ff6a00 35%,transparent);border-radius:3px;cursor:grab;z-index:3}.tlwa.on{background:#ff6a00}
 .tlwa i{position:absolute;top:-3px;width:8px;height:12px;background:#ff6a00;border-radius:2px;cursor:ew-resize}.wa-a{left:-4px}.wa-b{right:-4px}
+#boards .ctxsel{display:flex;align-items:center;gap:4px;padding:0 6px;font-size:11px;color:var(--muted);white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}#boards .ctxsel b{color:var(--ink);font-weight:600}#boards .ctxsel i{font-style:normal}
 .mrow{display:flex;align-items:center;gap:10px;padding:0 6px;min-height:26px}.mrow .brand{margin-right:6px}
 .app.has-mrow{grid-template-rows:auto auto minmax(0,1fr) auto;row-gap:6px}
 </style>
 
 <div class="app">
   <header class="top" aria-label="Controles gerais">
-    <div class="brand">LOOPY<small>v12.2</small></div>
+    <div class="brand">LOOPY<small>v12.2.1</small></div>
     <button class="ib" id="undoB" type="button" data-icon="undo" aria-label="Desfazer (Ctrl+Z)" title="Desfazer · Ctrl+Z"></button>
     <button class="ib" id="redoB" type="button" data-icon="redo" aria-label="Refazer (Ctrl+Shift+Z)" title="Refazer · Ctrl+Shift+Z"></button>
     <span class="sep"></span>
@@ -4574,6 +4575,8 @@ new ResizeObserver(()=>renderTLsoon()).observe(ws);
 /* ================= balões "Novo" (v7.3): cada versão aponta o que mudou, uma linha por novidade ================= */
 const NEWS=[
  {id:'v121-tool',v:'12.1',q:'#toolbar [data-tool="prancheta"]',side:'right',t:'Ferramenta Prancheta (Shift+O): arraste no canvas para criar uma prancheta, clique numa para escolher.'},
+ {id:'v1221-hist',v:'12.2.1',q:'.mrow .mbar',side:'bottom',t:'Arquivo › Histórico de versões: o Loopy guarda sozinho uma versão a cada 5 minutos. Dá pra voltar pra qualquer uma das 10 últimas.'},
+ {id:'v1221-ctx',v:'12.2.1',q:'#boards',side:'bottom',t:'O topo do canvas agora mostra o caminho completo: prancheta › camada ativa › elemento selecionado.'},
  {id:'v122-wa',v:'12.2',q:'.tlwa',side:'top',t:'Área de trabalho: arraste as pontas da barra laranja em cima da régua para escolher o trecho que toca, repete e exporta. Clique duplo volta ao tempo todo.'},
  {id:'v122-faixa',v:'12.2',q:'.wstrip',side:'left',t:'Arraste os ícones da faixa para cima ou para baixo para mudar a ordem.'},
  {id:'v122-menu',v:'12.2',q:'.mrow .mbar',side:'bottom',t:'Os menus agora ficam numa linha própria, acima dos controles. E as pranchetas de formatos diferentes aparecem certinhas, todas ao vivo.'},
@@ -4698,9 +4701,26 @@ function newCompDialog(kind){kind=kind==='prancheta'?'prancheta':'comp';if(busy|
     dd.time={...(dd.time||state.time),fps:+f.fps.value,rep:f.rep.checked};dd.layers.forEach(L=>{delete L.tin;delete L.tout});close();boardSnap();
     if(kind==='prancheta')dd.layers=dd.layers.filter(L=>L.kind==='conteúdo');BOARDS.list.splice(BOARDS.cur+1,0,{id:uid(),kind,name:(f.nm.value.trim()||KN+' '+n).slice(0,40),data:dd,thumb:''});boardLoad(BOARDS.cur+1);if(typeof layoutOthers==='function'){othDirty=true;layoutOthers()}toast(KN+' criada');if(kind==='prancheta')fitView()})}
 const projIn=Object.assign(document.createElement('input'),{type:'file',accept:'.json,.motorkv.json,application/json',hidden:true});document.body.append(projIn);
+/* v12.2.1: histórico de versões automático (a cada 5 min, se mudou; guarda as 10 últimas) */
+var HKEY='motorkv:historico';function histList(){try{return JSON.parse(LS.get(HKEY)||'[]')}catch(e){return[]}}
+function histSnap(force){try{boardSnapLite()}catch(e){}let pf;try{pf=JSON.stringify(projectFile())}catch(e){return}const l=histList();if(!force&&l[0]&&l[0].d===pf)return;
+  const nm=BOARDS.list[BOARDS.cur]?.name||'Projeto';l.unshift({t:Date.now(),n:nm,k:BOARDS.list.length,d:pf});while(l.length>10)l.pop();
+  for(;;){try{LS.set(HKEY,JSON.stringify(l));break}catch(e){if(l.length<=1)break;l.pop()}}}
+function boardSnapLite(){const b=BOARDS.list[BOARDS.cur];if(b)b.data=serial()}
+setInterval(()=>{if(!busy)histSnap(false)},5*60*1000);setTimeout(()=>histSnap(false),20000);
+function histDialog(){const l=histList(),o=document.createElement('div');o.className='over';o.innerHTML=`<div class="ncomp" role="dialog" aria-label="Histórico de versões"><h3>Histórico de versões</h3><p class="hint">O Loopy guarda sozinho uma versão a cada 5 minutos, quando algo mudou. Ficam as 10 últimas, neste navegador.</p>
+  <div class="plist">${l.length?l.map((x,i)=>`<div class="pitem" data-i="${i}"><i></i><span><b>${new Date(x.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b><small>${esc(x.n)} · ${x.k} pranchetas/composições · ${Math.round(x.d.length/1024)} KB</small></span><span class="qa"><button class="btn sm" type="button" data-r="${i}">Voltar para esta</button></span></div>`).join(''):'<p class="hint">Ainda não há versões guardadas. A primeira sai em alguns segundos.</p>'}</div>
+  <div class="line"><button class="btn" type="button" data-now>Guardar uma agora</button><span class="grow"></span><button class="btn pri" type="button" data-x>Fechar</button></div></div>`;document.body.append(o);
+  const close=()=>o.remove();o.addEventListener('click',ev=>{if(ev.target===o)close()});o.querySelector('[data-x]').addEventListener('click',close);
+  o.querySelector('[data-now]').addEventListener('click',()=>{histSnap(true);close();histDialog();toast('Versão guardada')});
+  o.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{const x=histList()[+b.dataset.r];if(!x)return;histSnap(true);try{openProject(JSON.parse(x.d));toast('Voltou para a versão de '+new Date(x.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'. A anterior ficou guardada no histórico')}catch(e){console.error(e);toast('Não deu para abrir essa versão')}close()}))}
+/* v12.2.1: caminho de contexto no topo do canvas (prancheta › camada › elemento) */
+setInterval(()=>{const bb=document.getElementById('boards');if(!bb)return;let c=bb.querySelector('.ctxsel');const L=activeLayer(),items=sel.map(id=>findEl(id)).filter(Boolean);
+  const t=(L?`<i>›</i><span title="Camada ativa">${esc(L.name)}</span>`:'')+(items.length?`<i>›</i><b title="Selecionado">${items.length>1?items.length+' elementos':esc(elName(items[0].e))}</b>`:'');
+  if(!c){c=document.createElement('span');c.className='ctxsel';bb.append(c)}if(c._t!==t){c._t=t;c.innerHTML=t}},300);
 projIn.addEventListener('change',async()=>{const f=projIn.files[0];projIn.value='';if(!f)return;try{openProject(JSON.parse(await f.text()));toast('Projeto aberto: '+f.name)}catch(e){console.error(e);toast(e.userMsg||'Não deu para abrir: o arquivo não é um projeto do Loopy')}});
 const MENUS=()=>[
- {t:'Arquivo',it:[{t:'Nova prancheta…',k:'Ctrl+Shift+K',f:()=>newCompDialog('prancheta')},{t:'Nova composição…',k:'Ctrl+K',f:()=>newCompDialog('comp')},{t:'Abrir projeto…',k:'Ctrl+O',f:()=>projIn.click()},{t:'Salvar projeto',k:'Ctrl+S',f:saveProject},'-',
+ {t:'Arquivo',it:[{t:'Nova prancheta…',k:'Ctrl+Shift+K',f:()=>newCompDialog('prancheta')},{t:'Nova composição…',k:'Ctrl+K',f:()=>newCompDialog('comp')},{t:'Abrir projeto…',k:'Ctrl+O',f:()=>projIn.click()},{t:'Salvar projeto',k:'Ctrl+S',f:saveProject},{t:'Histórico de versões…',f:()=>histDialog()},'-',
    {t:'Exportar…',k:'Ctrl+E',f:()=>showPanel('exportar')},{t:'Exportar todas as composições (PNG)',f:exportAllBoards},{t:'Adicionar à fila de exportação',f:queueAdd},{t:'Fila de exportação',f:()=>showPanel('fila')}]},
  {t:'Editar',it:[{t:'Desfazer',k:'Ctrl+Z',f:undo},{t:'Refazer',k:'Ctrl+Shift+Z',f:redo},'-',{t:'Recortar',k:'Ctrl+X',f:()=>copySel(true),dis:!sel.length},{t:'Copiar',k:'Ctrl+C',f:()=>copySel(false),dis:!sel.length},{t:'Colar',k:'Ctrl+V',f:paste},
    {t:'Duplicar',k:'Ctrl+D',f:duplicateSel,dis:!sel.length},{t:'Excluir',k:'Delete',f:deleteSel,dis:!sel.length},'-',{t:'Agrupar',k:'Ctrl+G',f:groupSel,dis:sel.length<2},{t:'Desagrupar',k:'Ctrl+Shift+G',f:ungroupSel,dis:!sel.length},

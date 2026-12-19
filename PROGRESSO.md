@@ -1,6 +1,12 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v12.2.1 (19/12/2026)
+- Arquivo › Histórico de versões: guarda o projeto inteiro a cada 5 min se mudou (10 últimas, chave `motorkv:historico`); voltar guarda a atual antes.
+- Caminho de contexto no topo do canvas: prancheta › camada ativa › elemento selecionado (`.ctxsel`).
+- Estados vazios já existiam nos painéis Elemento, Tipografia e Efeitos; mantidos.
+- Testes: t33 (63 itens de menu) sem erros; t39 histórico.
+
 ## v12.2 (19/12/2026)
 - Corrigido: pranchetas e pré-comps de formatos diferentes agora renderizam no próprio formato (antes usavam o tamanho da prancheta aberta e ficavam cortadas/sumiam). Framebuffers guardados por tamanho (`swapSize`, `FBC`).
 - Barra de menus numa linha própria (`.mrow`), acima dos controles.
@@ -20,8 +26,8 @@ Diário do projeto, do mais novo para o mais antigo. Cada sessão adiciona uma e
 ## Onde estamos agora
 
 - **Fase:** 0 — organização. Pasta e documentação criadas. Nenhuma decisão de marca registrada ainda.
-- **Loopy (ex-Motor KV):** v12.2 em `motor-kv/index.html` e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
-- **Próximo passo:** v12.2.1 (cabeçalho de contexto, estados vazios, histórico de salvamento), v12.3 (nulos + parenting, procedural na timeline, números arrastáveis, cronômetro em toda propriedade, máscara, tipos de camada, janela Propriedades) e v13 (app local + ProRes). Repositório: github.com/lama-av/Loopy.
+- **Loopy (ex-Motor KV):** v12.2.1 em `motor-kv/index.html` e no artefato (mesmo arquivo). Todas as versões em `motor-kv/versoes/`.
+- **Próximo passo:** v12.3 (nulos + parenting, procedural na timeline, números arrastáveis, cronômetro em toda propriedade, máscara, tipos de camada, janela Propriedades) e v13 (app local + ProRes). Repositório: github.com/lama-av/Loopy.
   Em paralelo: reunir a identidade da Pico para `docs/05-fundacoes.md`.
 
 ---
