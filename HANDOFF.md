@@ -36,8 +36,8 @@ Ponte entre as conversas:
 
 ## Fila
 
-> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. Próximo: v16 ou v17, conforme `docs/04-versionamento.md`.
-> Os presets da Pico dependem de `docs/05-fundacoes.md`.
+> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. v16 (#015) feita. Próximo: v17, conforme `docs/04-versionamento.md`.
+> A marca Pico está fora do plano por enquanto (decisão do Lama, 25/12).
 
 _(nenhum)_
 
@@ -46,6 +46,16 @@ _(nenhum)_
 _(nenhuma)_
 
 ## Feitos
+
+### #015 — Velocidade e cancelar exportação
+- **Status:** Feito (v16, 26/12/2026) · **Prioridade:** P1
+- **Versão alvo:** v16
+- **Origem:** plano até a v20
+- **O que fazer:** medir projetos grandes, deixar mais leve o que pesar, cancelar uma exportação no meio.
+- **Pronto quando:**
+  - [x] cancelar funciona em todos os formatos e na fila, sem mudar o projeto
+  - [x] a linha do tempo aguenta centenas de elementos
+- **Resposta:** `EXPJ` é a exportação em andamento; `runFrames` para com `CANCEL()` e `expFail` separa cancelamento de falha. A lista de pais só é montada ao abrir. Oito testes "015".
 
 ### #014 — Várias chaves e curva com alças
 - **Status:** Feito (v15, 26/12/2026) · **Prioridade:** P2

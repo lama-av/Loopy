@@ -129,10 +129,12 @@ ipcMain.handle('prores:finish', async (ev, id) => {
   return r;
 });
 
-ipcMain.handle('prores:abort', (ev, id) => {
+ipcMain.handle('prores:abort', async (ev, id) => {
   const job = jobs.get(id); if (!job) return false;
-  try { job.p.kill(); fs.rmSync(job.filePath, { force: true }); } catch (e) {}
-  jobs.delete(id); return true;
+  jobs.delete(id);
+  // o Windows só deixa apagar o arquivo pela metade depois que o FFmpeg fechou
+  try { job.p.kill(); await Promise.race([job.done, new Promise((r) => setTimeout(r, 4000))]); fs.rmSync(job.filePath, { force: true, maxRetries: 5, retryDelay: 200 }); } catch (e) {}
+  return true;
 });
 
 app.whenReady().then(createWindow);

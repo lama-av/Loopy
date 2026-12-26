@@ -295,6 +295,36 @@ teste('014 alça do gráfico muda a curva, e ela fica no arquivo', async (o) => 
   igual(await o.E(`['linear'].map(n=>Math.round(bezF(EASEC[n],.25)*100)/100)`), [.25]);
 });
 
+const LONGO = (loop = 60) => `(()=>{state.loop=${loop};const e=state.layers[0].els[0];e.k={x:[{t:0,v:0,e:'linear'},{t:${loop},v:700,e:'linear'}]};commitNow();EXPO.scale=.25;EXPO.fps=12;setTime(1);return 0})()`;
+const SOLTO = `!busy&&!EXPJ&&!document.querySelector('.expj')&&![...document.body.children].some(x=>x.inert)`;
+for (const fmt of ['seq', 'gif', 'webm', 'svgseq', 'lottie']) teste(`015 cancelar no meio: ${fmt}`, async (o) => {
+  await limpa(o); await o.E(LONGO()); const antes = await o.E('[W,H,phase,JSON.stringify(serial())]'); let baixou = 0; o.p.on('download', () => baixou++);
+  await o.E(`window.fim=null;runExport({fmt:'${fmt}',scale:.25,fps:12,loops:1},document.createElement('button'),Object.assign(document.createElement('div'),{innerHTML:'<i></i>'})).then(r=>{window.fim={r}});0`);
+  await o.p.waitForFunction(() => /quadro [1-9]\d* de/.test((document.querySelector('.expj .t') || {}).textContent || ''));
+  certo(await o.E(`document.querySelector('.app').inert`), 'a tela devia ficar parada'); await o.p.keyboard.press('Control+z');
+  await o.p.click('.expj button'); await o.p.waitForFunction(() => window.fim, null, { timeout: 10000 });
+  igual(await o.E('fim.r'), false); igual(await o.p.textContent('.toast'), 'Exportação cancelada'); certo(await o.E(SOLTO), 'a tela não voltou');
+  igual(await o.E('[W,H,phase,JSON.stringify(serial())]'), antes, 'projeto e tempo'); await espera(200); igual(baixou, 0, 'baixou arquivo');
+});
+teste('015 cancelar para a fila inteira e ela pode recomeçar', async (o) => {
+  await limpa(o); await o.E(LONGO()); await o.E(`EXPO.fmt='seq';queueAdd();queueAdd();window.fim=0;queueRun().then(()=>{window.fim=1});0`);
+  await o.p.waitForFunction(() => /quadro [1-9]/.test((document.querySelector('.expj .t') || {}).textContent || '')); await o.p.click('.expj button'); await o.p.waitForFunction(() => window.fim);
+  igual(await o.E('QUEUE.map(q=>q.st)'), ['na fila', 'na fila']); certo(/^Fila cancelada/.test(await o.p.textContent('.toast')), 'aviso'); certo(await o.E(SOLTO), 'a tela não voltou');
+  await o.E('state.loop=1;state.layers[0].els[0].k={};commitNow();QUEUE.length=1;0'); const f = await baixar(o, () => o.E('queueRun()')); certo(/\.zip$/.test(f.nome), f.nome); igual(await o.E('QUEUE[0].st'), 'pronto');
+});
+teste('015 sequência PNG gera um .zip íntegro', async (o) => {
+  await limpa(o); await o.E(LONGO(1)); const f = await baixar(o, () => o.E(`qRun=true;exportSeq({scale:.25,fps:12,loops:1},document.createElement('button'),Object.assign(document.createElement('div'),{innerHTML:'<i></i>'})).finally(()=>{qRun=false})`));
+  const crc = (b) => { let c = -1; for (const x of b) { c ^= x; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0); } return ~c >>> 0; }; let i = 0, n = 0;
+  while (f.b.readUInt32LE(i) === 0x04034b50) { const sz = f.b.readUInt32LE(i + 18), d = i + 30 + f.b.readUInt16LE(i + 26) + f.b.readUInt16LE(i + 28), q = f.b.subarray(d, d + sz); igual(q.subarray(1, 4).toString(), 'PNG'); igual(crc(q), f.b.readUInt32LE(i + 14), 'verificação'); i = d + sz; n++; }
+  igual(n, 12, 'quadros'); igual(f.b.readUInt32LE(i), 0x02014b50, 'índice do zip');
+});
+teste('015 linha do tempo com muitos elementos monta a lista de pais só ao abrir', async (o) => {
+  await limpa(o); await o.E(`(()=>{const L=state.layers[0];for(let i=0;i<150;i++){const e=mkEl('retângulo',i,i,20,20);L.els.push(e)}L.els[1].p.pai=L.els[0].id;(L.els[1].p._on||(L.els[1].p._on={}));afterStructural();renderTL();return 0})()`);
+  certo(await o.E(`tlEl.querySelectorAll('select[data-pk] option').length`) < 400, 'montou todas as listas');
+  const s = o.p.locator('.tl select[data-pk]').first(); await s.focus(); const n = await s.locator('option').count(); certo(n > 140, 'lista curta: ' + n);
+  const id = await s.getAttribute('data-pk'), alvo = await s.locator('option').nth(5).getAttribute('value'); await s.selectOption(alvo); igual(await o.E(`findEl('${id}').e.p.pai`), alvo);
+});
+
 (async () => {
   const filtros = process.argv.slice(2), lista = testes.filter((t) => !filtros.length || filtros.some((f) => t.nome.startsWith(f)));
   const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(q.url === '/' ? pagina : ''); }).listen(0);

@@ -3,6 +3,18 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.11.0 — v16 (26/12/2026)
+### Novo
+- Cancelar uma exportação no meio, em todos os formatos e na fila. O aviso no alto mostra o quadro, o tempo que falta e o botão Cancelar.
+### Mudou
+- Durante a exportação o resto da tela fica parado, para nada mudar no meio do arquivo.
+- Linha do tempo cerca de 10 vezes mais leve com muitos elementos (de 97 para 9 ms com 240 elementos, no computador de teste).
+- Sequências PNG e SVG não ficam mais inteiras na memória. Acima de 4 GB, o limite do .zip, o Loopy avisa.
+### Corrigido
+- App: ao cancelar ou falhar, o ProRes pela metade é apagado depois que o FFmpeg fecha (no Windows ele podia ficar no disco).
+- App: abrir um projeto pelo Windows durante uma exportação trocava o projeto no meio.
+- Se o codificador de vídeo falhasse com a fila cheia, a exportação ficava esperando para sempre.
+
 ## 0.10.0 — v15 (26/12/2026)
 ### Novo
 - Várias chaves de uma vez: retângulo em volta, Shift+clique, mover juntas, Alt+setas move um quadro (Shift ×10).

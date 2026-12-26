@@ -20,11 +20,13 @@ Meta do Lama: chegar à v20, a "2.0", com uma versão bem polida do que já exis
 | v13.2 | Confiança | Defeitos graves, salvar em arquivo, polimento | **Feita** (26/12) |
 | v14 | Pranchetas | Mover, mudar o tamanho, tornar independente | **Feita** (26/12) |
 | v15 | Linha do tempo | Selecionar, mover e copiar várias chaves; curva com alças | **Feita** (26/12) |
-| v16 | Marca Pico | Paleta, estilos de texto, modelos por formato, regras de movimento | Depende das cores, fonte, logo e formatos |
-| v17 | Velocidade | Medir no PC do Lama, projetos grandes, vídeos longos, cancelar exportação | Proposta |
-| v18 | Som | Trilha na linha do tempo e parâmetros que reagem ao som | Proposta |
-| v19 | Revisão de uso | Fluxo completo do zero à exportação, textos, atalhos, acessibilidade | Proposta |
-| v20 | Fechamento (2.0) | Sem recurso novo: Windows, Chrome, Safari e Firefox testados, manual e formato do arquivo estável | Proposta |
+| v16 | Velocidade | Cancelar exportação, tempo que falta, linha do tempo leve com muitos elementos | **Feita** (26/12) |
+| v17 | Ferramentas conferidas | Cada efeito, gerador, módulo e ferramenta testado um por um; defeitos corrigidos; lista do que dá para melhorar | Próxima |
+| v18 | Revisão de uso | Fluxo completo do zero à exportação, textos, atalhos, acessibilidade | Proposta |
+| v19 | Outros ambientes | App no Windows, Safari, Firefox, placa de vídeo real, vídeos longos | Proposta, precisa dos testes do Lama |
+| v20 | Fechamento (2.0) | Sem recurso novo: manual, formato do arquivo estável, últimos acertos | Proposta |
+
+**Fora do plano por enquanto (Lama, 25/12):** marca Pico. **Para depois da v20:** parâmetros que reagem ao som.
 
 ## Roteiro do design system (proposta, ajustar com o Raphael)
 

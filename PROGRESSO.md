@@ -1,6 +1,13 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v16 (26/12/2026)
+- **Feito:** cancelar exportação, tempo que falta, linha do tempo mais leve, sequências fora da memória (#015).
+- **Decisão do Lama (25/12):** a marca Pico sai do plano por enquanto. O foco é ter as ferramentas que já existem funcionando, testadas, e achar onde melhorar. O plano até a v20 mudou em `docs/04-versionamento.md`.
+- **Testado:** 51 testes no Chromium; cancelar e refazer um ProRes no app em Linux.
+- **Não testado:** app no Windows, Safari, Firefox, placa de vídeo real, sequência perto de 4 GB. MP4 e WebM ainda são montados na memória.
+- **Próximo passo:** v17, conferir cada efeito, gerador e ferramenta, um por um.
+
 ## v15 (26/12/2026)
 - **Feito:** seleção de várias chaves, copiar e colar, curva livre com alças, J e K, e um defeito que criava chaves sozinhas (#014).
 - **Decisões:** a curva livre é `e:'curva'` com `c:[x1,y1,x2,y2]` na chave, valendo até a próxima. A estrutura continua 11: a v14 abre o arquivo e lê a curva livre como Suave. A seleção vale para um elemento por vez.

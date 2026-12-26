@@ -586,6 +586,7 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 .tln{width:392px!important}.tlr.lay select{max-width:92px;font-size:11px;height:20px}.tlr.lay .mk{max-width:116px;width:116px}.tlr.el .pk{width:116px;font-size:11px;height:20px}
 .tlr .cx,.tlr .eye,.tlr .kb,.tlr .bb,.tlr.el .pw,.tlr.lay .mki{min-width:22px;height:22px}
 .line.end{justify-content:flex-end}.ask{max-width:420px!important}.ask p{margin:0;color:var(--muted);line-height:1.5}
+.expj{position:fixed;z-index:60;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 8px 12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 32px -12px var(--shadow);font-size:13px;color:var(--ink);max-width:calc(100vw - 24px);font-variant-numeric:tabular-nums}.expj .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.expj .btn{flex:none}.expj .prog{position:absolute;left:14px;right:14px;bottom:5px;height:3px}
 .expgo{position:sticky;bottom:0;z-index:2;background:var(--panel);margin:0 -12px;padding:8px 12px;border-top:1px solid var(--line-2,var(--line))}
 .over a.btn{text-decoration:none;display:inline-flex;align-items:center}.newsb .nn{display:flex;align-items:center;gap:8px;justify-content:space-between}.newsb .nn small{font-size:11px}
 #boards .bcur{border-color:transparent!important;background:none!important;padding-left:8px!important}#boards .bcur .bn{font-weight:600}
@@ -596,7 +597,7 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 
 <div class="app">
   <header class="top" aria-label="Controles gerais">
-    <div class="brand">LOOPY<small>v15</small></div>
+    <div class="brand">LOOPY<small>v16</small></div>
     <button class="ib" id="undoB" type="button" data-icon="undo" aria-label="Desfazer (Ctrl+Z)" title="Desfazer · Ctrl+Z"></button>
     <button class="ib" id="redoB" type="button" data-icon="redo" aria-label="Refazer (Ctrl+Shift+Z)" title="Refazer · Ctrl+Shift+Z"></button>
     <span class="sep"></span>
@@ -3990,12 +3991,13 @@ function queueAdd(){const b=BOARDS.list[BOARDS.cur];const o=EXPO;QUEUE.push({id:
 let qRun=false;
 async function queueRun(){if(qRun||busy||TEMP||!QUEUE.length)return;if(window.loopyNative&&loopyNative.queueStart&&!(await loopyNative.queueStart())){toast('Fila cancelada');return}
   boardSnap();qRun=TEMP=true;const id0=BOARDS.list[BOARDS.cur].id,ph0=phase,sel0=[...sel],pl0=state.playing;let ok=0,bad=0;setPlaying(false);
-  try{for(const it of QUEUE){if(it.st==='pronto')continue;const i=BOARDS.list.findIndex(b=>b.id===it.board);if(i<0){it.st='apagada';bad++;continue}
+  let parou=false;const stopQ=ev=>{if(ev.target.closest('.expj button'))parou=true};document.addEventListener('click',stopQ,true);
+  try{for(const it of QUEUE){if(it.st==='pronto')continue;if(parou)break;const i=BOARDS.list.findIndex(b=>b.id===it.board);if(i<0){it.st='apagada';bad++;continue}
       it.st='exportando';buildFila();if(i!==BOARDS.cur)boardLoad(i,'fora');await new Promise(r=>setTimeout(r,120));const P=PANELS.fila.el,btn=P.querySelector('[data-run]'),bar=P.querySelector('.prog');
       let r=false;try{r=await runExport({fmt:it.fmt,scale:it.scale,fps:it.fps,loops:it.loops,alpha:it.alpha,paper:it.paper},btn,bar)}catch(e){console.error(e)}
-      it.st=r?'pronto':'falhou';r?ok++:bad++;buildFila()}}
-  finally{const i=BOARDS.list.findIndex(b=>b.id===id0);if(i!==BOARDS.cur){boardLoad(i,'fora');phase=ph0;keysT=-1;applyKeys(true);sel=sel0.filter(id=>findEl(id));afterStructural()}qRun=TEMP=false;if(window.loopyNative&&loopyNative.queueEnd)loopyNative.queueEnd();setPlaying(pl0);queueSave();buildFila();
-    toast(`Fila terminada: ${ok} arquivo${ok===1?'':'s'}${bad?` · ${bad} ${bad===1?'falhou':'falharam'}`:''}`,bad?6000:3000)}}
+      if(!r&&parou){it.st='na fila';buildFila();break}it.st=r?'pronto':'falhou';r?ok++:bad++;buildFila()}}
+  finally{document.removeEventListener('click',stopQ,true);const i=BOARDS.list.findIndex(b=>b.id===id0);if(i!==BOARDS.cur){boardLoad(i,'fora');phase=ph0;keysT=-1;applyKeys(true);sel=sel0.filter(id=>findEl(id));afterStructural()}qRun=TEMP=false;if(window.loopyNative&&loopyNative.queueEnd)loopyNative.queueEnd();setPlaying(pl0);queueSave();buildFila();
+    toast(`Fila ${parou?'cancelada':'terminada'}: ${ok} arquivo${ok===1?' pronto':'s prontos'}${bad?` · ${bad} ${bad===1?'falhou':'falharam'}`:''}`,bad?6000:3000)}}
 function buildFila(){const P=PANELS.fila.el;if(!P)return;P.replaceChildren();const box=h('div','pad');
   box.innerHTML=`<p class="hint">Monte a fila no painel Exportar (botão <b>Adicionar à fila</b>) e exporte tudo de uma vez. Cada item usa a composição e as opções do momento em que entrou.</p>
     <div class="plist">${QUEUE.map((q,i)=>{const b=BOARDS.list.find(x=>x.id===q.board);return`<div class="pitem q"><span class="qn">${i+1}</span><span><b>${esc(b?b.name:'(apagada)')}</b><small>${EXPF[q.fmt]||q.fmt}${['png','seq','mp4','webm','gif'].includes(q.fmt)?` · ${dims(q.scale||1).join('×')} px`:''}${['seq','mp4','webm','gif','svgseq','lottie'].includes(q.fmt)?` · ${q.fps} fps · ${q.loops} loop`:''}</small></span>
@@ -4407,34 +4409,48 @@ function expScale(fmt){const l=expScales(fmt),d=docPx()[0]/1080,c=EXPO.scale;if(
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
 function makeZip(files){const parts=[],cen=[];let off=0;const enc=new TextEncoder();
-  for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length,h=new DataView(new ArrayBuffer(30));
+  for(const f of files){const nm=enc.encode(f.name),crc=f.crc??crc32(f.data),sz=f.data.size??f.data.length,h=new DataView(new ArrayBuffer(30));
     h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
     parts.push(h.buffer,nm,f.data);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);
     c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(c.buffer,nm);off+=30+nm.length+sz}
   const cs=cen.reduce((a,b)=>a+(b.byteLength||b.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);
   e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
+/* v16: exportação em andamento. O resto da tela fica parado, para nada mudar no meio do arquivo, e o aviso no alto mostra o progresso e o Cancelar */
+let EXPJ=null;const isPrancheta=()=>BOARDS.list[BOARDS.cur].name;const CANCEL=()=>Object.assign(new Error('cancelada'),{cancel:true});
+/* respiro entre quadros por mensagem: o setTimeout fica lento quando a aba está em segundo plano */
+const brk=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
+const expFail=(e,t,ms)=>{if(e&&e.cancel){toast(qRun?'Fila cancelada':'Exportação cancelada');return false}console.error(e);toast(t+': '+(e.message||e),ms);return false};
+const fmtLeft=s=>s<60?`${Math.max(1,Math.round(s))} s`:s<3600?`${Math.floor(s/60)} min ${Math.round(s%60)} s`:`${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`;
+function expOpen(){const el=h('div','expj');el.setAttribute('role','group');el.setAttribute('aria-label','Exportação em andamento');el.innerHTML='<span class="t"></span><button class="btn sm" type="button">Cancelar</button><div class="prog"><i></i></div>';
+  const rest=[...document.body.children].filter(x=>x!==el&&!x.inert&&!['SCRIPT','STYLE'].includes(x.tagName)&&!x.classList.contains('toast')),back=document.activeElement;rest.forEach(x=>{x.inert=true});document.body.append(el);
+  const J=EXPJ={stop:false,t0:performance.now(),set(t,f){el.querySelector('.t').textContent=t;el.querySelector('i').style.width=(f*100).toFixed(1)+'%'},close(){el.remove();rest.forEach(x=>{x.inert=false});if(back&&back.isConnected)back.focus({preventScroll:true});EXPJ=null}};
+  el.querySelector('button').addEventListener('click',ev=>{J.stop=true;ev.target.disabled=true;ev.target.textContent='Cancelando…'});return J}
 /* percorre os quadros do trecho; simulações (rastro, partículas, reação-difusão) aquecem um loop antes */
 async function runFrames(scale,fps,loops,onFrame,btn,bar){const[w,hh]=dims(scale),wa=WA(),wk=wa?wa[1]-wa[0]:1,N=Math.round(state.loop*wk*fps*loops),keep=[W,H],wasPlaying=state.playing,ph0=phase;
-  busy=true;setPlaying(false);btn.disabled=true;bar.hidden=false;const fill=bar.querySelector('i'),lbl=btn.textContent;
+  busy=true;setPlaying(false);btn.disabled=true;bar.hidden=false;const fill=bar.querySelector('i'),lbl=btn.textContent,J=expOpen(),nome=isPrancheta();let tb=0;
+  const pausa=async()=>{if(J.stop)throw CANCEL();if(performance.now()-tb>30){await brk();tb=performance.now()}};
   const at=(p,i)=>{phase=p;frameIdx=i;simRun=true;simDt=1/fps;simClock+=simDt;keysT=-1;applyKeys(true);renderFrame()};
   try{await imgsReady();setSize(w,hh);const per=Math.round(state.loop*wk*fps),P=i=>wa?wa[0]+i/per*wk:i/per;
-    if(fx('rastro')>0||state.layers.some(L=>L.kind==='gerador'&&['reação-difusão','partículas'].includes(L.p.gen))){for(let i=0;i<per;i++){at(P(i),i);if(i%10===0){btn.textContent=`Aquecendo ${i}/${per}`;await new Promise(r=>setTimeout(r,0))}}}
+    if(fx('rastro')>0||state.layers.some(L=>L.kind==='gerador'&&['reação-difusão','partículas'].includes(L.p.gen))){for(let i=0;i<per;i++){at(P(i),i);if(i%10===0){btn.textContent=`Aquecendo ${i}/${per}`;J.set(`preparando a simulação ${i}/${per} · ${nome}`,i/per)}await pausa()}}
+    J.t0=performance.now();
     for(let i=0;i<N;i++){at(P(i%per),i);await onFrame(i,N,w,hh);
-      if(i%3===0){fill.style.width=(i/N*100).toFixed(1)+'%';btn.textContent=`Quadro ${i+1}/${N}`;await new Promise(r=>setTimeout(r,0))}}
+      if(i%3===0){fill.style.width=(i/N*100).toFixed(1)+'%';btn.textContent=`Quadro ${i+1}/${N}`;const s=(performance.now()-J.t0)/1000;J.set(`quadro ${i+1} de ${N}${s>2?` · faltam ${fmtLeft(s/(i+1)*(N-i-1))}`:''} · ${nome}`,i/N)}await pausa()}
     return[w,hh,N]}
-  finally{setSize(...keep);phase=ph0;keysT=-1;applyKeys(true);needs=true;btn.disabled=false;btn.textContent=lbl;bar.hidden=true;fill.style.width='0%';busy=false;setPlaying(wasPlaying)}}
+  finally{J.close();setSize(...keep);phase=ph0;keysT=-1;applyKeys(true);needs=true;btn.disabled=false;btn.textContent=lbl;bar.hidden=true;fill.style.width='0%';busy=false;setPlaying(wasPlaying)}}
 /* v13: no app local (Electron), o FFmpeg do computador grava ProRes; o navegador só manda os quadros PNG */
 async function exportProRes(o,btn,bar){if(busy||!window.loopyNative)return false;let job=null;
   try{const[w0,h0]=dims(o.scale);job=await loopyNative.proresStart({name:`loopy-${w0}x${h0}-${o.fps}fps-${stamp()}.mov`,fps:o.fps,alpha:!!o.alpha,profile:o.alpha?'4444':(EXPO.prores||'hq')});if(!job){toast('Exportação cancelada');return false}
     await runFrames(o.scale,o.fps,o.loops,async i=>{const b=await canvasPNG(o.alpha?matteCanvas():glc);await loopyNative.proresFrame(job,new Uint8Array(await b.arrayBuffer()))},btn,bar);
     const r=await loopyNative.proresFinish(job);toast(r&&r.ok?'ProRes salvo: '+r.path:'O FFmpeg falhou: '+((r&&r.err)||'erro desconhecido'),6000);return!!(r&&r.ok)}
-  catch(e){console.error(e);if(job)try{await loopyNative.proresAbort(job)}catch(_){}toast('Falha ao exportar ProRes: '+(e.message||e),6000);return false}}
+  catch(e){if(job)try{await loopyNative.proresAbort(job)}catch(_){}return expFail(e,'Falha ao exportar ProRes',6000)}}
+/* cada quadro pronto vira um Blob, que o navegador pode guardar em disco; só a conta de verificação fica aqui */
+function zipAdd(files,name,u){const t=files.total=(files.total||0)+u.length+120;if(t>4.2e9)throw new Error('a sequência passou de 4 GB, o máximo de um .zip. Exporte um trecho menor ou use WebM');files.push({name,crc:crc32(u),data:new Blob([u])})}
 async function exportSeq(o,btn,bar){if(busy)return false;const files=[];
-  try{const[w,hh,N]=await runFrames(o.scale,o.fps,o.loops,async i=>{const b=await canvasPNG(o.alpha?matteCanvas():glc);files.push({name:`quadro_${String(i).padStart(5,'0')}.png`,data:new Uint8Array(await b.arrayBuffer())})},btn,bar);
-    return await offer(`loopy-seq-${w}x${hh}-${o.fps}fps-${stamp()}.zip`,makeZip(files),'file')}catch(e){console.error(e);toast('Falha ao exportar: '+(e.message||e));return false}}
+  try{const[w,hh,N]=await runFrames(o.scale,o.fps,o.loops,async i=>{const b=await canvasPNG(o.alpha?matteCanvas():glc);if(!b)throw new Error('o navegador não gerou a imagem');zipAdd(files,`quadro_${String(i).padStart(5,'0')}.png`,new Uint8Array(await b.arrayBuffer()))},btn,bar);
+    return await offer(`loopy-seq-${w}x${hh}-${o.fps}fps-${stamp()}.zip`,makeZip(files),'file')}catch(e){return expFail(e,'Falha ao exportar')}}
 async function exportSVGSeq(o,btn,bar){if(busy)return false;const files=[],enc=new TextEncoder();let sk='';
-  try{const[,,N]=await runFrames(1,o.fps,o.loops,async i=>{const r=svgString(o);sk=r.note;files.push({name:`quadro_${String(i).padStart(5,'0')}.svg`,data:enc.encode(r.svg)})},btn,bar);
-    const ok=await offer(`loopy-svg-${N}q-${o.fps}fps-${stamp()}.zip`,makeZip(files),'file');if(sk)toast('SVGs prontos. '+sk,4500);return ok}catch(e){console.error(e);toast('Falha ao exportar: '+(e.message||e));return false}}
+  try{const[,,N]=await runFrames(1,o.fps,o.loops,async i=>{const r=svgString(o);sk=r.note;zipAdd(files,`quadro_${String(i).padStart(5,'0')}.svg`,enc.encode(r.svg))},btn,bar);
+    const ok=await offer(`loopy-svg-${N}q-${o.fps}fps-${stamp()}.zip`,makeZip(files),'file');if(sk)toast('SVGs prontos. '+sk,4500);return ok}catch(e){return expFail(e,'Falha ao exportar')}}
 /* Lottie: cada quadro vira uma camada de forma visível só naquele quadro; caminhos já com a matriz aplicada */
 function svgPathToLottie(d,m){const sh=[];let cur=null,x=0,y=0,sx=0,sy=0;const T=(px,py)=>[m[0]*px+m[2]*py+m[4],m[1]*px+m[3]*py+m[5]];
   const start=(px,py)=>{cur={v:[T(px,py)],i:[[0,0]],o:[[0,0]],c:false};sh.push(cur);x=sx=px;y=sy=py};
@@ -4481,12 +4497,12 @@ async function exportLottie(o,btn,bar){if(busy)return false;const BH=Math.round(
     if(o.paper)layers.push({ddd:0,ind:++ind,ty:1,nm:'papel',sc:state.palette.paper,sw:1080,sh:BH,ks:{o:{a:0,k:100},r:{a:0,k:0},p:{a:0,k:[0,0,0]},a:{a:0,k:[0,0,0]},s:{a:0,k:[100,100,100]}},ip:0,op:N,st:0,bm:0});
     const j={v:'5.7.4',fr:fps,ip:0,op:N,w:1080,h:BH,nm:'Loopy',ddd:0,assets:[],fonts:{list:[...fonts.values()]},layers,meta:{g:'Loopy v9.1'}};
     const ok=await offer(`loopy-${N}q-${fps}fps-${stamp()}.json`,new Blob([JSON.stringify(j)],{type:'application/json'}),'file');
-    if(sk)toast('Lottie pronto. '+sk,4500);return ok}catch(e){console.error(e);toast('Falha ao exportar o Lottie: '+(e.message||e));return false}}
+    if(sk)toast('Lottie pronto. '+sk,4500);return ok}catch(e){return expFail(e,'Falha ao exportar o Lottie')}}
 async function exportGIF(o,btn,bar){if(busy)return false;const G=window.GifEnc;
   const fps=Math.min(o.fps,50),gif=G.GIFEncoder(),cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true}),cs=i=>Math.round(i*100/fps); /* GIF conta em centésimos: distribui a sobra entre os quadros para não acelerar */
   try{const[w,hh]=await runFrames(o.scale,fps,o.loops,async i=>{cv.width=W;cv.height=H;g.drawImage(glc,0,0);const d=g.getImageData(0,0,W,H).data;
       const pal=G.quantize(d,256),idx=G.applyPalette(d,pal);gif.writeFrame(idx,W,H,{palette:pal,delay:(cs(i+1)-cs(i))*10})},btn,bar);
-    gif.finish();return await offer(`loopy-${w}x${hh}-${fps}fps-${stamp()}.gif`,new Blob([gif.bytes()],{type:'image/gif'}),'image')}catch(e){console.error(e);toast('Falha ao exportar o GIF: '+(e.message||e));return false}}
+    gif.finish();return await offer(`loopy-${w}x${hh}-${fps}fps-${stamp()}.gif`,new Blob([gif.bytes()],{type:'image/gif'}),'image')}catch(e){return expFail(e,'Falha ao exportar o GIF')}}
 /* H.264 nível 5.1/5.2: até 36864 blocos de 16×16 e 4096 px de lado; acima disso os navegadores e players recusam */
 const mp4Fits=s=>{const[w,hh]=dims(s);return Math.max(w,hh)<=4096&&Math.ceil(w/16)*Math.ceil(hh/16)<=36864};
 async function exportCodec(o,btn,bar){if(busy)return false;const webm=o.fmt==='webm';
@@ -4499,10 +4515,10 @@ async function exportCodec(o,btn,bar){if(busy)return false;const webm=o.fmt==='w
     :new Mx.Muxer({target:new Mx.ArrayBufferTarget(),video:{codec:'avc',width:w,height:hh},fastStart:'in-memory'});
   let encErr=null;const enc=new VideoEncoder({output:(ch,meta)=>muxer.addVideoChunk(ch,meta),error:e=>{encErr=e}});enc.configure({codec,width:w,height:hh,bitrate:14e6*Math.max(.5,o.scale),framerate:fps});
   try{await runFrames(o.scale,fps,o.loops,async i=>{if(encErr)throw encErr;const vf=new VideoFrame(glc,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:i%(fps*2)===0});vf.close();
-      while(enc.encodeQueueSize>6)await new Promise(r=>setTimeout(r,2))},btn,bar);
+      while(enc.encodeQueueSize>6&&!encErr)await new Promise(r=>{const t=setTimeout(r,250);enc.addEventListener('dequeue',()=>{clearTimeout(t);r()},{once:true})})},btn,bar);
     await enc.flush();if(encErr)throw encErr;muxer.finalize();enc.close();
     return await offer(`loopy-${w}x${hh}-${fps}fps-${stamp()}.${webm?'webm':'mp4'}`,new Blob([muxer.target.buffer],{type:webm?'video/webm':'video/mp4'}),'video')}
-  catch(e){console.error(e);try{enc.close()}catch(_){}toast('Falha ao exportar o vídeo: '+(e.message||e));return false}}
+  catch(e){try{enc.close()}catch(_){}return expFail(e,'Falha ao exportar o vídeo')}}
 const runExport=(o,btn,bar)=>o.fmt==='png'?exportPNG(o.scale,o.alpha):o.fmt==='svg'?exportSVG(o):({seq:exportSeq,prores:exportProRes,svgseq:exportSVGSeq,lottie:exportLottie,gif:exportGIF}[o.fmt]||exportCodec)(o,btn,bar);
 
 /* SVG: as camadas de conteúdo são redesenhadas num "contexto" que grava formas em vez de pixels.
@@ -4565,7 +4581,7 @@ function loadComp(s,{hist=true,playing}={}){HIST.lock=true;endTextEdit(false);if
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)state.playing=false;sel=[];editPath=null;phase=0;simClock=0;jreseed(state.seed);
   W=0;H=0;setSize(...dims(state.quality));fitView();syncTop();HIST.lock=false;applyKeys(true);afterStructural();refreshPanels('paleta','cartaz','exportar');if(hist)commitNow();saveSoon()}
 /* arquivo de projeto .motorkv.json (ADR-003): schema + migrações em cadeia */
-const SCHEMA=11,APPV='loopy 15';
+const SCHEMA=11,APPV='loopy 16';
 /* 10 → 11: pranchetas ganham x, y e cw; quem não tem vai para a fila lado a lado (prPlace) */
 const MIGR={10:s=>s,9:s=>s,8:s=>s,7:s=>s,6:s=>{const f=OLDFMT[s.format]||s.format;return{...s,format:DOCS[f]!==undefined?f:'A3 · 297×420 mm',doc:s.doc||DOCS[OLDFMT[s.format]]||DOCS['A3 · 297×420 mm']}}};
 function projectData(){const s=serial(),ui={quality:s.quality,guides:s.guides,snap:s.snap,active:s.active};['quality','guides','snap','active'].forEach(k=>delete s[k]);
@@ -4657,7 +4673,7 @@ $('#rndAll').addEventListener('click',()=>{state.seed=Math.floor(Math.random()*9
 const TOOLKEYS={v:'sel',t:'texto',r:'ret',o:'elipse',l:'linha',p:'caneta',q:'laco',e:'lente',h:'mao'};
 /* só campo de texto conta como digitação; slider, caixa de seleção e botão deixam os atalhos passarem */
 const isText=t=>t.isContentEditable||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!['range','checkbox','radio','button','submit','color','file'].includes(t.type));
-document.addEventListener('keydown',ev=>{const tg=ev.target,mod=ev.ctrlKey||ev.metaKey,k=ev.key.toLowerCase();if(isText(tg)||document.querySelector('.over,.ncomp'))return;
+document.addEventListener('keydown',ev=>{const tg=ev.target,mod=ev.ctrlKey||ev.metaKey,k=ev.key.toLowerCase();if(EXPJ||isText(tg)||document.querySelector('.over,.ncomp'))return;
   if(mod&&ev.altKey){if(ev.code==='KeyD'){ev.preventDefault();toggleDark()}else if(ev.code==='KeyY'){ev.preventDefault();addNull()}else if(ev.code==='Digit0'){ev.preventDefault();fitAll()}return}
   if(mod&&k==='z'){ev.preventDefault();ev.shiftKey?redo():undo();return}if(mod&&k==='y'){ev.preventDefault();redo();return}
   if(!mod&&(tg.tagName==='SELECT'||(tg.tagName==='INPUT'&&(ev.key==='Tab'||ev.key==='Enter'||(tg.type==='range'?/^(Arrow|Home|End|Page)/.test(ev.key):ev.code==='Space')))))return;
@@ -4730,7 +4746,7 @@ function renderTL(){if(!state||!tlEl)return;tlPlace();const T=state.time,e=primE
       `<div class="tla lay" data-l="${L.id}"><div class="lbar${L.kind==='gerador'?' gen':''}${L.on?'':' off'}" data-lb="${L.id}" style="left:${pct(tin)};width:calc(${pct(tout)} - ${pct(tin)})" title="Entrada ${fmtT(tin)} · saída ${fmtT(tout)} · arraste as pontas para cortar"><i class="h0"></i><i class="h1"></i></div></div>`]);
     if(ex&&L.kind==='conteúdo')[...L.els].reverse().forEach(x=>{const ts=[...new Set(Object.values(x.k||{}).flat().map(k=>+k.t.toFixed(3)))];const on=e&&x.id===e.id;
       const KU=KIND_UI[elKind(x)],par=x.p&&x.p.pai&&secOn(x,'Relações')?findEl(x.p.pai):null;
-      rows.push([`<div class="tlr el${on?' cur':''}" data-e="${x.id}">${x.type==='comp'?'':`<i class="kic" style="color:${KU[2]}" title="${KU[1]}">${KU[0]}</i>`}<span class="ln">${esc(elName(x))}</span><button type="button" class="pw${par?' on':''}" data-pw="${x.id}" title="${par?'Pai: '+esc(elName(par.e))+' · arraste até outro elemento para trocar, clique para soltar':'Parenting: arraste esta espiral até outro elemento para ele virar o pai'}" aria-label="Parenting">@</button><select class="pk" data-pk="${x.id}" aria-label="Pai" title="Pai (parenting): o elemento passa a seguir o movimento do pai"><option value="">sem pai</option>${allEls().filter(o=>o.e.id!==x.id&&!wouldCycle(x.id,o.e.id)).map(o=>`<option value="${o.e.id}"${par&&par.e.id===o.e.id?' selected':''}>${KIND_UI[elKind(o.e)][0]} ${esc(elName(o.e))}</option>`).join('')}</select>${x.b&&x.b.length?'<i class="hint">∿</i>':''}</div>`,`<div class="tla el" data-e="${x.id}">${ts.map(t=>`<i class="kdot" style="left:${pct(t)}"></i>`).join('')}</div>`]);
+      rows.push([`<div class="tlr el${on?' cur':''}" data-e="${x.id}">${x.type==='comp'?'':`<i class="kic" style="color:${KU[2]}" title="${KU[1]}">${KU[0]}</i>`}<span class="ln">${esc(elName(x))}</span><button type="button" class="pw${par?' on':''}" data-pw="${x.id}" title="${par?'Pai: '+esc(elName(par.e))+' · arraste até outro elemento para trocar, clique para soltar':'Parenting: arraste esta espiral até outro elemento para ele virar o pai'}" aria-label="Parenting">@</button><select class="pk" data-pk="${x.id}" aria-label="Pai" title="Pai (parenting): o elemento passa a seguir o movimento do pai"><option value="">sem pai</option>${par?`<option value="${par.e.id}" selected>${KIND_UI[elKind(par.e)][0]} ${esc(elName(par.e))}</option>`:''}</select>${x.b&&x.b.length?'<i class="hint">∿</i>':''}</div>`,`<div class="tla el" data-e="${x.id}">${ts.map(t=>`<i class="kdot" style="left:${pct(t)}"></i>`).join('')}</div>`]);
       if(on)props.forEach(p=>rows.push(propRow(p)))})});
   else props.forEach(p=>rows.push(propRow(p)));
   const durSel=`<label title="Duração da composição">Duração<input type="number" data-a="dur" min="0.5" max="120" step="0.5" value="${+loop.toFixed(2)}"><span class="hint">s</span></label><label class="chk" title="No fim volta ao começo"><input type="checkbox" data-a="rep"${T.rep!==false?' checked':''}>Repetir</label>`;
@@ -4761,7 +4777,9 @@ function renderTL(){if(!state||!tlEl)return;tlPlace();const T=state.time,e=primE
   const LB=id=>state.layers.find(x=>x.id===id);
   tlEl.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();TLU.exp[b.dataset.ex]=!TLU.exp[b.dataset.ex];renderTL()}));
   tlEl.querySelectorAll('[data-eye]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();const L=LB(b.dataset.eye);L.on=!L.on;dirty(true);commitNow();re()}));
-  tlEl.querySelectorAll('[data-pk]').forEach(sl=>{sl.addEventListener('click',ev=>ev.stopPropagation());sl.addEventListener('pointerdown',ev=>ev.stopPropagation());sl.addEventListener('change',()=>setParent(sl.dataset.pk,sl.value))});
+  tlEl.querySelectorAll('[data-pk]').forEach(sl=>{sl.addEventListener('click',ev=>ev.stopPropagation());const fill=()=>{if(sl._ok)return;sl._ok=1;const id=sl.dataset.pk,v=sl.value;for(const o of allEls())if(o.e.id!==id&&o.e.id!==v&&!wouldCycle(id,o.e.id))sl.append(new Option(KIND_UI[elKind(o.e)][0]+' '+elName(o.e),o.e.id))};
+    /* a lista de pais só é montada quando alguém vai usar: com muitos elementos, montar todas travava a linha do tempo */
+    sl.addEventListener('pointerdown',ev=>{ev.stopPropagation();fill()});sl.addEventListener('focus',fill);sl.addEventListener('change',()=>setParent(sl.dataset.pk,sl.value))});
   tlEl.querySelectorAll('[data-mk]').forEach(sl=>{sl.addEventListener('click',ev=>ev.stopPropagation());sl.addEventListener('change',()=>{const L=LB(sl.dataset.mk);if(sl.value==='clip'){L.p.clip=true;L.p.mask=''}else{L.p.clip=false;L.p.mask=sl.value}L.off=L.off||{};delete L.off['Máscara'];L._dirty=true;dirty(true);commitNow();refreshPanels('camada','camadas');renderTL();saveSoon()})});
   tlEl.querySelectorAll('[data-mi]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();const L=LB(b.dataset.mi);L.p.maskInv=!L.p.maskInv;L._dirty=true;dirty(true);commitNow();refreshPanels('camada');renderTL();saveSoon()}));
   tlEl.querySelectorAll('[data-bl]').forEach(sl=>{sl.addEventListener('click',ev=>ev.stopPropagation());sl.addEventListener('change',()=>{const L=LB(sl.dataset.bl);L.p.blend=sl.value;dirty(true);commitNow();refreshPanels('camada');saveSoon()})});
@@ -4855,6 +4873,8 @@ new ResizeObserver(()=>renderTLsoon()).observe(ws);
 
 /* ================= balões "Novo" (v7.3): cada versão aponta o que mudou, uma linha por novidade ================= */
 const NEWS=[
+ {id:'v16-cancelar',v:'16',q:'.wtab[data-t="exportar"],.sbtn[data-t="exportar"]',side:'left',t:'Exportação e fila agora têm Cancelar, com o tempo que falta. Enquanto exporta, o resto da tela fica parado.'},
+ {id:'v16-leve',v:'16',q:'.tl',side:'top',t:'Linha do tempo bem mais leve em projetos com muitos elementos.'},
  {id:'v15-chaves',v:'15',q:'.tl',side:'top',t:'Várias chaves de uma vez: arraste um retângulo em volta ou use Shift+clique. Depois mova, copie (Ctrl+C e Ctrl+V) ou apague juntas.'},
  {id:'v15-curva',v:'15',q:'.tl [data-a="graph"]',side:'top',t:'No Gráfico, a chave selecionada mostra alças: puxe para desenhar a curva do movimento. J e K pulam entre as chaves.'},
  {id:'v14-livre',v:'14',q:'#toolbar [data-tool="prancheta"]',side:'right',t:'Pranchetas livres: arraste o nome para mover. Com a ferramenta Prancheta (Shift+O), puxe as bordas para mudar o tamanho.'},
@@ -4915,7 +4935,7 @@ const NEWS=[
  {id:'v7-proj',v:'7',q:'[data-sv]',side:'left',t:'Salve e abra o projeto inteiro em .motorkv.json.'},
  {id:'v7-alfa',v:'7',q:'#ex-a',side:'left',t:'Fundo transparente: o papel vira transparência no PNG e na sequência.'},
 ];
-const NEWSKEY='motorkv:novos-vistos',NEWSV='15';let newsAll=false;let newsSeen=new Set((()=>{try{return JSON.parse(LS.get(NEWSKEY)||'[]')}catch(e){return[]}})());
+const NEWSKEY='motorkv:novos-vistos',NEWSV='16';let newsAll=false;let newsSeen=new Set((()=>{try{return JSON.parse(LS.get(NEWSKEY)||'[]')}catch(e){return[]}})());
 const newsLayer=h('div','newslayer');newsLayer.setAttribute('aria-live','polite');document.body.append(newsLayer);
 function seeNews(id){newsSeen.add(id);LS.set(NEWSKEY,JSON.stringify([...newsSeen]));placeNews()}
 function placeNews(){const vis=[];if(document.querySelector('.over,.ncomp')||!mdrop.hidden){newsLayer.hidden=true;return}newsLayer.hidden=false;for(const n of NEWS){if(newsSeen.has(n.id)||(!newsAll&&n.v!==NEWSV))continue;const el=document.querySelector(n.q);if(!el)continue;const r=el.getBoundingClientRect();
@@ -5044,7 +5064,7 @@ async function histDialog(){await histBusy;const l=STORE.hist,o=document.createE
 setInterval(()=>{const bb=document.getElementById('boards');if(!bb)return;let c=bb.querySelector('.ctxsel');const L=activeLayer(),items=sel.map(id=>findEl(id)).filter(Boolean);
   const t=(L?`<i>›</i><span title="Camada ativa">${esc(L.name)}</span>`:'')+(items.length?`<i>›</i><b title="Selecionado">${items.length>1?items.length+' elementos':esc(elName(items[0].e))}</b>`:'');
   if(!c){c=document.createElement('span');c.className='ctxsel';bb.append(c)}if(c._t!==t){c._t=t;c.innerHTML=t}},300);
-if(window.loopyNative&&loopyNative.onOpenFile)loopyNative.onOpenFile(openText);
+if(window.loopyNative&&loopyNative.onOpenFile)loopyNative.onOpenFile((...a)=>busy?toast('Espere a exportação terminar para abrir outro projeto',5000):openText(...a));
 projIn.addEventListener('change',async()=>{const f=projIn.files[0];projIn.value='';if(f)openText({name:f.name,text:await f.text()})});
 const MENUS=()=>{const K=kindName(BOARDS.list[BOARDS.cur]),k=K.toLowerCase();return[
  {t:'Arquivo',it:[{t:'Nova prancheta…',k:'Ctrl+Shift+K',f:()=>newCompDialog('prancheta')},{t:'Nova composição…',k:'Ctrl+K',f:()=>newCompDialog('comp')},{t:'Abrir projeto…',k:'Ctrl+O',f:pickProject},{t:'Salvar projeto',k:'Ctrl+S',f:()=>saveProject()},...(NAT?[{t:'Salvar como…',k:'Ctrl+Shift+S',f:()=>saveProject(true)}]:[]),{t:'Histórico de versões…',f:()=>histDialog()},'-',
