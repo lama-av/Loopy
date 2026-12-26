@@ -1,6 +1,14 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## Revisão da v13.1.2 (25/12/2026)
+- **Feito:** revisão do código (salvar, abrir, exportar, linha do tempo, pranchetas, app) e testes no Chromium e no app Electron 45 no Linux. O motor não foi alterado.
+- **Achados:** 7 defeitos P1 (o mais grave: chaves não animam na exportação) e uma lista de P2. Tudo virou pedido no `HANDOFF.md` (#001 a #013).
+- **Funcionou:** 11 painéis sem erro, amostras v6 e v7 abrem, ProRes 422 HQ e 4444 gravados com FFmpeg real.
+- **Não testado:** ProRes no Windows em tamanho cheio, Safari, Firefox, vídeos longos, desempenho com placa de vídeo. Efeitos e geradores tiveram só leitura rápida.
+- **Proposta (falta o ok do Lama):** v13.2 defeitos e polimento; v14 pranchetas; v15 presets da Pico.
+- **Próximo passo:** Lama aprova a v13.2 e, para a v15, define cores, fonte, logo e formatos.
+
 ## v13.1.2 (19/12/2026)
 - App abre o projeto com dois cliques no arquivo `.motorkv.json` (o Windows passa o caminho; `main.js` lê e manda pra página via `loopyNative.onOpenFile`). Com o app já aberto, o arquivo vai pra janela existente (uma instância só).
 - Sem associação automática de `.json` no instalador (pegaria todo .json do Windows); o Lama já escolheu "Abrir com › Loopy".
