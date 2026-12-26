@@ -36,7 +36,7 @@ Ponte entre as conversas:
 
 ## Fila
 
-> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. v16 (#015) e v17 (#016) e v18 (#017) e v18.1 (#018) e v18.2 (#019) feitas. Próximo: v19, conforme `docs/04-versionamento.md`.
+> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. v16 (#015) e v17 (#016) e v18 (#017) e v18.1 (#018), v18.2 (#019) e v18.3 (#020) feitas. Próximo: v19, conforme `docs/04-versionamento.md`.
 > A marca Pico está fora do plano por enquanto (decisão do Lama, 25/12).
 
 _(nenhum)_
@@ -46,6 +46,16 @@ _(nenhum)_
 _(nenhuma)_
 
 ## Feitos
+
+### #020 — Interface com a Taste Skill
+- **Status:** Feito (v18.3, 26/12/2026) · **Prioridade:** P1
+- **Versão alvo:** v18.3
+- **Origem:** pedido do Lama, 25/12/2026
+- **Pronto quando:**
+  - [x] nada das bordas cobre a arte em 1440, 1280 e 1024
+  - [x] Exportar sempre à vista
+  - [x] claro, escuro e celular conferidos
+- **Resposta:** bloco de estilo "v18.3" no fim do `ui-v2` e controles reagrupados no HTML (`.bar`, `.vbar`, `.transp`). Os ids não mudaram.
 
 ### #019 — Cor e cancelamento do ProRes
 - **Status:** Feito (v18.2, 26/12/2026) · **Prioridade:** P1

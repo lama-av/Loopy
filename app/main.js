@@ -70,7 +70,7 @@ function enginePath() {
 
 function createWindow() {
   const win = mainWin = new BrowserWindow({
-    icon: path.join(__dirname, 'build', 'icon.png'), width: 1600, height: 1000, backgroundColor: '#e6e8e1', title: 'Loopy',
+    icon: path.join(__dirname, 'build', 'icon.png'), width: 1600, height: 1000, backgroundColor: '#f4f4f5', title: 'Loopy',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.setMenuBarVisibility(false);

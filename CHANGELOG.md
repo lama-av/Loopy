@@ -3,6 +3,22 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.13.3 — v18.3 (26/12/2026)
+Interface refeita com a Taste Skill (`design-taste-frontend`, direção "worktop").
+### Mudou
+- O canvas ocupa a janela de ponta a ponta. Ferramentas presas à esquerda, linha do tempo embaixo, painéis à direita. Saíram a moldura bege e as caixas flutuantes.
+- Uma barra em cima no lugar de duas, com **Exportar** sempre à vista. Prévia, grid, snap e zoom ficam na faixa sobre a arte.
+- Tocar mora na linha do tempo. Com ela fechada, aparece a barra do loop.
+- Fonte Instrument Sans em toda a interface, dentro do arquivo (licença em `motor-kv/OFL-InstrumentSans.txt`). Cinza neutro em volta da arte, no claro e no escuro.
+- Rodapé só com ferramenta, seleção e fps. Tamanho da prévia e tempo por quadro foram para a dica do fps; camadas ficam no painel. A contagem do histórico saiu.
+- Balão de novidade sem brilho e sem maiúsculas.
+- Celular: a arte vem primeiro, ferramentas numa fita que rola, linha do tempo fechada até você abrir.
+### Corrigido
+- Em janelas de 1024 px, o fps cobria a barra de composições, e Snap e Semente ficavam cortados.
+- Página com o idioma marcado (pt-BR) para leitores de tela.
+### Limite conhecido
+- Em janelas estreitas (por volta de 1024 px), o fim do cabeçalho da linha do tempo aparece rolando para o lado.
+
 ## 0.13.2 — v18.2 (26/12/2026)
 ### Corrigido (app)
 - ProRes saía só com a matriz etiquetada como Rec. 709. Primárias e transferência ficavam como desconhecidas no FFmpeg 9. Agora as três saem.

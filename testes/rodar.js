@@ -381,6 +381,21 @@ teste('018 excluir composição guardada pede confirmação', async (o) => {
   certo(/Teste/.test(await o.p.locator('.ask').textContent()), 'não perguntou'); await o.p.keyboard.press('Escape'); igual(await o.E(`Object.keys(savedComps())`), ['Teste']); await o.E(`LS.set('motorkv4:cartazes','{}');0`);
 });
 
+/* v18.3: a mesa de trabalho */
+teste('020 a arte ocupa a janela e nada das bordas passa por cima dela', async (o) => {
+  for (const [w, h] of [[1440, 900], [1280, 720], [1024, 768]]) {
+    await o.p.setViewportSize({ width: w, height: h }); await o.p.waitForTimeout(250); await o.E(`fitView();0`);
+    const r = await o.p.evaluate(() => { const b = (q) => document.querySelector(q).getBoundingClientRect(), s = b('#sheet');
+      return { cruza: ['.bar', '.vbar', '#toolbar', '#tl', '.wstrip', '.win.docked', '#status'].filter((q) => { const x = b(q); return x.left < s.right - 1 && x.right > s.left + 1 && x.top < s.bottom - 1 && x.bottom > s.top + 1 }),
+        borda: b('.app').left === 0 && b('.stagewrap').width === innerWidth, barra: document.querySelector('.top').scrollWidth - document.querySelector('.top').clientWidth } });
+    igual(r, { cruza: [], borda: true, barra: 0 }, `${w}×${h}`);
+  }
+});
+teste('020 Exportar abre a janela de exportação e Tocar continua o mesmo depois de redesenhar a linha do tempo', async (o) => {
+  await o.p.click('#exportB'); igual(await o.p.isVisible('#pn-exportar [data-go]'), true);
+  igual(await o.E(`(()=>{const a=document.querySelector('#play');a.focus();renderTL();TLU.open=false;renderTL();const r=document.activeElement===a&&!!a.closest('#tl');TLU.open=true;renderTL();return r})()`), true);
+  igual(await o.p.evaluate(() => document.documentElement.lang), 'pt-BR');
+});
 teste('019 ProRes sai com as três etiquetas de cor (Rec. 709)', async () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '../app/main.js'), 'utf8'), vf = /'-vf', '([^']+)'/.exec(src)[1], { spawnSync } = require('child_process');
   for (const k of ['color_primaries', 'color_trc', 'colorspace']) certo(vf.includes(k + '=bt709'), 'falta ' + k);

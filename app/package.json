@@ -1,7 +1,7 @@
 {
   "name": "loopy",
   "productName": "Loopy",
-  "version": "18.2.0",
+  "version": "18.3.0",
   "description": "Loopy como app local: mesmo motor do navegador, com exportação ProRes pelo FFmpeg do computador.",
   "main": "main.js",
   "private": true,

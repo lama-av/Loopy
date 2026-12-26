@@ -1,6 +1,13 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v18.3 (26/12/2026)
+- **Pedido do Lama:** usar a Taste Skill para melhorar a interface do Loopy.
+- **Feito:** interface refeita na direção "worktop": a arte domina, as ferramentas ficam presas nas bordas (#020). Nenhum recurso saiu.
+- **Testado:** 71 testes; claro, escuro, 1440, 1366, 1280, 1024 e celular no Chromium. Falta ver no app do Windows.
+- **PC:** continua na v18. Só atualizar quando o Lama pedir.
+- **Próximo passo:** ouvir o Lama sobre a interface nova e seguir a v19.
+
 ## v18.2 (26/12/2026)
 - **PC:** a v18 foi levada ao app do PC em 25/12, com cópia em `LOOPY\backups\backup-2026-12-25-antes-da-v18`. Abre, salva e exporta ProRes 422 HQ de 2 s (1080×1920) no Windows.
 - **Feito:** os dois defeitos do ProRes que esses testes mostraram (#019).
