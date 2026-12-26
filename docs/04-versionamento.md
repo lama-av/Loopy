@@ -23,6 +23,7 @@ Meta do Lama: chegar à v20, a "2.0", com uma versão bem polida do que já exis
 | v16 | Velocidade | Cancelar exportação, tempo que falta, linha do tempo leve com muitos elementos | **Feita** (26/12) |
 | v17 | Ferramentas conferidas | Cada efeito, gerador, módulo e controle testado um por um; defeitos corrigidos; v13.2 do PC juntada | **Feita** (26/12) |
 | v18 | Revisão de uso | Caminho completo do zero à exportação, lista de atalhos, loop das simulações, mais efeitos no SVG | **Feita** (26/12) |
+| v18.1 | Interface | Controles em uma linha, dicas com atalho, marca do que mudou, textos e alvos maiores | **Feita** (26/12) |
 | v19 | Outros ambientes | App no Windows, Safari, Firefox, placa de vídeo real, vídeos longos | Próxima, precisa dos testes do Lama |
 | v20 | Fechamento (2.0) | Sem recurso novo: manual, formato do arquivo estável, últimos acertos | Proposta |
 

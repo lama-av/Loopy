@@ -36,7 +36,7 @@ Ponte entre as conversas:
 
 ## Fila
 
-> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. v16 (#015) e v17 (#016) e v18 (#017) feitas. Próximo: v19, conforme `docs/04-versionamento.md`.
+> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. v16 (#015) e v17 (#016) e v18 (#017) e v18.1 (#018) feitas. Próximo: v19, conforme `docs/04-versionamento.md`.
 > A marca Pico está fora do plano por enquanto (decisão do Lama, 25/12).
 
 _(nenhum)_
@@ -46,6 +46,16 @@ _(nenhum)_
 _(nenhuma)_
 
 ## Feitos
+
+### #018 — Interface mais limpa
+- **Status:** Feito (v18.1, 26/12/2026) · **Prioridade:** P1
+- **Versão alvo:** v18.1
+- **Origem:** pedido do Lama por voz
+- **Pronto quando:**
+  - [x] controles em uma linha, com volta em Preferências
+  - [x] nenhum texto abaixo de 12 px
+  - [x] dicas com atalho e marca do que foi alterado
+- **Resposta:** estilos no bloco "v18.1" do fim do CSS; a dica usa o `title` do elemento e o devolve ao fechar; atalho vai depois de " · ".
 
 ### #017 — Revisão de uso
 - **Status:** Feito (v18, 26/12/2026) · **Prioridade:** P1

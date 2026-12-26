@@ -1,6 +1,14 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v18.1 (26/12/2026)
+- **Pedido do Lama:** usar as skills novas de UI/UX e a "taste skill" para melhorar a interface.
+- **Feito:** revisão visual e de uso com o pacote VectorLab (parte "visual taste") e a skill design-elevation. Lista no CHANGELOG (#018).
+- **Decisão:** as regras da skill valem onde ajudam num editor denso. Os textos ficaram em 12 e 13 px, não em 14 e 16, para não perder espaço.
+- **Pendente:** nenhuma skill com o nome "Taste Skill" apareceu na conta; o Lama vai conferir.
+- **Testado:** 68 testes no Chromium, mais telas clara, escura, 1280 px e celular.
+- **Próximo passo:** v19, com os testes no PC do Lama.
+
 ## v18 (26/12/2026)
 - **Feito:** caminho completo do projeto novo à exportação, lista de atalhos, loop das simulações e SVG com Transformar, Repetir e Simetria (#017).
 - **Decisão:** as simulações só fecham o loop na exportação. Na tela elas continuam correndo soltas.

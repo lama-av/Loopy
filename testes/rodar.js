@@ -360,6 +360,27 @@ teste('017 todo controle visível tem nome', async (o) => {
   igual([...new Set(ruins)], []);
 });
 
+teste('018 controles em uma linha, e a preferência volta ao formato antigo', async (o) => {
+  await limpa(o); await o.E(`FOLGA=false;applyFolga();showPanel('camada');0`); const alt = () => o.p.evaluate(() => { const r = [...document.querySelectorAll('#pn-camada .row')].find((x) => x.querySelector(':scope>label+input[type=range]') && x.offsetParent); const a = r.querySelector('input').getBoundingClientRect(), b = r.querySelector('output').getBoundingClientRect(); return [r.offsetHeight, a.right <= b.left + 1]; });
+  const a = await alt(); certo(a[0] <= 34 && a[1], 'não ficou em uma linha: ' + a); await o.E(`FOLGA=true;applyFolga();0`); certo((await alt())[0] > a[0], 'a preferência não mudou'); await o.E(`FOLGA=false;applyFolga();0`);
+});
+teste('018 nenhum texto da interface abaixo de 12 px', async (o) => {
+  await limpa(o); const ruins = [];
+  for (const k of await o.E('Object.keys(PANELS)')) { await o.E(`showPanel('${k}')`); await espera(30); ruins.push(...await o.p.evaluate(() => [...document.querySelectorAll('body *')].filter((x) => x.offsetParent && !x.closest('.sheet,#others') && [...x.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).filter((x) => { const f = parseFloat(getComputedStyle(x).fontSize); return f > 0 && f < 12; }).map((x) => x.className + ' ' + x.textContent.slice(0, 30)))); }
+  igual([...new Set(ruins)], []);
+});
+teste('018 dica mostra nome e atalho, e devolve o title', async (o) => {
+  await limpa(o); await o.p.hover('[data-tool="texto"]'); await o.p.waitForSelector('.tip'); igual(await o.p.locator('.tip kbd').textContent(), 'T'); await o.p.keyboard.press('Shift'); igual(await o.p.locator('.tip').count(), 0); igual(await o.p.locator('[data-tool="texto"]').getAttribute('title'), 'Texto · T');
+});
+teste('018 marca de efeito alterado', async (o) => {
+  await limpa(o); await o.E(`showPanel('efeitos');refreshPanels('efeitos');0`); const usado = () => o.p.evaluate(() => [...document.querySelectorAll('#pn-efeitos .sec.usado .st')].map((x) => x.textContent)); igual(await usado(), []);
+  await o.E(`(()=>{const x=document.querySelector('#pn-efeitos input[id$="-dzoom"]');x.value=2;x.dispatchEvent(new Event('input',{bubbles:true}))})()`); await espera(40); igual(await usado(), ['Transformar']);
+});
+teste('018 excluir composição guardada pede confirmação', async (o) => {
+  await limpa(o); await o.E(`LS.set('motorkv4:cartazes',JSON.stringify({Teste:serial()}));buildExportar();showPanel('exportar');(()=>{const b=document.querySelector('#pn-exportar [data-del]'),s=b.closest('.secb').querySelector('select');s.value='u:Teste';b.disabled=false;b.click()})();0`);
+  certo(/Teste/.test(await o.p.locator('.ask').textContent()), 'não perguntou'); await o.p.keyboard.press('Escape'); igual(await o.E(`Object.keys(savedComps())`), ['Teste']); await o.E(`LS.set('motorkv4:cartazes','{}');0`);
+});
+
 (async () => {
   const filtros = process.argv.slice(2), lista = testes.filter((t) => !filtros.length || filtros.some((f) => t.nome.startsWith(f)));
   const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(q.url === '/' ? pagina : ''); }).listen(0);

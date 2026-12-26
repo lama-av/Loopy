@@ -3,6 +3,19 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.13.1 — v18.1 (26/12/2026)
+### Novo
+- Dicas próprias nos botões, com o nome e o atalho.
+- Ponto azul nas seções com algum valor fora do padrão. "Voltar ao padrão" só aparece nelas.
+- Alvos de 44 px em telas de toque.
+### Mudou
+- Controles em uma linha (nome, controle, valor). O formato antigo volta em Preferências › Controles em uma linha.
+- Nenhum texto da interface abaixo de 12 px; três pesos de fonte; sombras mais leves e nenhum desfoque de fundo.
+- "Semente" sempre visível, alinhar com ícones, cadeado de verdade na paleta, fila vazia com atalho para Exportar.
+### Corrigido
+- Excluir uma composição guardada apagava na hora, sem perguntar e sem volta. Agora pede confirmação.
+- A linha do tempo cortava o botão Gráfico e o zoom em telas de 1280 px.
+
 ## 0.13.0 — v18 (26/12/2026)
 ### Novo
 - Lista de atalhos: menu Ajuda ou a tecla `?`.
