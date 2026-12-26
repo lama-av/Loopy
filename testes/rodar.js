@@ -325,6 +325,21 @@ teste('015 linha do tempo com muitos elementos monta a lista de pais só ao abri
   const id = await s.getAttribute('data-pk'), alvo = await s.locator('option').nth(5).getAttribute('value'); await s.selectOption(alvo); igual(await o.E(`findEl('${id}').e.p.pai`), alvo);
 });
 
+// Auditoria: varre todos os controles, um por um (arquivos em auditoria/). Um controle novo entra sozinho.
+const AUD = (n) => fs.readFileSync(path.join(__dirname, 'auditoria', n + '.js'), 'utf8');
+for (const n of ['geradores', 'efeitos', 'elementos', 'modulos', 'svg', 'animacao']) teste('016 auditoria: ' + n, async (o) => {
+  await o.E(`busy=true;setDoc({w:1080,h:1350,unit:'px',dpi:72});0`); await o.E(`window.__aud=async()=>{${AUD('base')};return await ${AUD(n).replace(/^\/\/.*$/gm, '')}};0`);
+  const r = await o.p.evaluate(() => window.__aud()); if (r.length) throw new Error(`${r.length} achados: ` + r.slice(0, 12).join(' ; ')); igual(await o.E('gl.getError()'), 0, 'erro da placa de vídeo');
+});
+const NADA = `document.createElement('button'),Object.assign(document.createElement('div'),{innerHTML:'<i></i>'})`;
+teste('016 exportar partículas duas vezes dá os mesmos quadros', async (o) => {
+  await limpa(o); const r = await o.E(`(async()=>{state.layers=[mkLayer('gerador',{gen:'partículas'})];state.active=state.layers[0].id;state.loop=1;afterStructural();const f=async()=>{const s=[];await runFrames(.25,12,1,async()=>{s.push(glc.toDataURL())},${NADA});return s.join()};const a=await f();for(let i=0;i<9;i++){simRun=true;simDt=.05;renderFrame()}return a===await f()})()`); certo(r, 'saiu diferente');
+});
+teste('016 título mostra o arquivo e • quando falta salvar', async (o) => {
+  await limpa(o); igual(await o.p.title(), 'Loopy'); await baixar(o, () => o.p.keyboard.press('Control+s')); await o.p.waitForFunction(() => /· Loopy$/.test(document.title)); certo(!(await o.p.title()).startsWith('•'), 'não mudou nada');
+  await o.E('state.layers[0].els[0].x=444;dirty(true);commitNow()'); certo((await o.p.title()).startsWith('• '), await o.p.title()); await o.E('undo()'); certo(!(await o.p.title()).startsWith('•'), 'desfez até o salvo');
+});
+
 (async () => {
   const filtros = process.argv.slice(2), lista = testes.filter((t) => !filtros.length || filtros.some((f) => t.nome.startsWith(f)));
   const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(q.url === '/' ? pagina : ''); }).listen(0);

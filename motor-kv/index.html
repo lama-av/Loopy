@@ -429,6 +429,7 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 .tlr .kb{border:0;background:transparent;color:var(--line);font-size:12px;cursor:pointer;padding:0 2px;line-height:1}.tlr .kb.some{color:var(--muted)}.tlr .kb.on{color:#ff6a00}
 .tlm{position:relative;margin-right:10px}.tlru{position:relative;height:22px;border-bottom:1px solid var(--line-2,var(--line));cursor:ew-resize;touch-action:none}
 .tlru span{position:absolute;top:4px;transform:translateX(-50%);font-family:var(--num,monospace);font-size:11px;color:var(--muted);pointer-events:none}.tlru span.bar{color:var(--ink)}
+.tlru span[style*="left:0%"]{transform:none}.tlru span[style*="left:0%"]::after{left:0}.tlru span[style*="left:100%"]{transform:translateX(-100%)}.tlru span[style*="left:100%"]::after{left:100%}
 .tlru span::after{content:'';position:absolute;left:50%;top:13px;height:5px;border-left:1px solid var(--line)}
 .tla{position:relative;height:22px;border-bottom:1px dashed color-mix(in srgb,var(--line) 50%,transparent);cursor:pointer;touch-action:none}.tla.cur{background:color-mix(in srgb,var(--accent,#2b3bff) 6%,transparent)}
 .tla .key{position:absolute;top:6px;width:10px;height:10px;margin-left:-5px;background:var(--ink);transform:rotate(45deg);border-radius:2px;cursor:grab}
@@ -436,7 +437,7 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 .tlg .ghl{stroke:#ff6a00;stroke-width:1.2}.tlg .gh{fill:var(--panel);stroke:#ff6a00;stroke-width:2;cursor:grab}
 .tla .key.e-linear{border-radius:0}.tla .key.e-segurar{transform:none;border-radius:0}.tla .key.sel{background:#ff6a00;box-shadow:0 0 0 2px color-mix(in srgb,#ff6a00 35%,transparent)}
 .tlr .bb{margin-left:auto;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:12px;border-radius:999px;padding:0 5px}.tlr .bb.on{background:#ff6a00;color:#1f0d00}.tlr .kb0{width:14px}
-.tlbe{padding:6px 4px;overflow:auto;max-height:calc(100% - 22px)}.behh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.behh .btn{margin-left:auto}
+.tlbe{position:relative;z-index:4;background:var(--panel);padding:6px 4px;overflow:auto;max-height:calc(100% - 22px)}.behh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.behh .btn{margin-left:auto}
 .beh{display:flex;align-items:center;gap:12px;padding:4px 6px;border-radius:8px;background:var(--raise,#eee);margin-bottom:4px;flex-wrap:wrap}.beh.off{opacity:.5}
 .beh label{display:flex;align-items:center;gap:6px;color:var(--muted)}.beh input[type=range]{width:110px}.beh output{font-family:var(--num,monospace);min-width:34px}
 .tlph{position:absolute;top:0;bottom:0;width:0;border-left:2px solid #ff6a00;pointer-events:none}
@@ -597,7 +598,7 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 
 <div class="app">
   <header class="top" aria-label="Controles gerais">
-    <div class="brand">LOOPY<small>v16</small></div>
+    <div class="brand">LOOPY<small>v17</small></div>
     <button class="ib" id="undoB" type="button" data-icon="undo" aria-label="Desfazer (Ctrl+Z)" title="Desfazer · Ctrl+Z"></button>
     <button class="ib" id="redoB" type="button" data-icon="redo" aria-label="Refazer (Ctrl+Shift+Z)" title="Refazer · Ctrl+Shift+Z"></button>
     <span class="sep"></span>
@@ -2751,14 +2752,14 @@ const TMODOS=p=>p.kind==='conteúdo'?['cores dos elementos','tinta','mapa de cor
 const LSECS=[
  {n:'Fonte',cond:p=>p.kind==='gerador',defs:[S('gen','Gerador',GENS,'campo'),
    S('ruido','Ruído',NOISES,'fractal',gen('campo')),R('escala','Escala',.2,12,.05,2.5,gen('campo')),
-   R('oitavas','Oitavas',1,6,1,4,p=>gen('campo')(p)&&['fractal','ridged','turbulência'].includes(p.ruido)),R('evol','Evolução no loop',0,2,.01,.6,gen('campo')),
-   S('forma','Forma',SHAPES,'anéis',gen('linhas')),R('freq','Frequência',1,80,.5,14,gen('linhas')),R('espessura','Espessura',.02,.98,.01,.5,gen('linhas')),
-   R('angulo','Ângulo',0,180,1,0,gen('linhas')),R('fluxo','Fluxo (voltas por loop)',-4,4,1,1,gen('linhas')),
-   S('gtipo','Tipo',['linear','radial','angular','diamante'],'linear',gen('gradiente')),R('gang','Ângulo',0,360,1,90,gen('gradiente')),
+   R('oitavas','Oitavas',1,6,1,4,p=>gen('campo')(p)&&['fractal','ridged','turbulência'].includes(p.ruido)),R('evol','Evolução no loop',0,2,.01,.6,p=>gen('campo')(p)&&p.ruido!=='ondas'),
+   S('forma','Forma',SHAPES,'anéis',gen('linhas')),R('freq','Frequência',1,80,.5,14,gen('linhas')),R('espessura','Espessura',.02,.98,.01,.5,p=>gen('linhas')(p)&&p.forma!=='xadrez'),
+   R('angulo','Ângulo',0,180,1,0,p=>gen('linhas')(p)&&['listras','grade','xadrez'].includes(p.forma)),R('fluxo','Fluxo (voltas por loop)',-4,4,1,1,gen('linhas')),
+   S('gtipo','Tipo',['linear','radial','angular','diamante'],'linear',gen('gradiente')),R('gang','Ângulo',0,360,1,90,p=>gen('gradiente')(p)&&['linear','angular'].includes(p.gtipo)),
    R('gcx','Centro X',-1,1,.01,0,gen('gradiente')),R('gcy','Centro Y',-1,1,.01,0,gen('gradiente')),R('grep','Repetições',1,16,1,1,gen('gradiente')),
-   C('gesp','Espelhar repetições',true,gen('gradiente')),R('gfase','Fluxo (voltas por loop)',-4,4,1,0,gen('gradiente')),R('gruido','Distorção por ruído',0,1,.01,0,gen('gradiente')),
+   C('gesp','Espelhar repetições',true,p=>gen('gradiente')(p)&&(p.grep>1||p.gfase!==0)),R('gfase','Fluxo (voltas por loop)',-4,4,1,0,gen('gradiente')),R('gruido','Distorção por ruído',0,1,.01,0,gen('gradiente')),
    S('ttipo','Peça',['arcos','diagonais','triângulos'],'arcos',gen('truchet')),R('tcel','Tamanho da peça (px)',12,240,1,72,gen('truchet')),
-   R('tesp','Espessura',.02,.5,.01,.16,gen('truchet')),R('tgira','Peças girando (voltas por loop)',0,4,1,0,gen('truchet')),
+   R('tesp','Espessura',.02,.5,.01,.16,p=>gen('truchet')(p)&&p.ttipo!=='triângulos'),R('tgira','Peças girando (voltas por loop)',0,4,1,0,gen('truchet')),
    S('rdpreset','Padrão',Object.keys(RD_PRESETS),'corais',gen('reação-difusão')),R('rdf','Alimentação (feed)',.01,.1,.0005,.0545,gen('reação-difusão')),
    R('rdk','Remoção (kill)',.03,.075,.0005,.062,gen('reação-difusão')),R('rdvel','Velocidade (passos por quadro)',1,40,1,12,gen('reação-difusão')),
    R('rdcel','Tamanho da célula (px)',1,6,1,2,gen('reação-difusão')),S('rdsem','Semente',['ruído','centro','camada abaixo'],'ruído',gen('reação-difusão')),
@@ -2795,6 +2796,8 @@ const LAYER_DEFS=LSECS.flatMap(s=>s.defs);
 const LKEY2SEC=Object.fromEntries(LSECS.flatMap(s=>s.tog?s.defs.map(d=>[d.k,s.n]):[]));
 const LDEF=Object.fromEntries(LAYER_DEFS.filter(d=>'v' in d).map(d=>[d.k,d]));
 const MODDEFS=LAYER_DEFS.filter(d=>d.t==='range');
+/* sem ∿: mudar isto no meio do loop daria saltos ou recomeçaria a simulação */
+const NOMOD=['fluxo','gfase','tgira','ondaCiclos','pqtd','rdcel','cacel'];
 
 const isT=p=>p.type==='texto';
 const ESECS=[
@@ -2891,8 +2894,8 @@ const normC=c=>Array.isArray(c)&&c.length===4&&c.every(v=>isFinite(+v))?[clamp(+
 function normKeys(k){if(!k||typeof k!=='object')return null;const o={};for(const[p,l]of Object.entries(k)){if(!KPROPS[p]||!Array.isArray(l))continue;const ks=l.filter(x=>x&&isFinite(+x.t)&&isFinite(+x.v)).map(x=>({t:+x.t,v:+x.v,e:EASES[x.e]?x.e:'suave',...(x.e==='curva'?{c:normC(x.c)||[...EASEC.suave]}:{})})).sort((a,b)=>a.t-b.t);if(ks.length)o[p]=ks}return Object.keys(o).length?o:null}
 const BPROPS={x:'X',y:'Y',rot:'Giro',escala:'Escala',opac:'Opacidade'};
 const BTYPES={oscilar:'Oscilar',ruido:'Ruído',aleatorio:'Aleatório',quique:'Gravidade (quique)',mola:'Mola',esticar:'Squash e stretch'};
-const BDEF={oscilar:{amp:40,voltas:1,fase:0},ruido:{amp:30,voltas:2,fase:0},aleatorio:{amp:40,voltas:4,fase:0},quique:{amp:300,voltas:1,rest:.55},mola:{rig:6,amort:.25},esticar:{amp:.6}};
-function normBeh(b){if(!Array.isArray(b))return null;const o=b.filter(x=>x&&BTYPES[x.type]&&BPROPS[x.prop]).map(x=>({...BDEF[x.type],...x,id:x.id||uid(),seed:x.seed??Math.floor(Math.random()*1e4)}));return o.length?o:null}
+const BDEF={oscilar:{amp:40,voltas:1,fase:0},ruido:{amp:30,voltas:2,fase:0},aleatorio:{amp:40,voltas:4,fase:0},quique:{amp:300,voltas:1,rest:.55,volta:true},mola:{rig:6,amort:.25},esticar:{amp:.6}};
+function normBeh(b){if(!Array.isArray(b))return null;const o=b.filter(x=>x&&BTYPES[x.type]&&BPROPS[x.prop]).map(x=>({...BDEF[x.type],...(x.type==='quique'?{volta:false}:{}),...x,id:x.id||uid(),seed:x.seed??Math.floor(Math.random()*1e4)}));return o.length?o:null}
 function migrateEl(e){const p={...(e.p||{})};if(p.preencher==='sólido')p.preencher='cor';
   if(p.tom!=null&&p.opac==null)p.opac=p.tom;if(p.gradA!=null&&!p.gcores)p.gcores=['1',''];if(p.contorno>0&&p.corContorno==null)p.corContorno='1';return p}
 function normalize(s){
@@ -2929,6 +2932,9 @@ function elName(e){if(e.type==='comp'){const b=boardById(e.p.ref);return'▣ '+(
 let phase=0,frameIdx=0,needs=true;
 function lval(L,k){const sec=LKEY2SEC[k];if(sec&&L.off&&L.off[sec])return LDEF[k]?LDEF[k].v:L.p[k];const b=L.p[k],m=L.mods&&L.mods[k];if(!m||!m.on)return b;
   const d=MODDEFS.find(x=>x.k===k);if(!d)return b;return clamp(b+m.amt*(d.max-d.min)*.5*wave(m.shape,m.cyc*phase),d.min,d.max)}
+/* parâmetros da camada já com as animações ∿ aplicadas; os geradores desenhados no processador leem daqui */
+const modOn=L=>Object.values(L.mods||{}).some(m=>m&&m.on);
+const lpOf=L=>{if(!modOn(L))return L.p;const p={...L.p};for(const k in L.mods)if(!NOMOD.includes(k)&&typeof p[k]==='number')p[k]=lval(L,k);return p};
 function ev(e,k){const sec=EKEY2SEC[k];if(sec&&e.off&&e.off[sec])return EDEF[k]?EDEF[k].v:e.p[k];return e.p[k]}
 const secOn=(o,n)=>!(o.off&&o.off[n]);
 
@@ -2946,6 +2952,9 @@ const sameSnap=(a,b)=>!!a&&a.cur===b.cur&&a.bg===b.bg&&a.pid===b.pid&&a.boards.l
 function commitNow(view){clearTimeout(HIST.t);HIST.t=0;if(HIST.lock||TEMP||!state||typeof BOARDS==='undefined')return;autoKey();renderTLsoon();const s=snapNow();
   if(view===true&&HIST.i>=0){HIST.stack[HIST.i]=s;updateUndoUI();return}if(sameSnap(HIST.stack[HIST.i],s))return;
   HIST.stack=HIST.stack.slice(0,HIST.i+1);HIST.stack.push(s);if(HIST.stack.length>HIST.max)HIST.stack.shift();HIST.i=HIST.stack.length-1;updateUndoUI()}
+/* título da janela: nome do arquivo, com • quando há mudança que ainda não está nele */
+const PROJ={name:'',at:null};const projTitle=()=>{const c=HIST.stack[HIST.i],n=PROJ.name&&c&&PROJ.at&&PROJ.at.pid===c.pid?PROJ.name:'';const t=(n&&!sameSnap({...PROJ.at,cur:c.cur},c)?'• ':'')+(n?PROJ.name.replace(/(\.motorkv)?\.json$/i,'')+' · ':'')+'Loopy';if(document.title!==t)document.title=t};
+const projSaved=(name,at)=>{PROJ.name=name;PROJ.at=at;projTitle()};
 function commitSoon(){if(TEMP)return;clearTimeout(HIST.t);HIST.t=setTimeout(commitNow,380)}
 function undo(){if(busy||TEMP)return;if(HIST.t)commitNow();if(HIST.i<=0){toast('Nada para desfazer');return}HIST.i--;restoreSnap(HIST.stack[HIST.i],'Desfeito')}
 function redo(){if(busy||TEMP)return;if(HIST.t)commitNow();if(HIST.i>=HIST.stack.length-1){toast('Nada para refazer');return}HIST.i++;restoreSnap(HIST.stack[HIST.i],'Refeito')}
@@ -3235,7 +3244,7 @@ function passSrc(L,i){const P=PG.src,U=P.u,v=k=>lval(L,k);gl.useProgram(P.p);
   gl.uniform1f(U('uScale'),v('escala'));gl.uniform1f(U('uOct'),['fractal','ridged','turbulência'].includes(v('ruido'))?Math.round(v('oitavas')):1);gl.uniform1f(U('uEvol'),v('evol'));
   gl.uniform1f(U('uFreq'),v('freq'));gl.uniform1f(U('uThick'),v('espessura'));gl.uniform1f(U('uAng'),v('angulo'));gl.uniform1f(U('uFlow'),Math.round(v('fluxo')));
   gl.uniform1i(U('uGType'),['linear','radial','angular','diamante'].indexOf(v('gtipo')));gl.uniform1f(U('uGAng'),v('gang'));gl.uniform2f(U('uGC'),v('gcx'),-v('gcy'));
-  gl.uniform1f(U('uGRep'),Math.round(v('grep')));gl.uniform1i(U('uGMirror'),v('gesp')?1:0);gl.uniform1f(U('uGPhase'),Math.round(v('gfase')));gl.uniform1f(U('uGNoise'),v('gruido'));
+  gl.uniform1f(U('uGRep'),Math.round(v('grep')));gl.uniform1i(U('uGMirror'),v('gesp')?1:0);{/* espelhado, o desenho só volta ao início a cada duas repetições: número ímpar de voltas sobe para o par seguinte, senão o loop fecha com um corte */const f=Math.round(v('gfase'));gl.uniform1f(U('uGPhase'),v('gesp')&&f%2?f+Math.sign(f):f)}gl.uniform1f(U('uGNoise'),v('gruido'));
   gl.uniform1i(U('uTType'),['arcos','diagonais','triângulos'].indexOf(v('ttipo')));gl.uniform1f(U('uTCell'),v('tcel'));gl.uniform1f(U('uTThick'),v('tesp'));gl.uniform1f(U('uTSpin'),Math.round(v('tgira')));
   gl.uniform1f(U('uContrast'),v('contraste'));gl.uniform1f(U('uBright'),v('brilho'));
   gl.uniform1f(U('uZoom'),v('dzoom'));gl.uniform1f(U('uRot'),(v('drot')+360*Math.round(v('drotv'))*phase)*RAD);gl.uniform2f(U('uSkew'),v('skx'),v('sky'));gl.uniform2f(U('uPersp'),v('perx'),v('pery'));
@@ -3301,7 +3310,7 @@ function renderFrame(){if(!PRE.busy)renderPrecomps(0);ANIM.clear();
   const C=PG.comp;gl.useProgram(C.p);const p0=hex3(state.palette.paper);gl.bindFramebuffer(gl.FRAMEBUFFER,FB.acc[0].f);gl.clearColor(p0[0],p0[1],p0[2],TRANSP?0:1);gl.clear(gl.COLOR_BUFFER_BIT);
   let a=0;
   Ls.forEach((L,i)=>{if(!L.on||!inT(L))return;let b=-1;if(isClip(L)){b=clipBase(i);if(b<0||!Ls[b].on)return}
-    if(L.kind==='conteúdo'&&L.els.some(x=>x.type==='grade')){readBelow(FB.acc[a]);drawContent(L);uploadCanvas(L);passSrc(L,i);passBlur(L);passRet(L,i);gl.bindVertexArray(vao)}
+    if(L.kind==='conteúdo'&&L.els.some(x=>x.type==='grade')){readBelow(FB.acc[a]);L._gsrc=Ls.filter(x=>x.on&&x.els.some(y=>y.type==='grade')).length>1?{...GSRC,d:GSRC.d.slice()}:null;drawContent(L);uploadCanvas(L);passSrc(L,i);passBlur(L);passRet(L,i);gl.bindVertexArray(vao)}
     gl.useProgram(C.p);bindT(0,FB.acc[a].t,C,'uAcc');bindT(1,Cfb(i).t,C,'uC');
     const m=maskOf(L),mi=m&&idx.has(m)?idx.get(m):-1;bindT(2,mi>=0?Cfb(mi).t:dummyTex,C,'uM');bindT(3,b>=0?Cfb(b).t:dummyTex,C,'uB');
     gl.uniform1i(C.u('uHasM'),mi>=0?1:0);gl.uniform1i(C.u('uMInv'),mi>=0&&L.p.maskInv?1:0);gl.uniform1i(C.u('uHasB'),b>=0?1:0);
@@ -3319,11 +3328,11 @@ function renderFrame(){if(!PRE.busy)renderPrecomps(0);ANIM.clear();
 function prepareLayer(L,i){
   if(L.kind==='conteúdo'){if(L._dirty||layerAnimated(L)){drawContent(L);uploadCanvas(L);L._dirty=false}return}
   const g=L.p.gen;
-  if(g==='autômato'){if(L._dirty||!L._tex){drawCA(L);uploadCanvas(L);L._dirty=false}}
-  else if(g==='fluxo'){if(L._dirty||!L._tex||L.p.fevol>0){drawFlow(L);uploadCanvas(L);L._dirty=false}}
+  if(g==='autômato'){if(L._dirty||!L._tex||modOn(L)){drawCA(L);uploadCanvas(L);L._dirty=false}}
+  else if(g==='fluxo'){if(L._dirty||!L._tex||L.p.fevol>0||modOn(L)){drawFlow(L);uploadCanvas(L);L._dirty=false}}
   else if(g==='partículas'){if((L._dirty||!L._tex)&&!simRun){drawParticles(L,0);uploadCanvas(L)}if(simRun){drawParticles(L,simDt);uploadCanvas(L)}L._dirty=false}
   else if(g==='reação-difusão'){if(!HAS_FLOAT){if(!L._warned){toast('Este navegador não renderiza texturas de ponto flutuante; a reação-difusão fica desligada');L._warned=true}return}
-    rdEnsure(L);if(L._rd.reset)rdInit(L,i);if(simRun)rdStep(L,Math.round(L.p.rdvel));}}
+    rdEnsure(L);if(L._rd.reset)rdInit(L,i);if(simRun)rdStep(L,Math.round(lval(L,'rdvel')));}}
 
 /* ================= desenho 2D: elementos e geradores de CPU ================= */
 function ensureCanvas(L){if(!L._cv){L._cv=document.createElement('canvas');L._g=L._cv.getContext('2d')}if(L._cv.width!==W||L._cv.height!==H){L._cv.width=W;L._cv.height=H;L._dirty=true}return L._g}
@@ -3426,17 +3435,18 @@ function addHose(){const L=ensureContentLayer();if(!L)return;const BH=baseH(),cx
 /* ================= v8.1: comportamentos (somam por cima do valor/chave, como no Cavalry) ================= */
 const hashN=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function springOff(e,p,b,t){const l=e.k&&e.k[p==='escala'?'w':p];if(!l||l.length<2)return 0;const k=Math.pow(TAU*b.rig/4,2),c=2*b.amort*Math.sqrt(k),h=1/120;let x=evalK(l,0),v=0;
-  for(let tt=0;tt<t;tt+=h){const tg=evalK(l,tt);v+=(k*(tg-x)-c*v)*h;x+=v*h}return x-evalK(l,t)}
-function bounceH(b,t,loop){const Tc=loop/Math.max(1,b.voltas),r=clamp(b.rest,0,.92),t1=Tc/(1+2*r/(1-r)),g=2*b.amp/(t1*t1);let u=((t%Tc)+Tc)%Tc;
+  for(let tt=0;tt<t;tt+=h){const tg=evalK(l,tt);v+=(k*(tg-x)-c*v)*h;x+=v*h}const tg=evalK(l,t);return p==='escala'?(x-tg)/Math.max(1,Math.abs(tg)):x-tg}
+/* volta: no último quinto do ciclo sobe de novo até o alto, para o loop fechar sem corte */
+function bounceH(b,t,loop){const T0=loop/Math.max(1,b.voltas),Tc=b.volta?T0*.8:T0;t=((t%T0)+T0)%T0;if(t>=Tc){const q=(t-Tc)/(T0-Tc);return b.amp*q*q*(3-2*q)}const r=clamp(b.rest,0,.92),t1=Tc/(1+2*r/(1-r)),g=2*b.amp/(t1*t1);let u=((t%Tc)+Tc)%Tc;
   if(u<t1)return b.amp-.5*g*u*u;u-=t1;let v0=g*t1*r,d=2*v0/g;for(let n=0;n<40&&u>d;n++){u-=d;v0*=r;d=2*v0/g}return Math.max(0,v0*u-.5*g*u*u)}
 function behAt(e,t,skipSq){const o={x:0,y:0,rot:0,escala:0,opac:0};if(!e.b)return o;const loop=state.loop;
   for(const b of e.b){if(b.off||b.type==='esticar')continue;let v=0;const u=t/loop;
     if(b.type==='oscilar')v=b.amp*Math.sin(TAU*(b.voltas*u+b.fase));
     else if(b.type==='ruido'){let n=0;for(let k=1;k<=4;k++)n+=Math.sin(TAU*(k*Math.max(1,Math.round(b.voltas))*u+b.fase)+hashN(b.seed+k)*TAU)/k;v=b.amp*n/1.6}
     else if(b.type==='aleatorio'){const st=Math.floor(((u+b.fase)%1)*Math.max(1,Math.round(b.voltas)));v=b.amp*(2*hashN(b.seed+st*7.3)-1)}
-    else if(b.type==='quique')v=b.prop==='y'?-bounceH(b,t,loop):bounceH(b,t,loop)*(b.prop==='escala'?.002:b.prop==='opac'?.002:1);
+    else if(b.type==='quique')v=b.prop==='y'?-bounceH(b,t,loop):b.prop==='opac'?(bounceH(b,t,loop)/Math.max(1,b.amp)-1)*Math.min(1,b.amp/100):bounceH(b,t,loop)*(b.prop==='escala'?.002:1);
     else if(b.type==='mola')v=springOff(e,b.prop,b,t);
-    if(b.prop==='escala'&&b.type!=='quique')v/=100;if(b.prop==='opac'&&b.type!=='quique')v/=100;o[b.prop]+=v}
+    if((b.prop==='escala'||b.prop==='opac')&&!['quique','mola'].includes(b.type))v/=100;o[b.prop]+=v}
   return o}
 function squashOf(e,t){const b=e.b&&e.b.find(x=>x.type==='esticar'&&!x.off);if(!b)return null;const h=1/state.time.fps,ky=e.k&&e.k.y;
   const Y=tt=>(ky?evalK(ky,((tt%state.loop)+state.loop)%state.loop):0)+behAt(e,tt).y,vy=(Y(t+h)-Y(t-h))/(2*h),ac=(Y(t+h)-2*Y(t)+Y(t-h))/(h*h);
@@ -3526,7 +3536,7 @@ function drawContent(L){const g=ensureCanvas(L),k=W/1080;g.setTransform(1,0,0,1,
   for(const e of L.els){try{drawElement(g,e)}catch(err){console.error(err)}}}
 
 /* autômato celular elementar (Wolfram) */
-function drawCA(L){const g=ensureCanvas(L),k=W/1080,cell=Math.max(1,L.p.cacel*k),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell),rule=Math.round(L.p.regra)&255;
+function drawCA(L){const g=ensureCanvas(L),k=W/1080,q=lpOf(L),cell=Math.max(1,q.cacel*k),cols=Math.ceil(W/cell),rows=Math.ceil(H/cell),rule=Math.round(q.regra)&255;
   const sm=document.createElement('canvas');sm.width=cols;sm.height=rows;const sg=sm.getContext('2d'),id=sg.createImageData(cols,rows),d=id.data;
   let row=new Uint8Array(cols);if(L.p.casem==='aleatória'){const r=mulberry(state.seed*31+7);for(let i=0;i<cols;i++)row[i]=r()<.5?1:0}else row[cols>>1]=1;
   for(let y=0;y<rows;y++){for(let x=0;x<cols;x++)if(row[x]){const o=(y*cols+x)*4;d[o]=d[o+1]=d[o+2]=d[o+3]=255}
@@ -3534,7 +3544,7 @@ function drawCA(L){const g=ensureCanvas(L),k=W/1080,cell=Math.max(1,L.p.cacel*k)
   sg.putImageData(id,0,0);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;g.drawImage(sm,0,0,cols*cell,rows*cell)}
 
 /* campo de fluxo: desenho generativo de linhas */
-function drawFlow(L){const g=ensureCanvas(L),k=W/1080,p=L.p,BH=baseH(),r=mulberry(state.seed*17+3),n=Math.round(p.fqtd),sc=p.fesc/360,ev=p.fevol,tau=phase*TAU;
+function drawFlow(L){const g=ensureCanvas(L),k=W/1080,p=lpOf(L),BH=baseH(),r=mulberry(state.seed*17+3),n=Math.round(p.fqtd),sc=p.fesc/360,ev=p.fevol,tau=phase*TAU;
   jreseed(state.seed);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.setTransform(k,0,0,k,0,0);g.strokeStyle='#fff';g.lineWidth=p.fesp;g.lineCap='round';g.lineJoin='round';
   const ox=Math.cos(tau)*ev,oy=Math.sin(tau)*ev;g.beginPath();
   for(let i=0;i<n;i++){let x=r()*1080,y=r()*BH;g.moveTo(x,y);for(let s=0;s<p.fpassos;s++){const a=perlin3(x*sc+ox,y*sc+oy,.5)*TAU*1.6;x+=Math.cos(a)*p.fpasso;y+=Math.sin(a)*p.fpasso;g.lineTo(x,y)}}
@@ -3543,7 +3553,7 @@ function drawFlow(L){const g=ensureCanvas(L),k=W/1080,p=L.p,BH=baseH(),r=mulberr
 /* partículas com gravidade, vento, atração e turbulência */
 function spawn(ps,i,p,BH,r){const em=p.pemis;let x,y;if(em==='topo'){x=r()*1080;y=-10}else if(em==='base'){x=r()*1080;y=BH+10}else if(em==='centro'){const a=r()*TAU,d=r()*40;x=540+Math.cos(a)*d;y=BH/2+Math.sin(a)*d}else{x=r()*1080;y=r()*BH}
   ps.x[i]=x;ps.y[i]=y;ps.vx[i]=(r()-.5)*20;ps.vy[i]=(r()-.5)*20;ps.age[i]=0;ps.life[i]=p.pvida*(.6+r()*.8)}
-function drawParticles(L,dt){const g=ensureCanvas(L),k=W/1080,p=L.p,BH=baseH(),n=Math.round(p.pqtd);
+function drawParticles(L,dt){const g=ensureCanvas(L),k=W/1080,p=lpOf(L),BH=baseH(),n=Math.round(p.pqtd);
   if(!L._ps||L._ps.n!==n||L._ps.em!==p.pemis){const r=mulberry(state.seed*13+state.layers.indexOf(L)*101);const ps={n,em:p.pemis,r,x:new Float32Array(n),y:new Float32Array(n),vx:new Float32Array(n),vy:new Float32Array(n),age:new Float32Array(n),life:new Float32Array(n)};
     for(let i=0;i<n;i++){spawn(ps,i,p,BH,r);ps.age[i]=r()*ps.life[i]}L._ps=ps;jreseed(state.seed)}
   const ps=L._ps,r=ps.r;let tx=p.pax*1080,ty=p.pay*BH;
@@ -3844,9 +3854,9 @@ function colorChips(v,allowNone,onPick,label){const g=h('div','cchips');g.setAtt
 const gradCss=list=>{const cs=list.map(c=>colorOf(c)||'transparent');return cs.length>1?`linear-gradient(90deg,${cs.join(',')})`:cs[0]||'transparent'};
 function control(obj,d,onChange,opt){const id=`${obj.id}-${d.k}`,v=obj.p[d.k];let row;
   switch(d.t){
-  case 'range':{const m=obj.mods&&obj.mods[d.k];row=rangeRow(id,d.l,v,d,x=>{obj.p[d.k]=x;onChange(d.k,false)},opt.mods?`<button class="modb" type="button" aria-pressed="${!!(m&&m.on)}" title="Animar no loop" aria-label="Animar ${esc(d.l)} no loop">∿</button>`:'');
+  case 'range':{const m=obj.mods&&obj.mods[d.k],mdOk=opt.mods&&(!NOMOD.includes(d.k)||m&&m.on);row=rangeRow(id,d.l,v,d,x=>{obj.p[d.k]=x;onChange(d.k,false)},mdOk?`<button class="modb" type="button" aria-pressed="${!!(m&&m.on)}" title="Animar no loop" aria-label="Animar ${esc(d.l)} no loop">∿</button>`:'');
     if('v' in d){const lb=row.querySelector('label span');lb.title='Duplo clique volta ao padrão ('+fmt(d.v,d.step)+')';lb.classList.add('rs');lb.addEventListener('dblclick',()=>{obj.p[d.k]=d.v;if(obj.mods)delete obj.mods[d.k];onChange(d.k,true)})}
-    if(opt.mods){const mb=row.querySelector('.modb');const modUI=()=>{row.querySelector('.modrow')?.remove();const mm=obj.mods[d.k];if(!mm||!mm.on)return;
+    if(mdOk){const mb=row.querySelector('.modb');const modUI=()=>{row.querySelector('.modrow')?.remove();const mm=obj.mods[d.k];if(!mm||!mm.on)return;
         const mr=h('div','modrow');mr.innerHTML=`<select aria-label="Forma da animação">${WAVES.map(s=>`<option${s===mm.shape?' selected':''}>${s}</option>`).join('')}</select><label>quantidade<input type="range" min="0" max="1" step="0.01" value="${mm.amt}"></label><label>voltas<input type="range" min="1" max="8" step="1" value="${mm.cyc}"></label>`;
         const[sl,ra,rc]=mr.querySelectorAll('select,input');sl.addEventListener('change',()=>{mm.shape=sl.value;onChange(d.k,false)});ra.addEventListener('input',()=>{mm.amt=+ra.value;onChange(d.k,false)});rc.addEventListener('input',()=>{mm.cyc=+rc.value;onChange(d.k,false)});row.append(mr)};
       mb.addEventListener('click',()=>{const mm=obj.mods[d.k]||(obj.mods[d.k]={on:false,shape:'seno',amt:.5,cyc:1});mm.on=!mm.on;mb.setAttribute('aria-pressed',mm.on);modUI();onChange(d.k,false)});modUI()}
@@ -4430,7 +4440,7 @@ async function runFrames(scale,fps,loops,onFrame,btn,bar){const[w,hh]=dims(scale
   busy=true;setPlaying(false);btn.disabled=true;bar.hidden=false;const fill=bar.querySelector('i'),lbl=btn.textContent,J=expOpen(),nome=isPrancheta();let tb=0;
   const pausa=async()=>{if(J.stop)throw CANCEL();if(performance.now()-tb>30){await brk();tb=performance.now()}};
   const at=(p,i)=>{phase=p;frameIdx=i;simRun=true;simDt=1/fps;simClock+=simDt;keysT=-1;applyKeys(true);renderFrame()};
-  try{await imgsReady();setSize(w,hh);const per=Math.round(state.loop*wk*fps),P=i=>wa?wa[0]+i/per*wk:i/per;
+  try{await imgsReady();setSize(w,hh);/* a simulação recomeça do zero: exportar duas vezes dá o mesmo vídeo */clearFin();simClock=0;state.layers.forEach(L=>{L._ps=null;if(L._rd)L._rd.reset=true});const per=Math.round(state.loop*wk*fps),P=i=>wa?wa[0]+i/per*wk:i/per;
     if(fx('rastro')>0||state.layers.some(L=>L.kind==='gerador'&&['reação-difusão','partículas'].includes(L.p.gen))){for(let i=0;i<per;i++){at(P(i),i);if(i%10===0){btn.textContent=`Aquecendo ${i}/${per}`;J.set(`preparando a simulação ${i}/${per} · ${nome}`,i/per)}await pausa()}}
     J.t0=performance.now();
     for(let i=0;i<N;i++){at(P(i%per),i);await onFrame(i,N,w,hh);
@@ -4558,7 +4568,10 @@ function svgCtx(defs){const mctx=document.createElement('canvas').getContext('2d
 async function exportSVG(o){await imgsReady();const{svg,note}=svgString(o),ok=await offer(`loopy-${stamp()}.svg`,new Blob([svg],{type:'image/svg+xml'}),'image');if(note)toast('SVG pronto. '+note,4500);return ok}
 /* v13.2: máscara e recorte entram como <mask>. A camada de máscara é redesenhada em branco (ou preto sobre branco, se invertida) */
 const cssAlpha=c=>{c=String(c).trim();let m=c.match(/^rgba\([^)]*,\s*([\d.]+)\s*\)$/);if(m)return+m[1];m=c.match(/^#[0-9a-f]{6}([0-9a-f]{2})$/i);return m?parseInt(m[1],16)/255:c==='transparent'?0:1};
-function svgString(o){const BH=baseH(),defs=[],body=[];ANIM.clear();let gens=0,lostM=0;
+/* efeitos que mudam pixels e não têm versão em curvas: o aviso da exportação diz o nome de cada um */
+function svgLost(L){const p=L.p,v=k=>lval(L,k),o=[];const t=(n,c)=>{if(c)o.push(n)};t('Tom',v('contraste')!==1||v('brilho')!==0||(secOn(L,'Tom')&&p.inverter));t('Transformar',['drot','drotv','skx','sky','perx','pery'].some(k=>v(k)!==0)||v('dzoom')!==1);
+  t('Simetria',secOn(L,'Simetria')&&p.sim!=='nenhuma');t('Onda',v('onda')>0);t('Domain warp',v('warp')>0);t('Repetir',Math.round(v('repetir'))>1);t('Desfoque',v('blur')>0);t('Pixelizar',v('mosaico')>0);t('Retícula',secOn(L,'Retícula')&&p.ret!=='nenhuma');t('Mapa de cores',p.tmodo==='mapa de cores');t('Lente',L.els.some(lensOn));return o}
+function svgString(o){const lost=new Set(),BH=baseH(),defs=[],body=[];ANIM.clear();let gens=0,lostM=0;
   if(o.paper)body.push(`<rect width="1080" height="${BH}" fill="${state.palette.paper}"/>`);
   const shapes=L=>{const ctx=svgCtx(defs);for(const e of L.els){try{drawElement(ctx,e)}catch(err){console.error(err)}}return ctx._flush()};
   const mono=(s,c)=>s.replace(/(fill|stroke)="(?!none)([^"]*)"/g,(_,k,v)=>{const g=v.match(/^url\(#g(\d+)\)$/);
@@ -4566,7 +4579,7 @@ function svgString(o){const BH=baseH(),defs=[],body=[];ANIM.clear();let gens=0,l
     defs.push(defs[+g[1]].replace(/ id="[^"]*"/,` id="${id}"`).replace(/stop-color="([^"]*)"/g,(_,q)=>`stop-color="${c}" stop-opacity="${n3(cssAlpha(q))}"`));return`${k}="url(#${id})"`});
   const maskDef=(M,inv)=>{const s=mono(shapes(M),inv?'#000':'#fff'),id='g'+defs.length;defs.push(`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="${BH}">${inv?`<rect width="1080" height="${BH}" fill="#fff"/>`:''}${s}</mask>`);return id};
   state.layers.forEach((L,i)=>{if(!L.on||!inT(L))return;let base=null;if(isClip(L)){const b=clipBase(i);if(b<0||!state.layers[b].on)return;base=state.layers[b]}
-    if(L.kind!=='conteúdo'){gens++;return}let s=shapes(L);if(!s)return;
+    if(L.kind!=='conteúdo'){gens++;return}if(L._gsrc)GSRC=L._gsrc;let s=shapes(L);for(const n of svgLost(L))lost.add(n);if(!s)return;
     if(L.p.tmodo==='tinta'){const c=colorOf(String(L.p.ink))||'#000';s=s.replace(/fill="(?!none)[^"]*"/g,`fill="${c}"`).replace(/stroke="(?!none)[^"]*"/g,`stroke="${c}"`)}
     const bl={multiplicar:'multiply',tela:'screen',sobrepor:'overlay','diferença':'difference',escurecer:'darken',clarear:'lighten','luz suave':'soft-light','luz forte':'hard-light','subexpor cor':'color-burn','superexpor cor':'color-dodge','exclusão':'exclusion',matiz:'hue','saturação':'saturation',cor:'color',luminosidade:'luminosity'}[L.p.blend];
     const ms=[],m=maskOf(L)?layerById(maskOf(L)):null;for(const[M,inv]of[[m,L.p.maskInv],[base,false]]){if(!M)continue;if(M.kind!=='conteúdo'||o.plain){lostM++;continue}ms.push(maskDef(M,inv))}
@@ -4574,14 +4587,14 @@ function svgString(o){const BH=baseH(),defs=[],body=[];ANIM.clear();let gens=0,l
     body.push(`<g id="${esc(L.name.replace(/\s+/g,'-'))}"${lval(L,'opac')<1?` opacity="${n3(lval(L,'opac'))}"`:''}${ms[0]?` mask="url(#${ms[0]})"`:''}${bl?` style="mix-blend-mode:${bl}"`:''}>\n${s}\n</g>`)});
   const fams=[...new Set(allEls().filter(({e,L})=>L.on&&e.type==='texto').map(({e})=>e.p.font))];
   const svg=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${state.doc.unit==='px'?docPx()[0]:+state.doc.w.toFixed(3)+state.doc.unit}" height="${state.doc.unit==='px'?docPx()[1]:+state.doc.h.toFixed(3)+state.doc.unit}" viewBox="0 0 1080 ${BH}">\n<!-- Loopy · fontes usadas: ${esc(fams.join(', ').replace(/--/g,'')||'nenhuma')} (instale no computador para abrir no Illustrator) -->\n<defs>${defs.join('')}</defs>\n${body.join('\n')}\n</svg>`;
-  const fora=[gens?`${gens} camada${gens>1?'s geradoras':' geradora'}`:'',lostM?`${lostM} máscara${lostM>1?'s':''}`:''].filter(Boolean);return{svg,skipped:gens,note:fora.length?`Ficou de fora: ${fora.join(' e ')}`:''}}
+  const fora=[gens?`${gens} camada${gens>1?'s geradoras':' geradora'}`:'',lostM?`${lostM} máscara${lostM>1?'s':''}`:'',...lost,...[['grao','Grão'],['aber','Aberração'],['colorama','Colorama'],['rastro','Rastro']].filter(([k])=>fx(k)>0).map(x=>x[1])].filter(Boolean);return{svg,skipped:gens,note:fora.length?`Ficou de fora: ${fora.length>1?fora.slice(0,-1).join(', ')+' e '+fora.at(-1):fora[0]}`:''}}
 const n3=v=>+(+v).toFixed(3);
 function savedComps(){try{return JSON.parse(LS.get('motorkv4:cartazes')||LS.get('motorkv3:cartazes')||'{}')||{}}catch(e){return{}}}
 function loadComp(s,{hist=true,playing}={}){HIST.lock=true;endTextEdit(false);if(pickMode)stopPick();state.layers.forEach(freeLayer);const keep={quality:state.quality,guides:state.guides,snap:state.snap};state=normalize(s);Object.assign(state,keep);if(playing!=null)state.playing=playing;keysT=-1;needs=true;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)state.playing=false;sel=[];editPath=null;phase=0;simClock=0;jreseed(state.seed);
   W=0;H=0;setSize(...dims(state.quality));fitView();syncTop();HIST.lock=false;applyKeys(true);afterStructural();refreshPanels('paleta','cartaz','exportar');if(hist)commitNow();saveSoon()}
 /* arquivo de projeto .motorkv.json (ADR-003): schema + migrações em cadeia */
-const SCHEMA=11,APPV='loopy 16';
+const SCHEMA=11,APPV='loopy 17';
 /* 10 → 11: pranchetas ganham x, y e cw; quem não tem vai para a fila lado a lado (prPlace) */
 const MIGR={10:s=>s,9:s=>s,8:s=>s,7:s=>s,6:s=>{const f=OLDFMT[s.format]||s.format;return{...s,format:DOCS[f]!==undefined?f:'A3 · 297×420 mm',doc:s.doc||DOCS[OLDFMT[s.format]]||DOCS['A3 · 297×420 mm']}}};
 function projectData(){const s=serial(),ui={quality:s.quality,guides:s.guides,snap:s.snap,active:s.active};['quality','guides','snap','active'].forEach(k=>delete s[k]);
@@ -4598,12 +4611,12 @@ function openProject(o){const m=migrateProject(o);(o.boards&&Array.isArray(o.boa
   ensurePranchetas();applyCanvasBg();othDirty=true;layoutOthers();renderBoards();commitNow();boardsPersist()}
 /* app: o caminho do arquivo fica só do lado do programa; a página pede e o programa decide onde gravar */
 const NAT=window.loopyNative&&loopyNative.saveProject?loopyNative:null;function nativeProject(tok){if(NAT)NAT.projectOpened(tok).catch(()=>{})}
-function openText(f){try{openProject(JSON.parse(f.text));if(f.token)nativeProject(f.token);toast(`Projeto aberto: ${f.name}. O anterior ficou no histórico (Ctrl+Z volta)`,4500)}catch(e){console.error(e);toast(e.userMsg||'Não deu para abrir: o arquivo não é um projeto do Loopy')}}
+function openText(f){try{openProject(JSON.parse(f.text));if(f.token)nativeProject(f.token);projSaved(f.name,HIST.stack[HIST.i]);toast(`Projeto aberto: ${f.name}. O anterior ficou no histórico (Ctrl+Z volta)`,4500)}catch(e){console.error(e);toast(e.userMsg||'Não deu para abrir: o arquivo não é um projeto do Loopy')}}
 async function pickProject(){if(!NAT){projIn.click();return}try{const f=await NAT.openProject();if(f)openText(f)}catch(e){console.error(e);toast('Não deu para ler esse arquivo')}}
 let saving=false;const projName=()=>(state.layers.find(L=>L.kind==='conteúdo'&&L.els.some(e=>e.type==='texto'))?.els.find(e=>e.type==='texto')?.p.text||'projeto').split('\n')[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)||'projeto';
-async function saveProject(as){if(saving)return;saving=true;try{if(txEdit)dirty(txEdit.L);const text=JSON.stringify(await projectFile(),null,1),nm=projName();
-    if(NAT){const r=await NAT.saveProject({name:nm+'.motorkv.json',text,as:as===true});if(r&&r.ok)toast('Projeto salvo em '+r.path,3500);else if(!r||!r.canceled)toast('Não deu para gravar o arquivo: '+((r&&r.err)||'erro desconhecido'),6000)}
-    else await offer(`${nm}-${stamp()}.motorkv.json`,new Blob([text],{type:'application/json'}),'json')}
+async function saveProject(as){if(saving)return;saving=true;try{if(txEdit)dirty(txEdit.L);if(HIST.t)commitNow();const at=HIST.stack[HIST.i],text=JSON.stringify(await projectFile(),null,1),nm=projName();
+    if(NAT){const r=await NAT.saveProject({name:nm+'.motorkv.json',text,as:as===true});if(r&&r.ok){projSaved(r.path.split(/[\\/]/).pop(),at);toast('Projeto salvo em '+r.path,3500)}else if(!r||!r.canceled)toast('Não deu para gravar o arquivo: '+((r&&r.err)||'erro desconhecido'),6000)}
+    else{const fn=`${nm}-${stamp()}.motorkv.json`;if(await offer(fn,new Blob([text],{type:'application/json'}),'json'))projSaved(fn,at)}}
   catch(e){console.error(e);toast('Não deu para salvar o projeto: '+(e.message||e),6000)}finally{saving=false}}
 function buildExportar(){const P=PANELS.exportar.el;P.replaceChildren();
   section(P,'Exportar',true,b=>{const o=EXPO,dsc=docPx()[0]/1080,cur=expScale(o.fmt),sc=expScales(o.fmt),full=sc.includes(dsc);if(!sc.some(s=>Math.abs(s-cur)<1e-6))sc.push(cur);sc.sort((a,b)=>a-b);
@@ -4656,7 +4669,7 @@ function syncTop(){$('#format').value=DOCS[state.format]!==undefined?state.forma
   const pb=$('#play');pb.innerHTML=icon(state.playing?'pause':'play',16)+(state.playing?' Pausar':' Tocar');$('#guidesBtn').setAttribute('aria-pressed',state.guides);$('#snapBtn').setAttribute('aria-pressed',state.snap)}
 function toggleGuides(){state.guides=!state.guides;syncTop();renderOverlay();refreshPanels('cartaz');saveSoon();toast(state.guides?'Grid visível':'Grid escondido')}
 function toggleSnap(){state.snap=!state.snap;syncTop();refreshPanels('cartaz');saveSoon();toast(state.snap?'Snap ligado':'Snap desligado')}
-function updateUndoUI(){const u=$('#undoB'),r=$('#redoB');if(u)u.disabled=HIST.i<=0;if(r)r.disabled=HIST.i>=HIST.stack.length-1}
+function updateUndoUI(){projTitle();const u=$('#undoB'),r=$('#redoB');if(u)u.disabled=HIST.i<=0;if(r)r.disabled=HIST.i>=HIST.stack.length-1}
 function setPlaying(v){state.playing=v;syncTop();prevLite()}
 function prevLite(){if(typeof busy!=='undefined'&&busy)return;const want=PVW.lite&&state.playing;if(want&&PVW.q0==null&&state.quality>.5){PVW.q0=state.quality;setSize(...dims(.5));needs=true}else if(!want&&PVW.q0!=null){PVW.q0=null;setSize(...dims(state.quality));needs=true}}
 $('#play').addEventListener('click',()=>setPlaying(!state.playing));
@@ -4824,12 +4837,13 @@ function behEditor(box,e,prop){const list=(e.b||[]).filter(b=>b.prop===prop),f=e
   box.innerHTML=`<div class="behh"><b>Comportamentos em ${BPROPS[prop]}</b><span class="hint">somam por cima do valor e das chaves</span><button class="btn sm" data-x type="button">Fechar</button></div>
     ${list.map(b=>`<div class="beh${b.off?' off':''}"><input type="checkbox" data-on="${b.id}"${b.off?'':' checked'} aria-label="Ligar"><b>${BTYPES[b.type]}</b>
       ${b.type==='mola'?fld(b,'rig','Rigidez',1,16,.1)+fld(b,'amort','Amortecimento',.02,1,.01):b.type==='esticar'?fld(b,'amp','Intensidade',0,2,.01):
-        fld(b,'amp',b.type==='quique'?'Altura':'Amplitude',0,prop==='rot'?360:prop==='escala'||prop==='opac'?100:800,1)+fld(b,'voltas',b.type==='quique'?'Quedas por loop':'Voltas por loop',1,16,1)+(b.type==='quique'?fld(b,'rest','Quique (elasticidade)',0,.9,.01):fld(b,'fase','Fase',0,1,.01))}
+        fld(b,'amp',b.type==='quique'?'Altura':'Amplitude',0,prop==='rot'?360:prop==='escala'||prop==='opac'?100:800,1)+fld(b,'voltas',b.type==='quique'?'Quedas por loop':'Voltas por loop',1,16,1)+(b.type==='quique'?fld(b,'rest','Quique (elasticidade)',0,.9,.01)+`<label title="Sobe de novo no fim, para o loop fechar sem corte"><input type="checkbox" data-vt="${b.id}"${b.volta?' checked':''}> Fechar o loop</label>`:fld(b,'fase','Fase',0,1,.01))}
       <button class="ib" data-del="${b.id}" type="button" aria-label="Remover" title="Remover">${icon('lixo',14)}</button></div>`).join('')||'<p class="hint">Nenhum comportamento ainda.</p>'}
     <div class="line">${types.map(t=>`<button class="btn sm" type="button" data-add="${t}">+ ${BTYPES[t]}</button>`).join('')}</div>${prop!=='escala'&&!(e.k&&e.k[prop])?'<p class="hint">A Mola segue as chaves: marque pelo menos duas chaves nesta linha.</p>':''}`;
   box.querySelector('[data-x]').addEventListener('click',()=>{TLU.beh=null;renderTL()});
   box.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{e.b=e.b||[];e.b.push({id:uid(),prop,type:b.dataset.add,seed:Math.floor(Math.random()*1e4),...BDEF[b.dataset.add]});renderTL();f();commitNow()}));
   box.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{e.b=e.b.filter(x=>x.id!==b.dataset.del);if(!e.b.length)delete e.b;renderTL();f();commitNow()}));
+  box.querySelectorAll('[data-vt]').forEach(c=>c.addEventListener('change',()=>{e.b.find(x=>x.id===c.dataset.vt).volta=c.checked;f();renderTL()}));
   box.querySelectorAll('[data-on]').forEach(c=>c.addEventListener('change',()=>{const b=e.b.find(x=>x.id===c.dataset.on);b.off=!c.checked;renderTL();f()}));
   box.querySelectorAll('input[type=range]').forEach(i=>i.addEventListener('input',()=>{const b=e.b.find(x=>x.id===i.dataset.id);b[i.dataset.k]=+i.value;i.nextElementSibling.textContent=+(+i.value).toFixed(2);f()}))}
 /* v12.2: área de trabalho (como no After): trecho [a,b] do tempo, em fração do loop */
@@ -4873,6 +4887,9 @@ new ResizeObserver(()=>renderTLsoon()).observe(ws);
 
 /* ================= balões "Novo" (v7.3): cada versão aponta o que mudou, uma linha por novidade ================= */
 const NEWS=[
+ {id:'v17-anim',v:'17',q:'.sbtn[data-t="camada"],.wtab[data-t="camada"]',side:'left',t:'O botão ∿ agora anima também Fluxo, Autômato, Partículas e Reação-difusão. Controles que não faziam nada na opção escolhida saíram da frente.'},
+ {id:'v17-quique',v:'17',q:'.tl',side:'top',t:'Gravidade (quique) sobe de novo no fim e fecha o loop sem corte. Mola e quique funcionam em Opacidade.'},
+ {id:'v17-titulo',v:'17',q:'.mrow .mbar',side:'bottom',t:'O título da janela mostra o nome do projeto, com • quando falta salvar. No app, salvar já abre na última pasta usada.'},
  {id:'v16-cancelar',v:'16',q:'.wtab[data-t="exportar"],.sbtn[data-t="exportar"]',side:'left',t:'Exportação e fila agora têm Cancelar, com o tempo que falta. Enquanto exporta, o resto da tela fica parado.'},
  {id:'v16-leve',v:'16',q:'.tl',side:'top',t:'Linha do tempo bem mais leve em projetos com muitos elementos.'},
  {id:'v15-chaves',v:'15',q:'.tl',side:'top',t:'Várias chaves de uma vez: arraste um retângulo em volta ou use Shift+clique. Depois mova, copie (Ctrl+C e Ctrl+V) ou apague juntas.'},
@@ -4935,7 +4952,7 @@ const NEWS=[
  {id:'v7-proj',v:'7',q:'[data-sv]',side:'left',t:'Salve e abra o projeto inteiro em .motorkv.json.'},
  {id:'v7-alfa',v:'7',q:'#ex-a',side:'left',t:'Fundo transparente: o papel vira transparência no PNG e na sequência.'},
 ];
-const NEWSKEY='motorkv:novos-vistos',NEWSV='16';let newsAll=false;let newsSeen=new Set((()=>{try{return JSON.parse(LS.get(NEWSKEY)||'[]')}catch(e){return[]}})());
+const NEWSKEY='motorkv:novos-vistos',NEWSV='17';let newsAll=false;let newsSeen=new Set((()=>{try{return JSON.parse(LS.get(NEWSKEY)||'[]')}catch(e){return[]}})());
 const newsLayer=h('div','newslayer');newsLayer.setAttribute('aria-live','polite');document.body.append(newsLayer);
 function seeNews(id){newsSeen.add(id);LS.set(NEWSKEY,JSON.stringify([...newsSeen]));placeNews()}
 function placeNews(){const vis=[];if(document.querySelector('.over,.ncomp')||!mdrop.hidden){newsLayer.hidden=true;return}newsLayer.hidden=false;for(const n of NEWS){if(newsSeen.has(n.id)||(!newsAll&&n.v!==NEWSV))continue;const el=document.querySelector(n.q);if(!el)continue;const r=el.getBoundingClientRect();

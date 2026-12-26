@@ -3,6 +3,23 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.12.0 — v17 (26/12/2026)
+Todos os controles foram conferidos um por um: mudam a imagem, fecham o loop e se repetem iguais.
+### Novo
+- Título da janela com o nome do projeto e • quando falta salvar (veio da v13.2 feita no PC).
+- App: as janelas de salvar abrem na última pasta usada.
+- Quique com "Fechar o loop": sobe de novo no fim, sem corte. Projetos antigos continuam como eram.
+- SVG, sequência SVG e Lottie dizem o nome de cada efeito que ficou de fora.
+### Mudou
+- Controles que não fazem nada na opção escolhida somem (por exemplo, Ângulo em Anéis). O ∿ sai dos controles em que daria saltos.
+### Corrigido
+- O ∿ não fazia nada em Fluxo, Autômato, Partículas e na velocidade da Reação-difusão.
+- Gradiente espelhado com número ímpar de voltas dava um corte no fim do loop. Agora anda de duas em duas voltas.
+- Quique e Mola não funcionavam em Opacidade, e a Mola em Escala encolhia demais o elemento.
+- Exportar duas vezes uma camada de partículas ou reação-difusão podia dar vídeos diferentes.
+- SVG com dois módulos vetoriais lia as cores erradas no de baixo.
+- Linha do tempo: o cursor passava por cima dos comportamentos e o primeiro e o último número da régua saíam cortados.
+
 ## 0.11.0 — v16 (26/12/2026)
 ### Novo
 - Cancelar uma exportação no meio, em todos os formatos e na fila. O aviso no alto mostra o quadro, o tempo que falta e o botão Cancelar.

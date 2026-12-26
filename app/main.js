@@ -35,18 +35,22 @@ ipcMain.handle('project:open', async (ev) => {
 ipcMain.handle('project:save', async (ev, o) => {
   let p = projectPath;
   if (!p || o.as) {
-    const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(ev.sender), { title: 'Salvar projeto', defaultPath: p || path.basename(String(o.name || 'projeto.motorkv.json')), filters: FILTERS });
+    const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(ev.sender), { title: 'Salvar projeto', defaultPath: p || path.join(lastDir(), path.basename(String(o.name || 'projeto.motorkv.json'))), filters: FILTERS });
     if (r.canceled || !r.filePath) return { canceled: true };
     p = /\.json$/i.test(r.filePath) ? r.filePath : r.filePath + '.motorkv.json';
   }
   // Grava ao lado e troca no fim: se faltar luz ou espaço no meio, o arquivo anterior continua inteiro.
   const tmp = p + '.tmp';
   try { fs.writeFileSync(tmp, String(o.text)); fs.renameSync(tmp, p); } catch (e) { try { fs.rmSync(tmp, { force: true }); } catch (_) {} return { ok: false, err: e.message }; }
-  projectPath = p;
+  projectPath = p; setLastDir(p);
   return { ok: true, path: p };
 });
 // Fila: pergunta a pasta uma vez e grava tudo nela, sem uma janela por arquivo.
 let queueDir = null;
+// Última pasta em que algo foi salvo; fica guardada entre uma abertura e outra.
+const DIRF = () => path.join(app.getPath('userData'), 'ultima-pasta.txt');
+const lastDir = () => { try { const d = fs.readFileSync(DIRF(), 'utf8'); if (fs.existsSync(d)) return d; } catch (e) {} return app.getPath('documents'); };
+const setLastDir = (file) => { try { fs.writeFileSync(DIRF(), path.dirname(file)); } catch (e) {} };
 const freePath = (dir, name) => { const f = path.parse(path.basename(name)); let p = path.join(dir, f.base); for (let i = 2; fs.existsSync(p); i++) p = path.join(dir, `${f.name}-${i}${f.ext}`); return p; };
 ipcMain.handle('queue:start', async (ev) => {
   const { canceled, filePaths } = await dialog.showOpenDialog(BrowserWindow.fromWebContents(ev.sender), { title: 'Pasta para os arquivos da fila', properties: ['openDirectory', 'createDirectory'] });
@@ -70,7 +74,13 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.setMenuBarVisibility(false);
-  win.webContents.session.on('will-download', (ev, item) => { if (queueDir) item.setSavePath(freePath(queueDir, item.getFilename())); });
+  win.webContents.session.on('will-download', (ev, item) => { 
+    if (queueDir) return item.setSavePath(freePath(queueDir, item.getFilename()));
+    // Exportação avulsa: janela de salvar do sistema, já na última pasta usada.
+    const ext = path.extname(item.getFilename()).slice(1);
+    item.setSaveDialogOptions({ title: 'Salvar arquivo', defaultPath: path.join(lastDir(), item.getFilename()), filters: ext ? [{ name: ext.toUpperCase(), extensions: [ext] }] : [] });
+    item.once('done', (e, st) => { if (st === 'completed') setLastDir(item.getSavePath()); });
+  });
   win.loadFile(enginePath());
   win.webContents.on('did-finish-load', () => { setTimeout(() => { sendFile(pendingFile); pendingFile = null; }, 1200); });
   // Links externos abrem no navegador, não dentro do app.
@@ -86,9 +96,10 @@ ipcMain.handle('prores:start', async (ev, o) => {
   const win = BrowserWindow.fromWebContents(ev.sender);
   const name = path.basename(String(o.name || 'loopy.mov')), fromQueue = !!queueDir;
   const { canceled, filePath } = fromQueue ? { filePath: freePath(queueDir, name) } : await dialog.showSaveDialog(win, {
-    title: 'Salvar ProRes', defaultPath: name, filters: [{ name: 'QuickTime ProRes', extensions: ['mov'] }],
+    title: 'Salvar ProRes', defaultPath: path.join(lastDir(), name), filters: [{ name: 'QuickTime ProRes', extensions: ['mov'] }],
   });
   if (canceled || !filePath) return null;
+  if (!fromQueue) setLastDir(filePath);
   const alpha = !!o.alpha;
   const profile = alpha ? '4' : ({ proxy: '0', lt: '1', '422': '2', hq: '3' }[o.profile] || '3');
   const args = ['-hide_banner', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(o.fps || 30), '-i', '-',

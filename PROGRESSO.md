@@ -1,6 +1,14 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v17 (26/12/2026)
+- **Feito:** auditoria de todos os controles (`testes/auditoria/`), correção do que ela achou e junção com a v13.2 do PC (#016).
+- **v13.2 do PC:** outra sessão fez uma v13.2 direto na pasta LOOPY, fora do GitHub. Comparada com esta linha, só faltavam o título com • e a última pasta usada, que entraram agora. Cópia guardada em `motor-kv/versoes/motor-kv-v13.2-pc.html`. **Antes de atualizar a pasta do PC, guardar uma cópia dela**, porque os documentos e testes de lá só existem lá.
+- **Lista de testes:** uma só, no documento "Loopy: lista de testes e plano até a v20". A `docs/testes-v13.2.md` do PC foi juntada nela.
+- **Testado:** 59 testes no Chromium; título e última pasta no app em Linux; eixos de três fontes do Google.
+- **Onde dá para melhorar:** partículas e reação-difusão não fecham o loop; Transformar, Repetir e Simetria ainda não saem em SVG; falta uma lista de atalhos.
+- **Próximo passo:** v18, revisão de uso.
+
 ## v16 (26/12/2026)
 - **Feito:** cancelar exportação, tempo que falta, linha do tempo mais leve, sequências fora da memória (#015).
 - **Decisão do Lama (25/12):** a marca Pico sai do plano por enquanto. O foco é ter as ferramentas que já existem funcionando, testadas, e achar onde melhorar. O plano até a v20 mudou em `docs/04-versionamento.md`.

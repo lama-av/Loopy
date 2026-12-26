@@ -36,7 +36,7 @@ Ponte entre as conversas:
 
 ## Fila
 
-> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. v16 (#015) feita. Próximo: v17, conforme `docs/04-versionamento.md`.
+> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. v16 (#015) e v17 (#016) feitas. Próximo: v18, conforme `docs/04-versionamento.md`.
 > A marca Pico está fora do plano por enquanto (decisão do Lama, 25/12).
 
 _(nenhum)_
@@ -46,6 +46,16 @@ _(nenhum)_
 _(nenhuma)_
 
 ## Feitos
+
+### #016 — Conferir cada ferramenta e juntar a v13.2 do PC
+- **Status:** Feito (v17, 26/12/2026) · **Prioridade:** P1
+- **Versão alvo:** v17
+- **Origem:** pedido do Lama (25/12): ferramentas funcionando e testadas
+- **O que fazer:** testar cada efeito, gerador, módulo e controle; corrigir; trazer o que só existia no PC.
+- **Pronto quando:**
+  - [x] a auditoria passa sem achados
+  - [x] nada da v13.2 do PC ficou de fora
+- **Resposta:** `testes/auditoria/*.js` varre as listas `LSECS`, `ESECS`, `CSECS`, `BTYPES` e `GMODS`, então um controle novo entra sozinho. `lpOf` entrega os valores já animados aos geradores de processador; `NOMOD` lista os que não aceitam ∿; `PROJ` cuida do título.
 
 ### #015 — Velocidade e cancelar exportação
 - **Status:** Feito (v16, 26/12/2026) · **Prioridade:** P1
