@@ -1,6 +1,12 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v15 (26/12/2026)
+- **Feito:** seleção de várias chaves, copiar e colar, curva livre com alças, J e K, e um defeito que criava chaves sozinhas (#014).
+- **Decisões:** a curva livre é `e:'curva'` com `c:[x1,y1,x2,y2]` na chave, valendo até a próxima. A estrutura continua 11: a v14 abre o arquivo e lê a curva livre como Suave. A seleção vale para um elemento por vez.
+- **Testado:** 43 testes no Chromium. Continua sem teste em placa de vídeo real, app no Windows, Safari e Firefox.
+- **Próximo passo:** ouvir os testes do Lama. A v16 (marca Pico) depende das cores, fonte, logo e formatos; se demorar, a v17 (velocidade) pode vir antes.
+
 ## v14 (26/12/2026)
 - **Feito:** pranchetas livres (#013): mover, mudar o tamanho, criar no lugar, duplicar, excluir, organizar em fila, "Tornar independente" e prévia mais leve.
 - **Decisões:** cada prancheta ganha x, y e cw, e por dentro continua com 1080 de largura (ADR-011). O Lama pediu para seguir sem esperar os testes dele e para projetar o plano até a v20 (`docs/04-versionamento.md`).

@@ -432,6 +432,8 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 .tlru span::after{content:'';position:absolute;left:50%;top:13px;height:5px;border-left:1px solid var(--line)}
 .tla{position:relative;height:22px;border-bottom:1px dashed color-mix(in srgb,var(--line) 50%,transparent);cursor:pointer;touch-action:none}.tla.cur{background:color-mix(in srgb,var(--accent,#2b3bff) 6%,transparent)}
 .tla .key{position:absolute;top:6px;width:10px;height:10px;margin-left:-5px;background:var(--ink);transform:rotate(45deg);border-radius:2px;cursor:grab}
+.tlmq{position:absolute;z-index:4;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);pointer-events:none}.tla .key{touch-action:none}.tla .key::before{content:'';position:absolute;inset:-5px}.tla .key.e-curva{border-radius:50%}
+.tlg .ghl{stroke:#ff6a00;stroke-width:1.2}.tlg .gh{fill:var(--panel);stroke:#ff6a00;stroke-width:2;cursor:grab}
 .tla .key.e-linear{border-radius:0}.tla .key.e-segurar{transform:none;border-radius:0}.tla .key.sel{background:#ff6a00;box-shadow:0 0 0 2px color-mix(in srgb,#ff6a00 35%,transparent)}
 .tlr .bb{margin-left:auto;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:12px;border-radius:999px;padding:0 5px}.tlr .bb.on{background:#ff6a00;color:#1f0d00}.tlr .kb0{width:14px}
 .tlbe{padding:6px 4px;overflow:auto;max-height:calc(100% - 22px)}.behh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.behh .btn{margin-left:auto}
@@ -594,7 +596,7 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 
 <div class="app">
   <header class="top" aria-label="Controles gerais">
-    <div class="brand">LOOPY<small>v14</small></div>
+    <div class="brand">LOOPY<small>v15</small></div>
     <button class="ib" id="undoB" type="button" data-icon="undo" aria-label="Desfazer (Ctrl+Z)" title="Desfazer · Ctrl+Z"></button>
     <button class="ib" id="redoB" type="button" data-icon="redo" aria-label="Refazer (Ctrl+Shift+Z)" title="Refazer · Ctrl+Shift+Z"></button>
     <span class="sep"></span>
@@ -2881,8 +2883,11 @@ const pal=n=>({paper:PALS[n][0],inks:PALS[n].slice(1),locks:{paper:false,inks:[f
 let state=null;
 const KPROPS={x:'X',y:'Y',w:'Largura',h:'Altura',rot:'Giro',opac:'Opacidade',peso:'Peso (wght)',contorno:'Contorno (px)',cor:'Cor (tinta)',corContorno:'Cor do contorno'};
 const KCOL={cor:1,corContorno:1},CTOK=['p','1','2','3','4','5','6'];
-const EASES={linear:'Linear',suave:'Suave',entrada:'Entrada',saida:'Saída',segurar:'Segurar',elastico:'Elástico'};
-function normKeys(k){if(!k||typeof k!=='object')return null;const o={};for(const[p,l]of Object.entries(k)){if(!KPROPS[p]||!Array.isArray(l))continue;const ks=l.filter(x=>x&&isFinite(+x.t)&&isFinite(+x.v)).map(x=>({t:+x.t,v:+x.v,e:EASES[x.e]?x.e:'suave'})).sort((a,b)=>a.t-b.t);if(ks.length)o[p]=ks}return Object.keys(o).length?o:null}
+const EASES={linear:'Linear',suave:'Suave',entrada:'Entrada',saida:'Saída',segurar:'Segurar',elastico:'Elástico',curva:'Livre (alças)'};
+/* v15: curva livre é uma Bézier [x1, y1, x2, y2] guardada na chave, valendo até a próxima. As prontas viram alças a partir destes valores */
+const EASEC={linear:[.33,.33,.67,.67],suave:[.65,0,.35,1],entrada:[.32,0,.67,0],saida:[.33,1,.68,1],segurar:[.65,0,.35,1],elastico:[.2,1.4,.4,1]};
+const normC=c=>Array.isArray(c)&&c.length===4&&c.every(v=>isFinite(+v))?[clamp(+c[0],0,1),clamp(+c[1],-3,4),clamp(+c[2],0,1),clamp(+c[3],-3,4)]:null;
+function normKeys(k){if(!k||typeof k!=='object')return null;const o={};for(const[p,l]of Object.entries(k)){if(!KPROPS[p]||!Array.isArray(l))continue;const ks=l.filter(x=>x&&isFinite(+x.t)&&isFinite(+x.v)).map(x=>({t:+x.t,v:+x.v,e:EASES[x.e]?x.e:'suave',...(x.e==='curva'?{c:normC(x.c)||[...EASEC.suave]}:{})})).sort((a,b)=>a.t-b.t);if(ks.length)o[p]=ks}return Object.keys(o).length?o:null}
 const BPROPS={x:'X',y:'Y',rot:'Giro',escala:'Escala',opac:'Opacidade'};
 const BTYPES={oscilar:'Oscilar',ruido:'Ruído',aleatorio:'Aleatório',quique:'Gravidade (quique)',mola:'Mola',esticar:'Squash e stretch'};
 const BDEF={oscilar:{amp:40,voltas:1,fase:0},ruido:{amp:30,voltas:2,fase:0},aleatorio:{amp:40,voltas:4,fase:0},quique:{amp:300,voltas:1,rest:.55},mola:{rig:6,amort:.25},esticar:{amp:.6}};
@@ -2965,10 +2970,10 @@ function dirty(L){needs=true;ANIM.clear();if(L===true)state.layers.forEach(x=>x.
 
 /* ================= seleção e área de transferência ================= */
 let sel=[],editPath=null,clip=null,pickMode=null;
-function copySel(cut){if(!sel.length)return;clip=sel.map(id=>findEl(id)).filter(Boolean).map(({e})=>clone(cleanEl(e)));
+function copySel(cut){if(copyKeys(cut))return;if(!sel.length)return;clipK=null;clip=sel.map(id=>findEl(id)).filter(Boolean).map(({e})=>clone(cleanEl(e)));
   if(cut){for(const id of sel){const f=findEl(id);if(f){f.L.els=f.L.els.filter(x=>x.id!==id);f.L._dirty=true}}sel=[];afterStructural();dirty()}
   toast(cut?`${clip.length} elemento${clip.length>1?'s':''} recortado${clip.length>1?'s':''}`:`${clip.length} copiado${clip.length>1?'s':''}`)}
-function paste(){if(!clip||!clip.length)return;let L=ensureContentLayer();if(!L)return;
+function paste(){if(clipK){pasteKeys();return}if(!clip||!clip.length)return;let L=ensureContentLayer();if(!L)return;
   const same=clip.some(c=>L.els.some(e=>Math.abs(e.x-c.x)<.5&&Math.abs(e.y-c.y)<.5));
   const fresh=clip.map(c=>{const e=clone(c);e.id=uid();if(same){e.x+=24;e.y+=24}return e});remapGroups(fresh);const added=fresh.map(e=>{L.els.push(e);return e.id});
   clip=clip.map(c=>{const e=clone(c);if(same){e.x+=24;e.y+=24}return e});sel=added;L._dirty=true;afterStructural();dirty();toast('Colado')}
@@ -3347,9 +3352,10 @@ function samplePoly(poly,f){if(poly.length<2)return{x:poly[0]?poly[0].x:0,y:poly
 /* ================= v8: keyframes ================= */
 const kget=(e,p)=>p==='opac'?(e.p.opac??1):p==='peso'?e.p.peso:p==='contorno'?(+e.p.contorno||0):KCOL[p]?Math.max(0,CTOK.indexOf(String(e.p[p]??'1'))):e[p];
 function kset(e,p,v){if(KCOL[p]){e.p[p]=CTOK[clamp(Math.round(v),0,6)];return}if(p==='contorno'){e.p.contorno=Math.max(0,v);return}if(p==='opac')e.p.opac=clamp(v,0,1);else if(p==='peso')e.p.peso=v;else if(p==='w'||p==='h')e[p]=Math.max(1,v);else e[p]=v}
-function easeF(n,u){switch(n){case 'linear':return u;case 'entrada':return u*u*u;case 'saida':return 1-Math.pow(1-u,3);case 'segurar':return 0;
+function bezF(c,u){if(u<=0||u>=1)return u<=0?0:1;const B=(a,b,s)=>3*a*s*(1-s)*(1-s)+3*b*s*s*(1-s)+s*s*s;let lo=0,hi=1,s=u;for(let i=0;i<24;i++){const x=B(c[0],c[2],s);if(Math.abs(x-u)<1e-6)break;if(x<u)lo=s;else hi=s;s=(lo+hi)/2}return B(c[1],c[3],s)}
+function easeF(n,u,c){switch(n){case 'curva':return bezF(c||EASEC.suave,u);case 'linear':return u;case 'entrada':return u*u*u;case 'saida':return 1-Math.pow(1-u,3);case 'segurar':return 0;
   case 'elastico':return u===0||u===1?u:Math.pow(2,-9*u)*Math.sin((u*10-.75)*TAU/3)+1;default:return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2}}
-function evalK(l,t){if(t<=l[0].t)return l[0].v;const z=l[l.length-1];if(t>=z.t)return z.v;for(let i=0;i<l.length-1;i++){const a=l[i],b=l[i+1];if(t<b.t){const u=(t-a.t)/Math.max(1e-6,b.t-a.t);return a.v+(b.v-a.v)*easeF(a.e,u)}}return z.v}
+function evalK(l,t){if(t<=l[0].t)return l[0].v;const z=l[l.length-1];if(t>=z.t)return z.v;for(let i=0;i<l.length-1;i++){const a=l[i],b=l[i+1];if(t<b.t){const u=(t-a.t)/Math.max(1e-6,b.t-a.t);return a.v+(b.v-a.v)*easeF(a.e,u,a.c)}}return z.v}
 const curT=()=>phase*state.loop;
 const inT=L=>{const t=curT();return t>=(+L.tin||0)-1e-6&&t<=(L.tout==null?1e9:+L.tout)+1e-6};
 var keysT=-1;
@@ -3681,7 +3687,7 @@ function renderOverlay(){if(!state)return;const z=view.z,hs=4.5/z;let s='';const
 function setTool(t){if(penPts&&t!=='caneta')finishPen(false);tool=t;editPath=null;if(t==='prancheta'&&sel.length){sel=[];refreshPanels('elemento')}document.querySelectorAll('#toolbar [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
   ws.dataset.tool=t;renderOverlay();status()}
 function finishPen(close){if(penPts&&penPts.length>=2){const e=makePathEl('caminho',penPts,!!close&&penPts.length>2);if(close)Object.assign(e.p,{preencher:'cor',contorno:0});addElement(e)}penPts=null;penHover=null;renderOverlay()}
-ws.addEventListener('pointerdown',ev=>{if(ev.target.closest('#toolbar,.txed,.tl'))return;if(txEdit)endTextEdit(true);ws.setPointerCapture(ev.pointerId);const pt=toBase(ev),scr={x:ev.clientX,y:ev.clientY};
+ws.addEventListener('pointerdown',ev=>{if(ev.target.closest('#toolbar,.txed,.tl'))return;if(txEdit)endTextEdit(true);if(TLU.ks.length){TLU.ks=[];renderTLsoon()}ws.setPointerCapture(ev.pointerId);const pt=toBase(ev),scr={x:ev.clientX,y:ev.clientY};
   if(pickMode&&ev.button===0&&!spaceDown&&tool!=='mao'){const pm=pickMode,hit=hitTest(pt);stopPick();
     if(hit&&hit.e.id!==pm.self&&(!pm.ok||pm.ok(hit.e))){pm.cb(hit.e.id);toast('Alvo: '+elName(hit.e))}else toast(hit?'Esse elemento não serve de alvo aqui':'Escolha cancelada');return}
   if(ev.button===1||tool==='mao'||spaceDown){act={kind:'pan',scr,vx:view.x,vy:view.y};spaceUsed=true;ws.classList.add('panning');return}
@@ -4559,7 +4565,7 @@ function loadComp(s,{hist=true,playing}={}){HIST.lock=true;endTextEdit(false);if
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)state.playing=false;sel=[];editPath=null;phase=0;simClock=0;jreseed(state.seed);
   W=0;H=0;setSize(...dims(state.quality));fitView();syncTop();HIST.lock=false;applyKeys(true);afterStructural();refreshPanels('paleta','cartaz','exportar');if(hist)commitNow();saveSoon()}
 /* arquivo de projeto .motorkv.json (ADR-003): schema + migrações em cadeia */
-const SCHEMA=11,APPV='loopy 14';
+const SCHEMA=11,APPV='loopy 15';
 /* 10 → 11: pranchetas ganham x, y e cw; quem não tem vai para a fila lado a lado (prPlace) */
 const MIGR={10:s=>s,9:s=>s,8:s=>s,7:s=>s,6:s=>{const f=OLDFMT[s.format]||s.format;return{...s,format:DOCS[f]!==undefined?f:'A3 · 297×420 mm',doc:s.doc||DOCS[OLDFMT[s.format]]||DOCS['A3 · 297×420 mm']}}};
 function projectData(){const s=serial(),ui={quality:s.quality,guides:s.guides,snap:s.snap,active:s.active};['quality','guides','snap','active'].forEach(k=>delete s[k]);
@@ -4622,7 +4628,7 @@ function buildExportar(){const P=PANELS.exportar.el;P.replaceChildren();
     b.querySelector('[data-s]').addEventListener('click',()=>offer(`loopy-${stamp()}.json`,new Blob([JSON.stringify(serial())],{type:'application/json'}),'json'))});
   section(P,'Janelas e atalhos',false,b=>{b.innerHTML=`<div class="line"><button class="btn" type="button">${icon('janelas',14)} Redefinir janelas</button></div><p class="hint">Arraste uma aba para outra janela para agrupar, ou para fora para separar. Duplo clique no cabeçalho recolhe. Tab mostra ou esconde as janelas.</p>
     <dl class="keys"><dt>V T R O L P Q E H</dt><dd>seleção, texto, retângulo, elipse, linha, caneta, laço, lente, mão</dd><dt>Duplo clique</dt><dd>no texto: escrever direto · no caminho: editar pontos</dd><dt>Ctrl+Z / Ctrl+Shift+Z</dt><dd>desfazer / refazer</dd><dt>Ctrl+C X V D</dt><dd>copiar, recortar, colar, duplicar</dd><dt>Ctrl+G / Ctrl+Shift+G</dt><dd>agrupar / desagrupar elementos</dd>
-    <dt>Espaço</dt><dd>toque: tocar ou pausar · segurar e arrastar: mover a vista</dd><dt>Ctrl+S / Ctrl+O</dt><dd>salvar / abrir projeto</dd><dt>Ctrl+roda, Ctrl+0</dt><dd>zoom, ajustar à tela</dd><dt>Ctrl+Alt+0</dt><dd>ver todas as pranchetas</dd><dt>Setas (Shift ×10)</dt><dd>mover seleção</dd><dt>Enter / Esc</dt><dd>fechar caminho / cancelar (também a escolha de alvo)</dd><dt>G / Shift+G</dt><dd>mostrar grid / ligar snap</dd><dt>Duplo clique num nome</dt><dd>volta o parâmetro ao padrão</dd></dl>`;
+    <dt>Espaço</dt><dd>toque: tocar ou pausar · segurar e arrastar: mover a vista</dd><dt>Ctrl+S / Ctrl+O</dt><dd>salvar / abrir projeto</dd><dt>Ctrl+roda, Ctrl+0</dt><dd>zoom, ajustar à tela</dd><dt>Ctrl+Alt+0</dt><dd>ver todas as pranchetas</dd><dt>Setas (Shift ×10)</dt><dd>mover seleção</dd><dt>J / K</dt><dd>ir para a chave anterior / próxima</dd><dt>Alt+← →</dt><dd>mover as chaves selecionadas um quadro (Shift ×10)</dd><dt>Enter / Esc</dt><dd>fechar caminho / cancelar (também a escolha de alvo)</dd><dt>G / Shift+G</dt><dd>mostrar grid / ligar snap</dd><dt>Duplo clique num nome</dt><dd>volta o parâmetro ao padrão</dd></dl>`;
     b.querySelector('button').addEventListener('click',()=>{WM=defaultWM();renderWM();saveWM();toast('Janelas redefinidas')})})}
 
 /* ================= barra superior ================= */
@@ -4665,9 +4671,12 @@ document.addEventListener('keydown',ev=>{const tg=ev.target,mod=ev.ctrlKey||ev.m
   if(k===','||k==='.'){ev.preventDefault();stepFrame(k==='.'?1:-1);return}
   if(ev.code==='Space'){ev.preventDefault();if(!ev.repeat){spaceDown=true;spaceUsed=false;ws.classList.add('grabbing')}return}
   if(ev.key==='Tab'){ev.preventDefault();document.body.classList.toggle('hidewins');return}
+  if(ev.altKey&&/^Arrow(Left|Right)$/.test(ev.key)&&keySel().length){ev.preventDefault();nudgeKeys((ev.key==='ArrowLeft'?-1:1)*(ev.shiftKey?10:1));return}
+  if((k==='j'||k==='k')&&sel.length){ev.preventDefault();goKey(k==='k'?1:-1);return}
+  if(ev.key==='Escape'&&keySel().length){TLU.ks=[];renderTL();return}
   if(ev.key==='Escape'){if(pickMode){stopPick();toast('Escolha cancelada');return}if(penPts){penPts=null;penHover=null;renderOverlay();return}if(editPath){editPath=null;renderOverlay();return}if(sel.length){sel=[];refreshPanels('elemento');renderOverlay()}return}
   if(ev.key==='Enter'&&penPts){finishPen(false);return}
-  if(ev.key==='Delete'||ev.key==='Backspace'){if(tool==='prancheta'&&isPr(BOARDS.list[BOARDS.cur])){ev.preventDefault();if(!ev.repeat)deleteBoard()}else if(sel.length){ev.preventDefault();deleteSel()}return}
+  if(ev.key==='Delete'||ev.key==='Backspace'){if(tool==='prancheta'&&isPr(BOARDS.list[BOARDS.cur])){ev.preventDefault();if(!ev.repeat)deleteBoard()}else if(keySel().length){ev.preventDefault();delKeys()}else if(sel.length){ev.preventDefault();deleteSel()}return}
   if(ev.key.startsWith('Arrow')&&sel.length){ev.preventDefault();const st=ev.shiftKey?10:1,dx=ev.key==='ArrowLeft'?-st:ev.key==='ArrowRight'?st:0,dy=ev.key==='ArrowUp'?-st:ev.key==='ArrowDown'?st:0;
     pauseKeyed(sel.map(id=>findEl(id)?.e));sel.forEach(id=>{const f=findEl(id);if(f){f.e.x+=dx;f.e.y+=dy;f.L._dirty=true}});renderOverlay();syncPos();dirty();return}
   if(k==='g'){ev.shiftKey?toggleSnap():toggleGuides();return}
@@ -4681,7 +4690,24 @@ window.addEventListener('blur',()=>{spaceDown=false;ws.classList.remove('grabbin
 
 
 /* ================= v8: linha do tempo (réguas em frames, segundos ou batidas; chaves; editor de gráfico) ================= */
-var tlEl=document.getElementById('tl'),TLU={open:LS.get('motorkv:tl-open')!=='0',graph:false,beh:null,prop:'x',sel:null},tlT=0;
+var tlEl=document.getElementById('tl'),TLU={open:LS.get('motorkv:tl-open')!=='0',graph:false,beh:null,prop:'x',ks:[]},tlT=0;
+/* v15: chaves selecionadas, sempre do elemento selecionado. Guarda a própria chave, então vale depois de mover e some ao desfazer */
+let clipK=null;
+function keySel(){const e=primEl();return e&&e.k?TLU.ks.filter(s=>(e.k[s.p]||[]).includes(s.k)):[]}
+const isKS=k=>TLU.ks.some(s=>s.k===k);
+/* fecha uma mudança nas chaves: recalcula o quadro antes de guardar, senão a chave automática marcaria o valor velho */
+function keysDone(){for(const{e}of allEls()){if(!e.k)continue;for(const p of Object.keys(e.k)){if(!e.k[p].length)delete e.k[p];else e.k[p].sort((a,b)=>a.t-b.t)}if(!Object.keys(e.k).length)delete e.k}keysT=-1;applyKeys(true);needs=true;commitNow();saveSoon();renderTL()}
+function delKeys(){const e=primEl(),S=keySel();if(!S.length)return false;const n=S.length;S.forEach(s=>{e.k[s.p]=e.k[s.p].filter(k=>k!==s.k)});TLU.ks=[];keysDone();toast(n>1?`${n} chaves apagadas`:'Chave apagada');return true}
+/* move todas juntas, sem passar das pontas; chave que cai em cima de outra da mesma linha fica no lugar dela */
+function moveKeys(S,t0,d){const a=Math.min(...t0),b=Math.max(...t0);d=clamp(Math.round(d/fr())*fr(),-a,Math.max(0,state.loop-1e-6-b));S.forEach((s,i)=>{s.k.t=t0[i]+d});return d}
+function landKeys(e,S){for(const s of S){const l=e.k&&e.k[s.p];if(l)e.k[s.p]=l.filter(k=>k===s.k||S.some(o=>o.k===k)||Math.abs(k.t-s.k.t)>=fr()/2)}}
+function nudgeKeys(n){const e=primEl(),S=keySel();if(!S.length)return false;moveKeys(S,S.map(s=>s.k.t),n*fr());landKeys(e,S);keysDone();return true}
+function copyKeys(cut){const S=keySel();if(!S.length)return false;const t0=Math.min(...S.map(s=>s.k.t));clipK=S.map(s=>({p:s.p,k:{...clone(s.k),t:s.k.t-t0}}));const n=S.length;if(cut)delKeys();toast(`${n} chave${n>1?'s':''} ${cut?'recortada':'copiada'}${n>1?'s':''}. Ctrl+V cola no tempo atual`);return true}
+function pasteKeys(){const els=sel.map(id=>findEl(id)).filter(Boolean).map(f=>f.e);if(!els.length){toast('Selecione um elemento para receber as chaves');return}setPlaying(false);const t0=snapT(curT());let n=0,fora=0;TLU.ks=[];
+  for(const e of els)for(const c of clipK){if((c.p==='peso'&&e.type!=='texto')||((KCOL[c.p]||c.p==='contorno')&&['nulo','comp'].includes(e.type))||t0+c.k.t>state.loop-1e-6){fora++;continue}
+    const k={...clone(c.k),t:t0+c.k.t};e.k=e.k||{};e.k[c.p]=(e.k[c.p]||[]).filter(q=>Math.abs(q.t-k.t)>=fr()/2).concat(k);if(e===primEl())TLU.ks.push({p:c.p,k});n++}
+  keysDone();toast(`${n} chave${n===1?'':'s'} colada${n===1?'':'s'}${fora?` · ${fora} não ${fora>1?'couberam':'coube'}`:''}`)}
+function goKey(d){const e=primEl(),t=curT(),T=[...new Set(Object.values(e&&e.k||{}).flat().map(k=>k.t))].sort((a,b)=>a-b),n=d>0?T.find(x=>x>t+fr()/2):T.reverse().find(x=>x<t-fr()/2);if(n==null){toast(T.length?'Não há mais chaves desse lado':'Esse elemento não tem chaves');return}setTime(n);renderTL()}
 const fr=()=>1/state.time.fps,snapT=t=>clamp(Math.round(t/fr())*fr(),0,state.loop-1e-6);
 function setTime(t){phase=clamp(snapT(t)/state.loop,0,.999999);setPlaying(false);keysT=-1;applyKeys(true);state.layers.forEach(L=>{if(layerAnimated(L))L._dirty=true});needs=true;tlHead()}
 function stepFrame(d){setTime(curT()+d*fr())}
@@ -4691,12 +4717,12 @@ function primEl(){const f=sel.length?findEl(sel[0]):null;return f?f.e:null}
 function tlPlace(){const res=typeof dockReserve==='function'&&!isNarrow()?dockReserve():0;tlEl.style.right=(res+8)+'px';const fb=document.getElementById('fpsb');if(fb)fb.style.right=(res+8)+'px'}
 function renderTL(){if(!state||!tlEl)return;tlPlace();const T=state.time,e=primEl(),ks=e&&e.k?e.k:{},loop=state.loop;tlEl.classList.toggle('closed',!TLU.open);
   const props=e?[...Object.keys(KPROPS).filter(p=>(p!=='peso'||e.type==='texto')&&!((KCOL[p]||p==='contorno')&&(e.type==='nulo'||e.type==='comp'))),'escala']:[];if(!props.includes(TLU.prop))TLU.prop=props[0]||'x';const bs=e&&e.b||[];
-  const selK=TLU.sel&&e&&ks[TLU.sel.p]&&ks[TLU.sel.p][TLU.sel.i];TLU.z=TLU.z||1;TLU.exp=TLU.exp||{};const act=activeLayer();if(act&&TLU.exp[act.id]===undefined)TLU.exp[act.id]=true;
+  if(!TLU.open||TLU.beh)TLU.ks=[];const SK=keySel(),selK=SK[0]&&SK[0].k;TLU.z=TLU.z||1;TLU.exp=TLU.exp||{};const act=activeLayer();if(act&&TLU.exp[act.id]===undefined)TLU.exp[act.id]=true;
   const eL=e?findEl(e.id)?.L:null;if(eL)TLU.exp[eL.id]=true;const special=e&&(TLU.graph||TLU.beh);
   const pct=t=>(clamp(t,0,loop)/loop*100).toFixed(3)+'%';
   const propRow=p=>{const l=ks[p]||[],has=l.some(k=>Math.abs(k.t-curT())<fr()/2);const nb=bs.filter(b=>b.prop===p).length;
     return[`<div class="tlr pr${p===TLU.prop?' cur':''}" data-p="${p}">${KPROPS[p]?`<button class="kb${has?' on':''}${l.length?' some':''}" type="button" data-k="${p}" title="${has?'Apagar a chave neste tempo':'Marcar chave neste tempo'}" aria-label="Cronômetro de ${KPROPS[p]}">${icon('relogio',13)}</button>`:'<i class="kb0"></i>'}<span>${KPROPS[p]||BPROPS[p]}</span>${BPROPS[p]?`<button class="bb${nb?' on':''}" type="button" data-b="${p}" title="Comportamentos de ${BPROPS[p]}" aria-label="Comportamentos de ${BPROPS[p]}">∿${nb||''}</button>`:''}</div>`,
-      `<div class="tla${p===TLU.prop?' cur':''}" data-p="${p}">${nb?behSpark(e,p):''}${l.map((k,i)=>`<i class="key${TLU.sel&&TLU.sel.p===p&&TLU.sel.i===i?' sel':''} e-${k.e}" data-p="${p}" data-i="${i}" style="left:${pct(k.t)}" title="${KPROPS[p]} = ${KCOL[p]?colorName(CTOK[Math.round(k.v)]):+k.v.toFixed(2)} em ${fmtT(k.t)} · ${EASES[k.e]} · duplo clique apaga"></i>`).join('')}</div>`]};
+      `<div class="tla${p===TLU.prop?' cur':''}" data-p="${p}">${nb?behSpark(e,p):''}${l.map((k,i)=>`<i class="key${isKS(k)?' sel':''} e-${k.e}" data-p="${p}" data-i="${i}" style="left:${pct(k.t)}" title="${KPROPS[p]} = ${KCOL[p]?colorName(CTOK[Math.round(k.v)]):+k.v.toFixed(2)} em ${fmtT(k.t)} · ${EASES[k.e]} · duplo clique apaga"></i>`).join('')}</div>`]};
   const rows=[];
   if(!special)[...state.layers].reverse().forEach(L=>{const ex=!!TLU.exp[L.id],tin=+L.tin||0,tout=L.tout==null?loop:Math.min(+L.tout,loop),cnt=L.kind==='conteúdo'?L.els.length:0;
     rows.push([`<div class="tlr lay${L===act?' cur':''}" data-l="${L.id}"><button class="cx" type="button" data-ex="${L.id}" aria-label="${ex?'Fechar':'Abrir'} camada" ${cnt?'':'disabled'}>${cnt?(ex?'▾':'▸'):''}</button><button class="eye${L.on?'':' off'}" type="button" data-eye="${L.id}" aria-label="${L.on?'Esconder':'Mostrar'} camada" title="${L.on?'Esconder':'Mostrar'}">●</button><span class="ln">${esc(L.name)}</span>
@@ -4708,11 +4734,11 @@ function renderTL(){if(!state||!tlEl)return;tlPlace();const T=state.time,e=primE
       if(on)props.forEach(p=>rows.push(propRow(p)))})});
   else props.forEach(p=>rows.push(propRow(p)));
   const durSel=`<label title="Duração da composição">Duração<input type="number" data-a="dur" min="0.5" max="120" step="0.5" value="${+loop.toFixed(2)}"><span class="hint">s</span></label><label class="chk" title="No fim volta ao começo"><input type="checkbox" data-a="rep"${T.rep!==false?' checked':''}>Repetir</label>`;
-  tlEl.innerHTML=`<header class="tlh"><button class="ib" data-a="tog" type="button" aria-label="${TLU.open?'Recolher':'Abrir'} linha do tempo" title="${TLU.open?'Recolher':'Abrir'}">${icon(TLU.open?'min':'max',14)}</button><b>Linha do tempo</b><span class="tlnow">${fmtT(curT())}</span>
+  tlEl.innerHTML=`<header class="tlh"><button class="ib" data-a="tog" type="button" aria-label="${TLU.open?'Recolher':'Abrir'} linha do tempo" title="${TLU.open?'Recolher':'Abrir'}">${icon(TLU.open?'min':'max',14)}</button>${selK?'':'<b>Linha do tempo</b>'}<span class="tlnow">${fmtT(curT())}</span>
     <span class="seg" role="group" aria-label="Régua">${[['f','Frames'],['s','Segundos'],['b','Batidas']].map(([k,l])=>`<button type="button" data-u="${k}" aria-pressed="${T.unit===k}">${l}</button>`).join('')}</span>
     <label>FPS<select data-a="fps">${[12,15,24,25,30,50,60].map(f=>`<option${f===T.fps?' selected':''}>${f}</option>`).join('')}</select></label>${durSel}
     ${T.unit==='b'?`<label title="Batidas por minuto: só muda a régua">BPM<input type="number" data-a="bpm" min="20" max="300" value="${T.bpm}"></label>`:''}
-    ${selK?`<label>Curva<select data-a="ease">${Object.entries(EASES).map(([k,l])=>`<option value="${k}"${k===selK.e?' selected':''}>${l}</option>`).join('')}</select></label>`:''}
+    ${selK?`<label title="Vale do tempo desta chave até a próxima">Curva${SK.length>1?` ×${SK.length}`:''}<select data-a="ease">${Object.entries(EASES).map(([k,l])=>`<option value="${k}"${k===selK.e?' selected':''}>${l}</option>`).join('')}</select></label>`:''}
     <button class="btn sm${TLU.graph?' on':''}" data-a="graph" type="button" aria-pressed="${TLU.graph}" title="Editor de gráfico da propriedade escolhida"${e?'':' disabled'}>Gráfico</button>
     <span class="tlz"><button class="ib" type="button" data-a="zo" aria-label="Menos zoom no tempo" title="Menos zoom · Ctrl+roda">−</button><output>${TLU.z}×</output><button class="ib" type="button" data-a="zi" aria-label="Mais zoom no tempo" title="Mais zoom · Ctrl+roda">+</button></span></header>
     <div class="tlb"><div class="tln">${rows.map(r=>r[0]).join('')}</div><div class="tlw"><div class="tlm" style="width:${TLU.z*100}%"><div class="tlru"></div>${TLU.beh&&e?'<div class="tlbe"></div>':TLU.graph&&e?'<svg class="tlg"></svg>':`<div class="tll">${rows.map(r=>r[1]).join('')}</div>`}<b class="tlph"></b></div></div></div>`;
@@ -4723,7 +4749,7 @@ function renderTL(){if(!state||!tlEl)return;tlPlace();const T=state.time,e=primE
   q('[data-a="bpm"]')?.addEventListener('change',ev=>{T.bpm=clamp(+ev.target.value||120,20,300);renderTL();saveSoon();commitSoon()});
   q('[data-a="dur"]').addEventListener('change',ev=>{setDuration(+ev.target.value)});
   q('[data-a="rep"]').addEventListener('change',ev=>{T.rep=ev.target.checked;saveSoon();commitSoon()});
-  q('[data-a="ease"]')?.addEventListener('change',ev=>{selK.e=ev.target.value;keysT=-1;renderTL();commitNow()});
+  q('[data-a="ease"]')?.addEventListener('change',ev=>{const v=ev.target.value;SK.forEach(({k})=>{if(v==='curva'){if(k.e!=='curva')k.c=[...(EASEC[k.e]||EASEC.suave)]}else delete k.c;k.e=v});if(v==='curva')TLU.graph=true;keysDone()});
   q('[data-a="graph"]').addEventListener('click',()=>{TLU.graph=!TLU.graph;TLU.beh=null;renderTL()});
   const zoom=f=>{TLU.z=clamp(Math.round(TLU.z*f*4)/4,1,16);renderTL()};q('[data-a="zi"]').addEventListener('click',()=>zoom(1.5));q('[data-a="zo"]').addEventListener('click',()=>zoom(1/1.5));
   if(!TLU.open){tlHead();return}
@@ -4750,15 +4776,21 @@ function renderTL(){if(!state||!tlEl)return;tlPlace();const T=state.time,e=primE
   if(!e){tlHead();return}
   tlEl.querySelectorAll('.tlr.pr').forEach(r=>r.addEventListener('click',ev=>{if(ev.target.closest('.kb'))return;TLU.prop=r.dataset.p;renderTL()}));
   tlEl.querySelectorAll('.kb').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.k,t=snapT(curT());e.k=e.k||{};const l=e.k[p]||[],i=l.findIndex(k=>Math.abs(k.t-t)<fr()/2);
-    if(i>=0){l.splice(i,1);if(!l.length)delete e.k[p];if(!Object.keys(e.k).length)delete e.k}else upsertKey(e,p,t,kget(e,p));TLU.prop=p;TLU.sel=null;keysT=-1;renderTL();commitNow();saveSoon()}));
+    if(i>=0)l.splice(i,1);else upsertKey(e,p,t,kget(e,p));TLU.prop=p;TLU.ks=[];keysDone()}));
   tlEl.querySelectorAll('.bb').forEach(b=>b.addEventListener('click',()=>{TLU.beh=TLU.beh===b.dataset.b?null:b.dataset.b;TLU.prop=b.dataset.b;renderTL()}));
   if(TLU.beh){behEditor(q('.tlbe'),e,TLU.beh)}
-  else if(!TLU.graph){tlEl.querySelectorAll('.tla[data-p]').forEach(a=>a.addEventListener('pointerdown',ev=>{if(ev.target.closest('.key'))return;TLU.prop=a.dataset.p;setTime(xToT(ev));renderTL()}));
-    tlEl.querySelectorAll('.key').forEach(kEl=>{const p=kEl.dataset.p,i=+kEl.dataset.i;
-      kEl.addEventListener('pointerdown',ev=>{ev.stopPropagation();kEl.setPointerCapture(ev.pointerId);TLU.sel={p,i};TLU.prop=p;const k=e.k[p][i];let moved=false;
-        const mv=e2=>{moved=true;k.t=snapT(xToT(e2));kEl.style.left=pct(k.t)};kEl.addEventListener('pointermove',mv);
-        kEl.addEventListener('pointerup',()=>{kEl.removeEventListener('pointermove',mv);e.k[p].sort((a,b)=>a.t-b.t);TLU.sel={p,i:e.k[p].indexOf(k)};keysT=-1;if(moved)commitNow();else setTime(k.t);renderTL()},{once:true})});
-      kEl.addEventListener('dblclick',()=>{e.k[p].splice(i,1);if(!e.k[p].length)delete e.k[p];if(!Object.keys(e.k).length)delete e.k;TLU.sel=null;keysT=-1;renderTL();commitNow()})})}
+  else if(!TLU.graph){tlEl.querySelectorAll('.tla[data-p]').forEach(a=>a.addEventListener('pointerdown',ev=>{if(ev.target.closest('.key')||ev.button!==0)return;const add=ev.shiftKey||ev.ctrlKey||ev.metaKey,base=add?[...TLU.ks]:[],x0=ev.clientX,y0=ev.clientY;let mq=null;a.setPointerCapture(ev.pointerId);
+      const mv=e2=>{if(!mq){if(Math.hypot(e2.clientX-x0,e2.clientY-y0)<5)return;mq=document.createElement('div');mq.className='tlmq';m.append(mq)}const r=m.getBoundingClientRect(),L=Math.min(x0,e2.clientX),R=Math.max(x0,e2.clientX),A=Math.min(y0,e2.clientY),B=Math.max(y0,e2.clientY);
+        Object.assign(mq.style,{left:L-r.left+'px',top:A-r.top+'px',width:R-L+'px',height:B-A+'px'});TLU.ks=[...base];
+        tlEl.querySelectorAll('.key').forEach(x=>{const b=x.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,k=e.k[x.dataset.p][+x.dataset.i];if(cx>=L&&cx<=R&&cy>=A&&cy<=B&&!isKS(k))TLU.ks.push({p:x.dataset.p,k});x.classList.toggle('sel',isKS(k))})};
+      a.addEventListener('pointermove',mv);const end=()=>{a.removeEventListener('pointermove',mv);if(!mq){if(!add)TLU.ks=[];TLU.prop=a.dataset.p;setTime(xToT(ev))}renderTL()};a.addEventListener('pointerup',end,{once:true});a.addEventListener('pointercancel',end,{once:true})}));
+    tlEl.querySelectorAll('.key').forEach(kEl=>{const p=kEl.dataset.p,k=e.k[p][+kEl.dataset.i];
+      kEl.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;ev.stopPropagation();kEl.setPointerCapture(ev.pointerId);TLU.prop=p;const add=ev.shiftKey||ev.ctrlKey||ev.metaKey,was=isKS(k);
+        if(add){if(!was)TLU.ks.push({p,k})}else if(!was)TLU.ks=[{p,k}];const S=keySel(),t0=S.map(s=>s.k.t),x0=ev.clientX,els=[...tlEl.querySelectorAll('.key')].map(x=>[x,e.k[x.dataset.p][+x.dataset.i]]);els.forEach(([x,q])=>x.classList.toggle('sel',isKS(q)));let moved=false;
+        const T0=xToT(ev),mv=e2=>{if(!moved&&Math.abs(e2.clientX-x0)<4)return;if(!moved&&state.playing)setPlaying(false);moved=true;moveKeys(S,t0,xToT(e2)-T0);els.forEach(([x,q])=>{x.style.left=pct(q.t)});keysT=-1};kEl.addEventListener('pointermove',mv);
+        const end=()=>{kEl.removeEventListener('pointermove',mv);if(moved){landKeys(e,S);keysDone();return}
+          const now=performance.now();if(!add&&TLU.tap&&TLU.tap.k===k&&now-TLU.tap.t<400){TLU.tap=null;TLU.ks=[{p,k}];delKeys();return}TLU.tap={k,t:now};
+          if(add){if(was)TLU.ks=TLU.ks.filter(s=>s.k!==k)}else{TLU.ks=[{p,k}];setTime(k.t)}renderTL()};kEl.addEventListener('pointerup',end,{once:true});kEl.addEventListener('pointercancel',end,{once:true})})})}
   else drawGraph(q('.tlg'),e,TLU.prop,xToT);
   tlHead()}
 function setDuration(v){const nl=clamp(+v||state.loop,.5,120);if(Math.abs(nl-state.loop)<1e-6)return;const t=curT();state.loop=nl;phase=clamp(t/nl,0,.999999);
@@ -4796,22 +4828,35 @@ function drawRuler(ru){const T=state.time,loop=state.loop,w=ru.getBoundingClient
   if(T.unit==='f'){const N=loop*T.fps,px=w/N;step=[1,2,5,10,15,30,60,120].find(s=>s*px>=34)||240;lab=i=>i;ru.innerHTML=Array.from({length:Math.floor(N/step)+1},(_,j)=>{const i=j*step;return`<span style="left:${i/N*100}%">${lab(i)}</span>`}).join('')}
   else if(T.unit==='b'){const N=loop*T.bpm/60,px=w/N;step=[1,2,4,8,16].find(s=>s*px>=30)||32;ru.innerHTML=Array.from({length:Math.floor(N/step)+1},(_,j)=>{const i=j*step;return`<span class="${i%4===0?'bar':''}" style="left:${i/N*100}%">${i+1}</span>`}).join('')}
   else{const px=w/loop;step=[.25,.5,1,2,5,10].find(s=>s*px>=40)||20;ru.innerHTML=Array.from({length:Math.floor(loop/step+1e-6)+1},(_,j)=>{const t=j*step;return`<span style="left:${t/loop*100}%">${(+t.toFixed(2)+'').replace('.',',')}s</span>`}).join('')}}
-function drawGraph(svg,e,p,xToT){const l=(e.k&&e.k[p])||[],r=svg.getBoundingClientRect(),W=Math.max(100,r.width),H=Math.max(60,r.height),loop=state.loop;
-  const vs=l.length?l.map(k=>k.v):[kget(e,p)];let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1e-6){lo-=1;hi+=1}const pad=(hi-lo)*.15;lo-=pad;hi+=pad;
+function drawGraph(svg,e,p,xToT){const l=(e.k&&e.k[p])||[],r=svg.getBoundingClientRect(),W=Math.max(100,r.width),H=Math.max(60,r.height),loop=state.loop,N=240,free=!KCOL[p];
+  const vs=l.length?[...l.map(k=>k.v),...Array.from({length:N+1},(_,i)=>evalK(l,i/N*loop))]:[kget(e,p)];
+  /* as alças da chave escolhida também precisam caber */
+  if(free)l.forEach((k,i)=>{const n=l[i+1];if(n&&k.e!=='segurar'&&(isKS(k)||isKS(n))){const c=k.e==='curva'?k.c:EASEC[k.e]||EASEC.suave;if(isKS(k))vs.push(k.v+c[1]*(n.v-k.v));if(isKS(n))vs.push(k.v+c[3]*(n.v-k.v))}});
+ let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1e-6){lo-=1;hi+=1}const pad=(hi-lo)*.15;lo-=pad;hi+=pad;
   const X=t=>t/loop*W,Y=v=>H-6-(v-lo)/(hi-lo)*(H-12),V=y=>lo+(H-6-y)/(H-12)*(hi-lo);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  let d='';if(l.length){for(let i=0;i<=160;i++){const t=i/160*loop;d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(evalK(l,t)).toFixed(1)}}
-  svg.innerHTML=`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" class="g0"/><path d="${d}" class="gc"/>${l.map((k,i)=>`<circle class="gk${TLU.sel&&TLU.sel.p===p&&TLU.sel.i===i?' sel':''}" cx="${X(k.t)}" cy="${Y(k.v)}" r="5" data-i="${i}"><title>${KPROPS[p]} = ${+k.v.toFixed(2)} · ${EASES[k.e]}</title></circle>`).join('')}
-    <text x="6" y="13" class="gl">${KPROPS[p]} · ${+hi.toFixed(1)}</text><text x="6" y="${H-8}" class="gl">${+lo.toFixed(1)}</text>${l.length?'':`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="gl">Marque chaves (◆) para ver a curva de ${KPROPS[p]}</text>`}`;
-  svg.querySelectorAll('.gk').forEach(c=>c.addEventListener('pointerdown',ev=>{ev.stopPropagation();c.setPointerCapture(ev.pointerId);const k=l[+c.dataset.i];TLU.sel={p,i:+c.dataset.i};const sr=svg.getBoundingClientRect();
-    const mv=e2=>{k.t=snapT(xToT(e2));k.v=V((e2.clientY-sr.top)/sr.height*H);if(p==='opac')k.v=clamp(k.v,0,1);c.setAttribute('cx',X(k.t));c.setAttribute('cy',Y(k.v));keysT=-1};c.addEventListener('pointermove',mv);
-    c.addEventListener('pointerup',()=>{c.removeEventListener('pointermove',mv);l.sort((a,b)=>a.t-b.t);TLU.sel={p,i:l.indexOf(k)};keysT=-1;applyKeys(true);commitNow();renderTL()},{once:true})}));
-  svg.addEventListener('pointerdown',ev=>{if(ev.target.closest('.gk'))return;setTime(xToT(ev))})}
+  /* alças: a de saída é da própria chave, a de entrada mora na chave anterior */
+  const cOf=k=>k.e==='curva'?k.c:EASEC[k.e]||EASEC.suave,hs=()=>{const o=[];if(free)for(const{p:q,k}of keySel()){if(q!==p)continue;const i=l.indexOf(k),n=l[i+1],a=l[i-1];
+      if(n&&k.e!=='segurar'){const c=cOf(k);o.push({k,n,s:0,o:k,x:X(k.t+c[0]*(n.t-k.t)),y:Y(k.v+c[1]*(n.v-k.v))})}if(a&&a.e!=='segurar'){const c=cOf(a);o.push({k:a,n:k,s:2,o:k,x:X(a.t+c[2]*(k.t-a.t)),y:Y(a.v+c[3]*(k.v-a.v))})}}return o};
+  const paint=()=>{let d='';if(l.length)for(let i=0;i<=N;i++){const t=i/N*loop;d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(evalK(l,t)).toFixed(1)}const HS=hs();
+    svg.innerHTML=`<line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" class="g0"/><path d="${d}" class="gc"/>${HS.map((q,i)=>`<line class="ghl" x1="${X(q.o.t)}" y1="${Y(q.o.v)}" x2="${q.x}" y2="${q.y}"/><circle class="gh" cx="${q.x}" cy="${q.y}" r="5" data-h="${i}"><title>Alça da curva · Shift deixa reta</title></circle>`).join('')}${l.map((k,i)=>`<circle class="gk${isKS(k)?' sel':''}" cx="${X(k.t)}" cy="${Y(k.v)}" r="5.5" data-i="${i}"><title>${KPROPS[p]} = ${+k.v.toFixed(2)} · ${EASES[k.e]}</title></circle>`).join('')}
+    <text x="6" y="13" class="gl">${KPROPS[p]} · ${+hi.toFixed(1)}</text><text x="6" y="${H-8}" class="gl">${+lo.toFixed(1)}</text>${l.length?'':`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="gl">Marque chaves no reloginho para ver a curva de ${KPROPS[p]}</text>`}`;svg._hs=HS};paint();
+  const yOf=ev=>{const s=svg.getBoundingClientRect();return(ev.clientY-s.top)/s.height*H},near=(ev,q,c)=>{let b=null,bd=12;svg.querySelectorAll(q).forEach(x=>{const s=x.getBoundingClientRect(),d=Math.hypot(ev.clientX-s.left-s.width/2,ev.clientY-s.top-s.height/2);if(d<bd){bd=d;b=x}});return b};
+  svg.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;ev.stopPropagation();svg.setPointerCapture(ev.pointerId);const g=near(ev,'.gk'),hEl=near(ev,'.gh'),h=hEl&&(!g||hEl===ev.target)?svg._hs[+hEl.dataset.h]:null,x0=ev.clientX,y0=ev.clientY,add=ev.shiftKey||ev.ctrlKey||ev.metaKey;let mv,moved=false;const go=e2=>moved||(moved=Math.hypot(e2.clientX-x0,e2.clientY-y0)>=3);
+    if(!h&&!g){if(!add)TLU.ks=[];setTime(xToT(ev));paint();mv=e2=>setTime(xToT(e2))}
+    else if(h){if(state.playing)setPlaying(false);const{k,n,s}=h;mv=e2=>{if(!go(e2))return;if(k.e!=='curva'){k.c=[...cOf(k)];k.e='curva'}const dt=n.t-k.t,dv=n.v-k.v;k.c[s]=clamp((xToT(e2)-k.t)/Math.max(1e-6,dt),0,1);
+        if(Math.abs(dv)>1e-9)k.c[s+1]=e2.shiftKey?(s?1:0):clamp((V(yOf(e2))-k.v)/dv,-3,4);keysT=-1;paint()}}
+    else{const k=l[+g.dataset.i],was=isKS(k);if(add){if(!was)TLU.ks.push({p,k})}else if(!was)TLU.ks=[{p,k}];paint();const S=keySel(),t0=S.map(s=>s.k.t),mine=S.filter(s=>s.p===p),v0=mine.map(s=>s.k.v),T0=xToT(ev),V0=V(yOf(ev));
+      mv=e2=>{if(!go(e2))return;if(state.playing)setPlaying(false);moveKeys(S,t0,xToT(e2)-T0);const dv=V(yOf(e2))-V0;mine.forEach((s,i)=>{let v=v0[i]+dv;if(p==='opac')v=clamp(v,0,1);if(KCOL[p])v=clamp(Math.round(v),0,CTOK.length-1);s.k.v=v});l.sort((a,b)=>a.t-b.t);keysT=-1;paint()};
+      svg._up=()=>{if(moved)landKeys(e,S);else if(add&&was)TLU.ks=TLU.ks.filter(s=>s.k!==k);else if(!add){TLU.ks=[{p,k}];setTime(k.t)}}}
+    svg.addEventListener('pointermove',mv);const end=()=>{svg.removeEventListener('pointermove',mv);const f=svg._up;svg._up=null;if(f)f();if(moved)keysDone();else renderTL()};svg.addEventListener('pointerup',end,{once:true});svg.addEventListener('pointercancel',end,{once:true})})}
 function tlHead(){const ph=tlEl.querySelector('.tlph'),n=tlEl.querySelector('.tlnow');const t=curT();if(n)n.textContent=fmtT(t);if(ph)ph.style.left=(t/state.loop*100)+'%';
   if(!state.playing)tlEl.querySelectorAll('.kb').forEach(b=>{const e=primEl(),l=e&&e.k&&e.k[b.dataset.k]||[];b.classList.toggle('on',l.some(k=>Math.abs(k.t-t)<fr()/2))})}
 new ResizeObserver(()=>renderTLsoon()).observe(ws);
 
 /* ================= balões "Novo" (v7.3): cada versão aponta o que mudou, uma linha por novidade ================= */
 const NEWS=[
+ {id:'v15-chaves',v:'15',q:'.tl',side:'top',t:'Várias chaves de uma vez: arraste um retângulo em volta ou use Shift+clique. Depois mova, copie (Ctrl+C e Ctrl+V) ou apague juntas.'},
+ {id:'v15-curva',v:'15',q:'.tl [data-a="graph"]',side:'top',t:'No Gráfico, a chave selecionada mostra alças: puxe para desenhar a curva do movimento. J e K pulam entre as chaves.'},
  {id:'v14-livre',v:'14',q:'#toolbar [data-tool="prancheta"]',side:'right',t:'Pranchetas livres: arraste o nome para mover. Com a ferramenta Prancheta (Shift+O), puxe as bordas para mudar o tamanho.'},
  {id:'v14-painel',v:'14',q:'.sbtn[data-t="pranchetas"],.wtab[data-t="pranchetas"]',side:'left',t:'Renomear, duplicar, excluir e organizar em fila, direto no painel Pranchetas.'},
  {id:'v14-ind',v:'14',q:'.sbtn[data-t="elemento"],.wtab[data-t="elemento"]',side:'left',t:'Composição usada em vários lugares ganhou “Tornar independente”: uma cópia só para aquele lugar.'},
@@ -4870,7 +4915,7 @@ const NEWS=[
  {id:'v7-proj',v:'7',q:'[data-sv]',side:'left',t:'Salve e abra o projeto inteiro em .motorkv.json.'},
  {id:'v7-alfa',v:'7',q:'#ex-a',side:'left',t:'Fundo transparente: o papel vira transparência no PNG e na sequência.'},
 ];
-const NEWSKEY='motorkv:novos-vistos',NEWSV='14';let newsAll=false;let newsSeen=new Set((()=>{try{return JSON.parse(LS.get(NEWSKEY)||'[]')}catch(e){return[]}})());
+const NEWSKEY='motorkv:novos-vistos',NEWSV='15';let newsAll=false;let newsSeen=new Set((()=>{try{return JSON.parse(LS.get(NEWSKEY)||'[]')}catch(e){return[]}})());
 const newsLayer=h('div','newslayer');newsLayer.setAttribute('aria-live','polite');document.body.append(newsLayer);
 function seeNews(id){newsSeen.add(id);LS.set(NEWSKEY,JSON.stringify([...newsSeen]));placeNews()}
 function placeNews(){const vis=[];if(document.querySelector('.over,.ncomp')||!mdrop.hidden){newsLayer.hidden=true;return}newsLayer.hidden=false;for(const n of NEWS){if(newsSeen.has(n.id)||(!newsAll&&n.v!==NEWSV))continue;const el=document.querySelector(n.q);if(!el)continue;const r=el.getBoundingClientRect();

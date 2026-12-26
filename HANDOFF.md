@@ -36,7 +36,7 @@ Ponte entre as conversas:
 
 ## Fila
 
-> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 feita (#013). Próximo: v15, conforme `docs/04-versionamento.md`.
+> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. Próximo: v16 ou v17, conforme `docs/04-versionamento.md`.
 > Os presets da Pico dependem de `docs/05-fundacoes.md`.
 
 _(nenhum)_
@@ -46,6 +46,15 @@ _(nenhum)_
 _(nenhuma)_
 
 ## Feitos
+
+### #014 — Várias chaves e curva com alças
+- **Status:** Feito (v15, 26/12/2026) · **Prioridade:** P2
+- **Versão alvo:** v15
+- **Origem:** plano até a v20
+- **O que fazer:** selecionar, mover, copiar e apagar várias chaves; curva livre no Gráfico.
+- **Pronto quando:**
+  - [x] mover, colar e apagar valem para todas as selecionadas e voltam com um Ctrl+Z
+- **Resposta:** `TLU.ks` guarda as chaves selecionadas; `keysDone` fecha toda mudança (recalcula o quadro antes de guardar); `bezF` e `EASEC` cuidam da curva. Quatro testes "014".
 
 ### #013 — Pranchetas livres
 - **Status:** Feito (v14, 26/12/2026) · **Prioridade:** P2

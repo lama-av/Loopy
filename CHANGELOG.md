@@ -3,6 +3,18 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.10.0 — v15 (26/12/2026)
+### Novo
+- Várias chaves de uma vez: retângulo em volta, Shift+clique, mover juntas, Alt+setas move um quadro (Shift ×10).
+- Copiar, recortar e colar chaves, inclusive em outro elemento, a partir do tempo atual.
+- Curva livre: alças no Gráfico para a chave selecionada (Shift deixa reta). A curva escolhida vale para todas as selecionadas.
+- J e K vão para a chave anterior e a próxima.
+### Mudou
+- Com chaves selecionadas, Delete apaga as chaves, não o elemento.
+- Clicar numa chave leva o tempo até ela; Shift+clique só soma à seleção.
+### Corrigido
+- Apagar, mover ou trocar a curva de uma chave podia criar outra chave no tempo atual.
+
 ## 0.9.0 — v14 (26/12/2026)
 ### Novo
 - Pranchetas livres no canvas: arrastar o nome move, com encaixe nas vizinhas (Alt desliga, Shift prende num eixo).

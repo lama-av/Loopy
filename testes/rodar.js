@@ -259,6 +259,42 @@ teste('013 pranchetas paradas ou fora da tela não são redesenhadas', async (o)
   await o.E(`view.x=-99999;view.fitted=false;applyView();0`); await espera(50); igual(await o.E(conta), 0, 'fora da tela');
 });
 
+// elemento com duas linhas de chaves; loop de 8 s a 30 quadros
+const COMCHAVES = `(()=>{const e=state.layers[0].els[0];state.loop=8;state.time.fps=30;TLU.open=true;TLU.graph=false;TLU.z=1;e.k={x:[{t:1,v:100,e:'linear'},{t:3,v:500,e:'linear'}],y:[{t:1,v:100,e:'suave'},{t:2,v:300,e:'suave'},{t:5,v:200,e:'suave'}]};sel=[e.id];setTime(2);keysDone();return 0})()`;
+const TEMPOS = `(()=>{const k=state.layers[0].els[0].k||{};return Object.fromEntries(Object.entries(k).map(([p,l])=>[p,l.map(x=>Math.round(x.t*100)/100)]))})()`;
+const chave = async (o, p, i) => { const b = await o.p.locator(`.tla .key[data-p="${p}"][data-i="${i}"]`).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+teste('014 apagar ou mudar a curva de uma chave não cria outra no tempo atual', async (o) => {
+  await limpa(o); await o.E(COMCHAVES); await o.p.mouse.click(...await chave(o, 'x', 0)); await o.E('setTime(2)');
+  await o.p.selectOption('.tl [data-a="ease"]', 'entrada'); igual(await o.E(TEMPOS), { x: [1, 3], y: [1, 2, 5] });
+  await o.p.keyboard.press('Delete'); igual(await o.E(TEMPOS), { x: [3], y: [1, 2, 5] }); igual(await o.E('state.layers[0].els.length'), 1, 'o elemento fica');
+  await o.E('undo()'); igual(await o.E(TEMPOS), { x: [1, 3], y: [1, 2, 5] });
+});
+teste('014 retângulo seleciona várias chaves e arrastar move todas', async (o) => {
+  await limpa(o); await o.E(COMCHAVES); const a = await chave(o, 'x', 0), b = await chave(o, 'y', 1);
+  await o.p.mouse.move(a[0] - 12, a[1] - 8); await o.p.mouse.down(); await o.p.mouse.move(b[0] + 8, b[1] + 8, { steps: 4 }); await o.p.mouse.up();
+  igual(await o.E('keySel().length'), 3); igual(await o.E('Math.round(curT()*100)/100'), 2, 'o tempo não muda');
+  const s = await o.E(`tlEl.querySelector('.tlm').getBoundingClientRect().width/8`), c = await chave(o, 'x', 0);
+  await o.p.mouse.move(...c); await o.p.mouse.down(); await o.p.mouse.move(c[0] + s, c[1], { steps: 4 }); await o.p.mouse.up();
+  igual(await o.E(TEMPOS), { x: [2, 3], y: [2, 3, 5] }); igual(await o.E('keySel().length'), 3, 'continuam selecionadas');
+  await o.p.keyboard.press('Alt+ArrowLeft'); igual((await o.E(TEMPOS)).x[0], 1.97); await o.E('undo();undo()'); igual(await o.E(TEMPOS), { x: [1, 3], y: [1, 2, 5] });
+});
+teste('014 copiar e colar chaves em outro elemento, no tempo atual', async (o) => {
+  await limpa(o); await o.E(COMCHAVES); await o.p.mouse.click(...await chave(o, 'x', 0)); await o.p.keyboard.down('Shift'); await o.p.mouse.click(...await chave(o, 'x', 1)); await o.p.keyboard.up('Shift');
+  igual(await o.E('keySel().length'), 2); await o.p.keyboard.press('Control+c');
+  await o.E(`(()=>{const e=mkEl('elipse',0,0,50,50);state.layers[0].els.push(e);sel=[e.id];afterStructural();setTime(4);commitNow()})()`); await o.p.keyboard.press('Control+v');
+  igual(await o.E(`state.layers[0].els[1].k.x.map(k=>[Math.round(k.t*100)/100,k.v,k.e])`), [[4, 100, 'linear'], [6, 500, 'linear']]);
+  await o.p.keyboard.press('j'); igual(await o.E('Math.round(curT()*100)/100'), 4, 'J não sai da primeira'); await o.p.keyboard.press('k'); igual(await o.E('Math.round(curT()*100)/100'), 6);
+  await o.E('sel=[state.layers[0].els[0].id];TLU.ks=[];refreshPanels("elemento")'); await o.p.keyboard.press('Control+c'); await o.p.keyboard.press('Control+v'); igual(await o.E('state.layers[0].els.length'), 3, 'elemento volta a copiar');
+});
+teste('014 alça do gráfico muda a curva, e ela fica no arquivo', async (o) => {
+  await limpa(o); await o.E(COMCHAVES); await o.E(`(()=>{const e=state.layers[0].els[0];TLU.prop='x';TLU.graph=true;TLU.ks=[{p:'x',k:e.k.x[0]}];renderTL()})()`);
+  const meio = `evalK(state.layers[0].els[0].k.x,2)`; igual(await o.E(meio), 300);
+  const h = await o.p.locator('.tlg .gh').first().boundingBox(); await o.p.mouse.move(h.x + 5, h.y + 5); await o.p.mouse.down(); await o.p.mouse.move(h.x + 5, h.y - 40, { steps: 4 }); await o.p.mouse.up();
+  const v = await o.E(meio); certo(v > 330, 'curva não mudou: ' + v); igual(await o.E(`state.layers[0].els[0].k.x.map(k=>k.e)`), ['curva', 'linear']);
+  await o.E('persistNow()'); await o.recarregar(); igual(await o.E(meio), v, 'depois de reabrir');
+  igual(await o.E(`['linear'].map(n=>Math.round(bezF(EASEC[n],.25)*100)/100)`), [.25]);
+});
+
 (async () => {
   const filtros = process.argv.slice(2), lista = testes.filter((t) => !filtros.length || filtros.some((f) => t.nome.startsWith(f)));
   const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(q.url === '/' ? pagina : ''); }).listen(0);

@@ -19,7 +19,7 @@ Meta do Lama: chegar à v20, a "2.0", com uma versão bem polida do que já exis
 | --- | --- | --- | --- |
 | v13.2 | Confiança | Defeitos graves, salvar em arquivo, polimento | **Feita** (26/12) |
 | v14 | Pranchetas | Mover, mudar o tamanho, tornar independente | **Feita** (26/12) |
-| v15 | Linha do tempo | Selecionar, mover e copiar várias chaves; curva com alças; acertos dos testes do Lama | Próxima |
+| v15 | Linha do tempo | Selecionar, mover e copiar várias chaves; curva com alças | **Feita** (26/12) |
 | v16 | Marca Pico | Paleta, estilos de texto, modelos por formato, regras de movimento | Depende das cores, fonte, logo e formatos |
 | v17 | Velocidade | Medir no PC do Lama, projetos grandes, vídeos longos, cancelar exportação | Proposta |
 | v18 | Som | Trilha na linha do tempo e parâmetros que reagem ao som | Proposta |
