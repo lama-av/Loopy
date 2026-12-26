@@ -633,7 +633,7 @@ details.sec>summary{box-sizing:border-box;min-height:40px}
 
 <div class="app">
   <header class="top" aria-label="Controles gerais">
-    <div class="brand">LOOPY<small>v18.1</small></div>
+    <div class="brand">LOOPY<small>v18.2</small></div>
     <button class="ib" id="undoB" type="button" data-icon="undo" aria-label="Desfazer (Ctrl+Z)" title="Desfazer · Ctrl+Z"></button>
     <button class="ib" id="redoB" type="button" data-icon="redo" aria-label="Refazer (Ctrl+Shift+Z)" title="Refazer · Ctrl+Shift+Z"></button>
     <span class="sep"></span>
@@ -4666,7 +4666,7 @@ function loadComp(s,{hist=true,playing}={}){HIST.lock=true;endTextEdit(false);if
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)state.playing=false;sel=[];editPath=null;phase=0;simClock=0;jreseed(state.seed);
   W=0;H=0;setSize(...dims(state.quality));fitView();syncTop();HIST.lock=false;applyKeys(true);afterStructural();refreshPanels('paleta','cartaz','exportar');if(hist)commitNow();saveSoon()}
 /* arquivo de projeto .motorkv.json (ADR-003): schema + migrações em cadeia */
-const SCHEMA=11,APPV='loopy 18.1';
+const SCHEMA=11,APPV='loopy 18.2';
 /* 10 → 11: pranchetas ganham x, y e cw; quem não tem vai para a fila lado a lado (prPlace) */
 const MIGR={10:s=>s,9:s=>s,8:s=>s,7:s=>s,6:s=>{const f=OLDFMT[s.format]||s.format;return{...s,format:DOCS[f]!==undefined?f:'A3 · 297×420 mm',doc:s.doc||DOCS[OLDFMT[s.format]]||DOCS['A3 · 297×420 mm']}}};
 function projectData(){const s=serial(),ui={quality:s.quality,guides:s.guides,snap:s.snap,active:s.active};['quality','guides','snap','active'].forEach(k=>delete s[k]);
@@ -4968,6 +4968,7 @@ new ResizeObserver(()=>renderTLsoon()).observe(ws);
 
 /* ================= balões "Novo" (v7.3): cada versão aponta o que mudou, uma linha por novidade ================= */
 const NEWS=[
+ {id:'v182-cor',v:'18.2',q:'.wtab[data-t="exportar"],.sbtn[data-t="exportar"]',side:'left',t:'No app, o ProRes sai com a etiqueta de cor completa (Rec. 709).'},
  {id:'v181-linha',v:'18.1',q:'.wtab[data-t="camada"],.sbtn[data-t="camada"]',side:'left',t:'Controles em uma linha só: cabe bem mais na tela. Dá para voltar em Preferências.'},
  {id:'v181-ponto',v:'18.1',q:'.wtab[data-t="efeitos"],.sbtn[data-t="efeitos"]',side:'left',t:'O ponto azul mostra quais efeitos você já mexeu.'},
  {id:'v181-dica',v:'18.1',q:'#toolbar',side:'right',t:'Pare o mouse num botão: a dica mostra o nome e o atalho.'},
@@ -5039,7 +5040,7 @@ const NEWS=[
  {id:'v7-proj',v:'7',q:'[data-sv]',side:'left',t:'Salve e abra o projeto inteiro em .motorkv.json.'},
  {id:'v7-alfa',v:'7',q:'#ex-a',side:'left',t:'Fundo transparente: o papel vira transparência no PNG e na sequência.'},
 ];
-const NEWSKEY='motorkv:novos-vistos',NEWSV='18.1';let newsAll=false;let newsSeen=new Set((()=>{try{return JSON.parse(LS.get(NEWSKEY)||'[]')}catch(e){return[]}})());
+const NEWSKEY='motorkv:novos-vistos',NEWSV='18.2';let newsAll=false;let newsSeen=new Set((()=>{try{return JSON.parse(LS.get(NEWSKEY)||'[]')}catch(e){return[]}})());
 const newsLayer=h('div','newslayer');newsLayer.setAttribute('aria-live','polite');document.body.append(newsLayer);
 function seeNews(id){newsSeen.add(id);LS.set(NEWSKEY,JSON.stringify([...newsSeen]));placeNews()}
 function placeNews(){const vis=[];if(document.querySelector('.over,.ncomp')||!mdrop.hidden){newsLayer.hidden=true;return}newsLayer.hidden=false;for(const n of NEWS){if(newsSeen.has(n.id)||(!newsAll&&n.v!==NEWSV))continue;const el=document.querySelector(n.q);if(!el)continue;const r=el.getBoundingClientRect();

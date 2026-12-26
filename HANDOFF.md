@@ -36,7 +36,7 @@ Ponte entre as conversas:
 
 ## Fila
 
-> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. v16 (#015) e v17 (#016) e v18 (#017) e v18.1 (#018) feitas. Próximo: v19, conforme `docs/04-versionamento.md`.
+> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. v16 (#015) e v17 (#016) e v18 (#017) e v18.1 (#018) e v18.2 (#019) feitas. Próximo: v19, conforme `docs/04-versionamento.md`.
 > A marca Pico está fora do plano por enquanto (decisão do Lama, 25/12).
 
 _(nenhum)_
@@ -46,6 +46,15 @@ _(nenhum)_
 _(nenhuma)_
 
 ## Feitos
+
+### #019 — Cor e cancelamento do ProRes
+- **Status:** Feito (v18.2, 26/12/2026) · **Prioridade:** P1
+- **Versão alvo:** v18.2
+- **Origem:** teste do app no Windows
+- **Pronto quando:**
+  - [x] matriz, primárias e transferência saem como bt709
+  - [x] nenhum FFmpeg sobra depois de cancelar
+- **Resposta:** `setparams` no filtro e `SIGKILL` no cancelamento, em `app/main.js`.
 
 ### #018 — Interface mais limpa
 - **Status:** Feito (v18.1, 26/12/2026) · **Prioridade:** P1

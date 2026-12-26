@@ -381,6 +381,16 @@ teste('018 excluir composição guardada pede confirmação', async (o) => {
   certo(/Teste/.test(await o.p.locator('.ask').textContent()), 'não perguntou'); await o.p.keyboard.press('Escape'); igual(await o.E(`Object.keys(savedComps())`), ['Teste']); await o.E(`LS.set('motorkv4:cartazes','{}');0`);
 });
 
+teste('019 ProRes sai com as três etiquetas de cor (Rec. 709)', async () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../app/main.js'), 'utf8'), vf = /'-vf', '([^']+)'/.exec(src)[1], { spawnSync } = require('child_process');
+  for (const k of ['color_primaries', 'color_trc', 'colorspace']) certo(vf.includes(k + '=bt709'), 'falta ' + k);
+  if (spawnSync('ffprobe', ['-version']).error) return;
+  const f = require('path').join(require('os').tmpdir(), 'loopy-cor-' + process.pid + '.mov');
+  for (const [pf, pr] of [['yuv422p10le', '3'], ['yuva444p10le', '4']]) { /* só o filtro, sem as opções de saída: é o que o FFmpeg 9 leva em conta */
+    const r = spawnSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'color=red:s=64x64:d=0.2,format=rgba', '-vf', vf, '-c:v', 'prores_ks', '-profile:v', pr, '-pix_fmt', pf, f]); igual(r.status, 0, 'ffmpeg');
+    const q = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=color_space,color_transfer,color_primaries', '-of', 'csv=p=0', f]).stdout.toString().trim(); require('fs').unlinkSync(f); igual(q, 'bt709,bt709,bt709'); }
+});
+
 (async () => {
   const filtros = process.argv.slice(2), lista = testes.filter((t) => !filtros.length || filtros.some((f) => t.nome.startsWith(f)));
   const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(q.url === '/' ? pagina : ''); }).listen(0);

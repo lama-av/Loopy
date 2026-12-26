@@ -106,7 +106,7 @@ ipcMain.handle('prores:start', async (ev, o) => {
     '-c:v', 'prores_ks', '-profile:v', profile, '-vendor', 'apl0',
     '-pix_fmt', alpha ? 'yuva444p10le' : 'yuv422p10le',
     // Converte e etiqueta como Rec. 709; sem isso o Premiere e o Resolve mostram a cor deslocada.
-    '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', filePath];
+    '-vf', 'scale=out_color_matrix=bt709:out_range=tv,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', filePath];
   const p = spawn(FFMPEG, args, { stdio: ['pipe', 'ignore', 'pipe'] });
   const id = nextId++;
   const job = { p, filePath, fromQueue, err: '', done: null };
@@ -144,7 +144,8 @@ ipcMain.handle('prores:abort', async (ev, id) => {
   const job = jobs.get(id); if (!job) return false;
   jobs.delete(id);
   // o Windows só deixa apagar o arquivo pela metade depois que o FFmpeg fechou
-  try { job.p.kill(); await Promise.race([job.done, new Promise((r) => setTimeout(r, 4000))]); fs.rmSync(job.filePath, { force: true, maxRetries: 5, retryDelay: 200 }); } catch (e) {}
+  // SIGKILL: com o sinal comum, um FFmpeg que ainda não recebeu quadros fica vivo e, ao fechar o app, esvazia o arquivo exportado depois
+  try { job.p.stdin.destroy(); job.p.kill('SIGKILL'); await Promise.race([job.done, new Promise((r) => setTimeout(r, 4000))]); fs.rmSync(job.filePath, { force: true, maxRetries: 5, retryDelay: 200 }); } catch (e) {}
   return true;
 });
 

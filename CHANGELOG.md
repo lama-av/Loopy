@@ -3,6 +3,11 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.13.2 — v18.2 (26/12/2026)
+### Corrigido (app)
+- ProRes saía só com a matriz etiquetada como Rec. 709. Primárias e transferência ficavam como desconhecidas no FFmpeg 9. Agora as três saem.
+- Cancelar o ProRes antes do primeiro quadro podia deixar o FFmpeg vivo. Ao fechar o app, ele esvaziava um arquivo exportado depois com o mesmo nome (visto no Linux).
+
 ## 0.13.1 — v18.1 (26/12/2026)
 ### Novo
 - Dicas próprias nos botões, com o nome e o atalho.
