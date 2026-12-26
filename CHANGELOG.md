@@ -3,6 +3,19 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.9.0 — v14 (26/12/2026)
+### Novo
+- Pranchetas livres no canvas: arrastar o nome move, com encaixe nas vizinhas (Alt desliga, Shift prende num eixo).
+- Ferramenta Prancheta (Shift+O): alças nas bordas mudam o tamanho com a medida ao vivo, e o desenho fica parado. Arrastar no vazio cria no lugar desenhado. Ctrl+D duplica e Delete exclui.
+- "Tornar independente" numa composição usada em mais de um lugar.
+- Painel Pranchetas com renomear, duplicar, excluir e "Organizar em fila".
+### Mudou
+- Clicar numa prancheta vizinha não mexe mais no zoom nem na posição da tela.
+- As setas do painel mudam só a ordem (a mesma da exportação de todas), sem mover no canvas.
+- Prancheta parada ou fora da tela não é redesenhada; com mais de três vizinhas animadas, elas se revezam na prévia.
+- Elemento pode passar para uma prancheta em qualquer direção, mantendo lugar e tamanho.
+- Estrutura do arquivo 11 (ADR-011). Projetos antigos abrem em fila. A v13.2 e as anteriores não abrem arquivos da v14.
+
 ## 0.8.0 — v13.2 (26/12/2026)
 ### Corrigido
 - Vídeo, sequência, GIF, SVG em sequência e Lottie saem com as chaves animando.

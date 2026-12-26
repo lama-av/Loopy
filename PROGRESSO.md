@@ -1,6 +1,13 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v14 (26/12/2026)
+- **Feito:** pranchetas livres (#013): mover, mudar o tamanho, criar no lugar, duplicar, excluir, organizar em fila, "Tornar independente" e prévia mais leve.
+- **Decisões:** cada prancheta ganha x, y e cw, e por dentro continua com 1080 de largura (ADR-011). O Lama pediu para seguir sem esperar os testes dele e para projetar o plano até a v20 (`docs/04-versionamento.md`).
+- **Limites:** ao mudar a largura, camadas geradoras se ajustam à nova área em vez de ficar paradas. Grão animado, geradores e efeitos contam como animação.
+- **Testado:** 39 testes no Chromium. Não testado: placa de vídeo real, app no Windows, Safari e Firefox.
+- **Próximo passo:** v15 (linha do tempo), conforme o plano; ajustar com o que o Lama achar nos testes.
+
 ## v13.2 (26/12/2026)
 - **Feito:** pedidos #001 a #012 do `HANDOFF.md` (7 defeitos graves, os menores, polimento de UI e UX e testes). O Lama escolheu "v13.2 completa"; as pranchetas livres ficaram para a v14.
 - **Decisões:** projeto num registro só no IndexedDB (ADR-009); bibliotecas de vídeo e GIF dentro do `index.html` (ADR-010); desfazer guarda o projeto inteiro; a estrutura do arquivo continua 10 (campos novos `images` e `p.img` são opcionais). Se um projeto da v13.2 for aberto na v13.1, só as imagens não aparecem.

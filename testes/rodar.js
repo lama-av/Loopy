@@ -201,6 +201,64 @@ teste('012 todos os painéis e menus abrem sem erro', async (o) => {
   await o.E(`histDialog()`); await o.p.waitForSelector('.over [role=dialog]'); igual(erros, []);
 });
 
+// posição na tela de um ponto do canvas (x, y nas medidas do canvas das pranchetas)
+const TELA = (x, y) => `(()=>{const r=ws.getBoundingClientRect(),V=cvGet();return[r.left+V.x+(${x})*V.z,r.top+V.y+(${y})*V.z]})()`;
+const arrasta = async (o, a, b, solta = true) => { const [x, y] = await o.E(TELA(...a)), [u, v] = await o.E(TELA(...b)); await o.p.mouse.move(x, y); await o.p.mouse.down(); await o.p.mouse.move((x + u) / 2, (y + v) / 2, { steps: 3 }); await o.p.mouse.move(u, v, { steps: 3 }); if (solta) await o.p.mouse.up(); };
+const LUGARES = `prList().map(b=>[b.x,b.y,b.cw])`;
+teste('013 projeto sem posições abre em fila, como na v13', async (o) => {
+  await limpa(o); await o.E(NOVA('B')); await o.E(NOVA('C')); await o.E('fitAll()');
+  igual(await o.E(LUGARES), [[0, 0, 1080], [1240, 0, 1080], [2480, 0, 1080]]);
+  const j = await o.E(`JSON.parse(JSON.stringify(projectData()))`); igual(j.schema, 11); j.schema = 10; j.boards.list.forEach((b) => { delete b.x; delete b.y; delete b.cw; });
+  await o.E(`(openProject(${JSON.stringify(j)}),0)`); igual(await o.E(LUGARES), [[0, 0, 1080], [1240, 0, 1080], [2480, 0, 1080]]);
+});
+teste('013 arrastar o nome move, com desfazer e sem perder ao reabrir', async (o) => {
+  await limpa(o); await o.E(NOVA('B')); await o.E('state.snap=false;fitAll();0'); await espera(80);
+  const s = await o.p.locator('.sheet .prl').boundingBox(); await o.p.mouse.move(s.x + 5, s.y + 8); await o.p.mouse.down(); await o.p.mouse.move(s.x + 60, s.y + 90, { steps: 5 }); await o.p.mouse.up();
+  const [a, b] = await o.E(LUGARES); igual(a, [0, 0, 1080]); certo(b[0] > 1300 && b[1] > 100, 'não moveu: ' + b);
+  await o.E('undo()'); igual((await o.E(LUGARES))[1], [1240, 0, 1080], 'desfazer'); await o.E('redo()'); igual((await o.E(LUGARES))[1], b, 'refazer');
+  await o.E('persistNow()'); await o.recarregar(); igual((await o.E(LUGARES))[1], b, 'depois de reabrir');
+  await o.E('fitAll()'); await espera(80);
+  const l = await o.p.locator('#others span').boundingBox(); await o.p.mouse.move(l.x + 5, l.y + 8); await o.p.mouse.down(); await o.p.mouse.move(l.x + 5, l.y + 60, { steps: 4 }); await o.p.mouse.up();
+  certo((await o.E(LUGARES))[0][1] > 60, 'a vizinha não moveu'); igual(await o.E('BOARDS.list[BOARDS.cur].name'), await o.E('prList()[0].name'), 'a movida fica aberta');
+});
+teste('013 mudar o tamanho pela borda não mexe no desenho', async (o) => {
+  await limpa(o); await o.E(`state.snap=false;state.layers[0].els[0].p.contorno=20;fitView();setTool('prancheta');commitNow();view.z*=.5;applyView();0`); await espera(60);
+  const onde = `(()=>{const e=state.layers[0].els[0],b=BOARDS.list[BOARDS.cur],k=b.cw/1080;return[b.x+e.x*k,b.y+e.y*k,e.w*k,e.h*k,e.p.contorno*k].map(v=>Math.round(v*10)/10)})()`;
+  const a = await o.E(onde); await arrasta(o, [0, 0], [-540, -200]);
+  igual(await o.E(onde), a, 'desenho no canvas'); const d = await o.E('docPx()'); certo(Math.abs(d[0] - 1620) < 8 && Math.abs(d[1] - 1550) < 8, 'documento ' + d);
+  await o.E('undo()'); igual(await o.E('docPx()'), [1080, 1350], 'desfazer'); igual(await o.E(onde), a);
+});
+teste('013 criar arrastando nasce onde foi desenhada', async (o) => {
+  await limpa(o); await o.E(`state.snap=false;fitView();setTool('prancheta');view.z*=.4;applyView();0`); await espera(60);
+  await arrasta(o, [1300, 100], [1840, 640]); const b = (await o.E(LUGARES))[1];
+  certo(Math.abs(b[0] - 1300) < 8 && Math.abs(b[1] - 100) < 8 && Math.abs(b[2] - 540) < 8, 'lugar ' + b); igual(await o.E('BOARDS.cur'), await o.E('BOARDS.list.indexOf(prList()[1])'));
+});
+teste('013 elemento passa para prancheta de outro tamanho sem mudar de lugar', async (o) => {
+  const id = await limpa(o); await o.E(`state.snap=false;BOARDS.list.push({id:uid(),kind:'prancheta',name:'Meia',data:{...clone(serial()),layers:[]},thumb:'',x:0,y:1500,cw:540});layoutOthers();fitAll();0`); await espera(60);
+  await arrasta(o, [250, 250], [270, 1800]);
+  await o.p.waitForFunction(() => window.__ev(`prList()[1].data.layers.length`) === 1);
+  const e = await o.E(`prList()[1].data.layers[0].els[0]`); igual(await o.E('state.layers[0].els.length'), 0);
+  const p = [e.x / 2, 1500 + e.y / 2, e.w / 2, e.h / 2]; [120, 1650, 300, 300].forEach((v, i) => certo(Math.abs(p[i] - v) < 6, 'ficou em ' + p));
+});
+teste('013 tornar independente copia só naquele lugar', async (o) => {
+  await limpa(o); const r = await o.E(`(()=>{const c=BOARDS.list.find(b=>!isPr(b)),L=state.layers[0],a=mkEl('comp',0,0,500,500,{ref:c.id,vel:1,off:0}),b=mkEl('comp',500,0,500,500,{ref:c.id,vel:1,off:0});L.els.push(a,b);commitNow();const n=BOARDS.list.length;sel=[b.id];refreshPanels('elemento');return{n,a:a.id,b:b.id,c:c.id,cur:BOARDS.list[BOARDS.cur].id}})()`);
+  await o.E(`showPanel('elemento')`); await o.p.click('[data-ind]');
+  igual(await o.E('BOARDS.list.length'), r.n + 1); igual(await o.E(`findEl('${r.a}').e.p.ref`), r.c); certo((await o.E(`findEl('${r.b}').e.p.ref`)) !== r.c); igual(await o.E('BOARDS.list[BOARDS.cur].id'), r.cur, 'prancheta aberta');
+  await o.E('undo()'); igual(await o.E('BOARDS.list.length'), r.n);
+});
+teste('013 painel: duplicar, excluir e organizar em fila', async (o) => {
+  await limpa(o); await o.E(`showPanel('pranchetas')`); await o.p.click('[data-dp]'); igual((await o.E(LUGARES)).length, 2);
+  await o.E(`prList()[1].x=5000;prList()[1].y=900;layoutOthers();0`); await o.p.click('[data-row]'); igual(await o.E(LUGARES), [[0, 0, 1080], [1240, 0, 1080]]);
+  await o.p.click('[data-dl]'); igual((await o.E(LUGARES)).length, 1);
+});
+teste('013 pranchetas paradas ou fora da tela não são redesenhadas', async (o) => {
+  await limpa(o); await o.E(NOVA('B')); await o.E(`fitAll();0`); await espera(200);
+  const conta = `(async()=>{let n=0;const f=swapSize,w=[...OTH.values()][0],c=w.querySelector('canvas').getContext('2d'),g=c.drawImage.bind(c);c.drawImage=(...a)=>{n++;g(...a)};setPlaying(true);await new Promise(r=>setTimeout(r,500));setPlaying(false);delete c.drawImage;return n})()`;
+  igual(await o.E(conta), 0, 'parada');
+  await o.E(`(()=>{const b=prList()[0];b.data.layers[0].els[0].p.girar=1;dropPre(b);othDirty=true;needs=true})()`); await espera(100); certo(await o.E(conta) > 1, 'animada deveria redesenhar');
+  await o.E(`view.x=-99999;view.fitted=false;applyView();0`); await espera(50); igual(await o.E(conta), 0, 'fora da tela');
+});
+
 (async () => {
   const filtros = process.argv.slice(2), lista = testes.filter((t) => !filtros.length || filtros.some((f) => t.nome.startsWith(f)));
   const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(q.url === '/' ? pagina : ''); }).listen(0);

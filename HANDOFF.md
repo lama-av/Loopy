@@ -36,23 +36,25 @@ Ponte entre as conversas:
 
 ## Fila
 
-> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). Próximo: v14, pranchetas livres (#013). A v15 (presets da Pico)
-> depende de `docs/05-fundacoes.md`.
+> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 feita (#013). Próximo: v15, conforme `docs/04-versionamento.md`.
+> Os presets da Pico dependem de `docs/05-fundacoes.md`.
 
-### #013 — Pranchetas livres
-- **Status:** A fazer · **Prioridade:** P2
-- **Versão alvo:** v14
-- **Origem:** ADR-008 e pedido do Lama de 19/12
-- **O que fazer:** posição livre no canvas (x, y; estrutura 11, com migração lado a lado); redimensionar pelas bordas; "Tornar independente"; renomear, duplicar e excluir no painel; não redesenhar pranchetas paradas ou fora da tela (`renderOthers` redesenha todas a cada quadro).
-- **Pronto quando:**
-  - [ ] projeto da v13 abre com a mesma aparência
-- **Resposta:** _(a preencher)_
+_(nenhum)_
 
 ## Dúvidas do VS Code
 
 _(nenhuma)_
 
 ## Feitos
+
+### #013 — Pranchetas livres
+- **Status:** Feito (v14, 26/12/2026) · **Prioridade:** P2
+- **Versão alvo:** v14
+- **Origem:** ADR-008 e pedido do Lama de 19/12
+- **O que fazer:** posição livre no canvas (x, y; estrutura 11, com migração lado a lado); redimensionar pelas bordas; "Tornar independente"; renomear, duplicar e excluir no painel; não redesenhar pranchetas paradas ou fora da tela (`renderOthers` redesenha todas a cada quadro).
+- **Pronto quando:**
+  - [x] projeto da v13 abre com a mesma aparência
+- **Resposta:** x, y e cw por prancheta (`posOf`, `prPlace`, `relOf`), vista presa ao canvas (`cvGet`, `cvSet`), `prResize` e `scaleEl` para mudar a moldura sem mexer no desenho, `detachComp` e `isStill`/`prSeen` para não redesenhar à toa. ADR-011. Oito testes "013".
 
 ### #001 — Exportar aplica as chaves
 - **Status:** Feito (v13.2, 26/12/2026) · **Prioridade:** P1

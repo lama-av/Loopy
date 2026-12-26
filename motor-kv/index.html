@@ -557,10 +557,15 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 /* v12: canvas com pranchetas */
 #others{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
 #others .oth{position:absolute;pointer-events:auto;cursor:pointer;box-shadow:0 0 0 1px var(--line),0 18px 40px -26px var(--shadow)}#others .oth:hover{box-shadow:0 0 0 2px var(--accent)}
-#others canvas{display:block;width:100%;height:100%}#others span,.sheet .prl{position:absolute;left:0;bottom:100%;margin-bottom:8px;font:600 34px/1 system-ui,sans-serif;color:var(--muted);white-space:nowrap;pointer-events:none}
-.sheet .prl{color:var(--accent)}
-
-#prrect{position:absolute;z-index:7;border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);pointer-events:none}
+#others canvas{display:block;width:100%;height:100%}#others span,.sheet .prl{position:absolute;left:0;bottom:100%;padding:calc(5px*var(--iz,1)) calc(8px*var(--iz,1)) calc(6px*var(--iz,1)) 0;font:600 calc(12px*var(--iz,1))/1.2 system-ui,sans-serif;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;cursor:grab;pointer-events:auto;touch-action:none;user-select:none}
+.sheet .prl{color:var(--accent)}#others span:hover{color:var(--ink)}.ws.prmove,.ws.prmove *{cursor:grabbing!important}
+/* v14: alças da ferramenta Prancheta, do mesmo tamanho em qualquer zoom */
+.prhs{display:none;position:absolute;inset:0;outline:calc(1.5px*var(--iz,1)) solid var(--accent);z-index:6;pointer-events:none}.ws[data-tool="prancheta"] .prhs{display:block}
+.prh{position:absolute;width:calc(22px*var(--iz,1));height:calc(22px*var(--iz,1));transform:translate(-50%,-50%);pointer-events:auto;touch-action:none}.prh::after{content:"";position:absolute;inset:27%;background:#fff;border:calc(1.5px*var(--iz,1)) solid var(--accent);border-radius:calc(2px*var(--iz,1))}
+.prh[data-h*="n"]{top:0}.prh[data-h*="s"]{top:100%}.prh[data-h="e"],.prh[data-h="w"]{top:50%;cursor:ew-resize}.prh[data-h*="w"]{left:0}.prh[data-h*="e"]{left:100%}.prh[data-h="n"],.prh[data-h="s"]{left:50%;cursor:ns-resize}
+.prh[data-h="nw"],.prh[data-h="se"]{cursor:nwse-resize}.prh[data-h="ne"],.prh[data-h="sw"]{cursor:nesw-resize}
+.prg{position:absolute;z-index:7;background:var(--accent);pointer-events:none}.prg.v{top:0;bottom:0;width:1px}.prg.h{left:0;right:0;height:1px}
+#prrect{position:absolute;z-index:7;border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);pointer-events:none}#prrect b{position:absolute;left:6px;top:6px;padding:4px 7px;border-radius:6px;background:var(--accent);color:var(--onaccent);font:600 12px/1 system-ui,sans-serif;white-space:nowrap}
 .ws[data-tool="prancheta"]{cursor:crosshair}#boards .bhint{font-size:11px;color:var(--muted);padding:0 6px;white-space:nowrap}
 .tlru{position:relative}.tlwa{position:absolute;top:0;height:6px;background:color-mix(in srgb,#ff6a00 35%,transparent);border-radius:3px;cursor:grab;z-index:3}.tlwa.on{background:#ff6a00}
 .tlwa i{position:absolute;top:-3px;width:8px;height:12px;background:#ff6a00;border-radius:2px;cursor:ew-resize}.wa-a{left:-4px}.wa-b{right:-4px}
@@ -589,7 +594,7 @@ details.sec[open]>summary::after{content:"";transform:rotate(45deg) translate(-2
 
 <div class="app">
   <header class="top" aria-label="Controles gerais">
-    <div class="brand">LOOPY<small>v13.2</small></div>
+    <div class="brand">LOOPY<small>v14</small></div>
     <button class="ib" id="undoB" type="button" data-icon="undo" aria-label="Desfazer (Ctrl+Z)" title="Desfazer · Ctrl+Z"></button>
     <button class="ib" id="redoB" type="button" data-icon="redo" aria-label="Refazer (Ctrl+Shift+Z)" title="Refazer · Ctrl+Shift+Z"></button>
     <span class="sep"></span>
@@ -2926,8 +2931,11 @@ const secOn=(o,n)=>!(o.off&&o.off[n]);
 const HIST={stack:[],i:-1,max:30,lock:false,t:0};
 var TEMP=false; /* ligado enquanto a fila abre outras pranchetas só para exportar: nada vira passo nem é gravado */
 const DSTR=new WeakMap(),dstr=d=>{if(!d)return'';let s=DSTR.get(d);if(s==null){s=JSON.stringify(d);DSTR.set(d,s)}return s};
-function snapNow(){return{cur:BOARDS.list[BOARDS.cur].id,bg:BOARDS.bg||'',pid:BOARDS.pid,boards:BOARDS.list.map((b,i)=>({id:b.id,kind:b.kind,name:b.name,data:i===BOARDS.cur?JSON.stringify(serial()):dstr(b.data)}))}}
-const sameSnap=(a,b)=>!!a&&a.cur===b.cur&&a.bg===b.bg&&a.pid===b.pid&&a.boards.length===b.boards.length&&a.boards.every((x,i)=>{const y=b.boards[i];return x.id===y.id&&x.kind===y.kind&&x.name===y.name&&x.data===y.data});
+function snapNow(){return{cur:BOARDS.list[BOARDS.cur].id,bg:BOARDS.bg||'',pid:BOARDS.pid,boards:BOARDS.list.map((b,i)=>({id:b.id,kind:b.kind,name:b.name,...posOf(b),data:i===BOARDS.cur?JSON.stringify(serial()):dstr(b.data)}))}}
+/* v14: lugar da prancheta no canvas: x, y e a largura com que aparece (cw) */
+const posOf=b=>b.kind==='prancheta'&&isFinite(b.x)?{x:b.x,y:b.y,cw:b.cw}:{};
+const readPos=b=>{const n=v=>typeof v==='number'&&isFinite(v);return n(b.x)&&n(b.y)?{x:clamp(b.x,-1e6,1e6),y:clamp(b.y,-1e6,1e6),cw:n(b.cw)?clamp(b.cw,40,2e4):1080}:{}};
+const sameSnap=(a,b)=>!!a&&a.cur===b.cur&&a.bg===b.bg&&a.pid===b.pid&&a.boards.length===b.boards.length&&a.boards.every((x,i)=>{const y=b.boards[i];return x.id===y.id&&x.kind===y.kind&&x.name===y.name&&x.x===y.x&&x.y===y.y&&x.cw===y.cw&&x.data===y.data});
 /* view=true: só mudou a prancheta aberta; atualiza o passo atual em vez de criar outro */
 function commitNow(view){clearTimeout(HIST.t);HIST.t=0;if(HIST.lock||TEMP||!state||typeof BOARDS==='undefined')return;autoKey();renderTLsoon();const s=snapNow();
   if(view===true&&HIST.i>=0){HIST.stack[HIST.i]=s;updateUndoUI();return}if(sameSnap(HIST.stack[HIST.i],s))return;
@@ -2935,16 +2943,16 @@ function commitNow(view){clearTimeout(HIST.t);HIST.t=0;if(HIST.lock||TEMP||!stat
 function commitSoon(){if(TEMP)return;clearTimeout(HIST.t);HIST.t=setTimeout(commitNow,380)}
 function undo(){if(busy||TEMP)return;if(HIST.t)commitNow();if(HIST.i<=0){toast('Nada para desfazer');return}HIST.i--;restoreSnap(HIST.stack[HIST.i],'Desfeito')}
 function redo(){if(busy||TEMP)return;if(HIST.t)commitNow();if(HIST.i>=HIST.stack.length-1){toast('Nada para refazer');return}HIST.i++;restoreSnap(HIST.stack[HIST.i],'Refeito')}
-function restoreSnap(s,msg){HIST.lock=true;clearTimeout(HIST.t);HIST.t=0;endTextEdit(false);const id0=BOARDS.list[BOARDS.cur].id,pid0=BOARDS.pid,old=new Map(BOARDS.list.map(b=>[b.id,b])),playing=state.playing;
-  const list=s.boards.map(x=>{const b=old.get(x.id)||{id:x.id,thumb:''};b.kind=x.kind;b.name=x.name;if(dstr(b.data)!==x.data){b.data=x.data?JSON.parse(x.data):null;if(b.data)DSTR.set(b.data,x.data);b.thumb='';dropPre(b)}return b});
+function restoreSnap(s,msg){HIST.lock=true;clearTimeout(HIST.t);HIST.t=0;endTextEdit(false);const id0=BOARDS.list[BOARDS.cur].id,pid0=BOARDS.pid,old=new Map(BOARDS.list.map(b=>[b.id,b])),playing=state.playing,V=view.fitted||s.pid!==pid0?null:cvGet();
+  const list=s.boards.map(x=>{const b=old.get(x.id)||{id:x.id,thumb:''};b.kind=x.kind;b.name=x.name;b.x=x.x;b.y=x.y;b.cw=x.cw;if(dstr(b.data)!==x.data){b.data=x.data?JSON.parse(x.data):null;if(b.data)DSTR.set(b.data,x.data);b.thumb='';dropPre(b)}return b});
   BOARDS.list=list;BOARDS.cur=Math.max(0,list.findIndex(b=>b.id===s.cur));BOARDS.bg=s.bg;BOARDS.pid=s.pid;const cur=list[BOARDS.cur],same=cur.id===id0;
   if(same){const keep={quality:state.quality,guides:state.guides,snap:state.snap,playing};state.layers.forEach(freeLayer);state=normalize(clone(cur.data));Object.assign(state,keep);state.layers.forEach(L=>{L._dirty=true});
     sel=sel.filter(id=>findEl(id));editPath=null;keysT=-1;applyKeys(true);needs=true;syncTop();afterStructural();refreshPanels('paleta','cartaz','exportar')}
   else{NAV=[];loadComp(clone(cur.data),{hist:false,playing})}
-  if(pid0!==BOARDS.pid)nativeProject(null);applyCanvasBg();othDirty=true;renderBoards();layoutOthers();HIST.lock=false;updateUndoUI();saveSoon();toast(same?msg:`${msg} em “${cur.name}”`)}
+  if(pid0!==BOARDS.pid)nativeProject(null);applyCanvasBg();othDirty=true;if(V&&isPr(cur))cvSet(V);else if(view.fitted)fitView();renderBoards();layoutOthers();HIST.lock=false;updateUndoUI();saveSoon();toast(same?msg:`${msg} em “${cur.name}”`)}
 /* gravação automática: um registro único com todas as pranchetas */
 let saveT=0,saveGen=0,savedGen=0,failT=-1e9;
-const projRecord=()=>({t:Date.now(),cur:BOARDS.cur,bg:BOARDS.bg||'',pid:BOARDS.pid,list:BOARDS.list.map((b,i)=>({id:b.id,kind:b.kind,name:b.name,thumb:b.thumb||'',data:i===BOARDS.cur?serial():b.data}))});
+const projRecord=()=>({t:Date.now(),cur:BOARDS.cur,bg:BOARDS.bg||'',pid:BOARDS.pid,list:BOARDS.list.map((b,i)=>({id:b.id,kind:b.kind,name:b.name,...posOf(b),thumb:b.thumb||'',data:i===BOARDS.cur?serial():b.data}))});
 function saveSoon(){if(TEMP)return;saveGen++;clearTimeout(saveT);saveT=setTimeout(persistNow,600)}
 async function persistNow(){clearTimeout(saveT);saveT=0;if(TEMP||!state||typeof BOARDS==='undefined')return false;const g=saveGen,r=projRecord();let ok=false;
   try{await kvPut({projeto:r});ok=true;const e=parseLS(PKEY);if(!e||e.t<=r.t)LS.del(PKEY)}catch(e){ok=LS.set(PKEY,JSON.stringify(r))}
@@ -3558,15 +3566,15 @@ function drawPasteboard(){const BH=baseH(),k=Math.min(1,Math.max(.25,view.z*(dev
   for(const L of state.layers){if(L.kind!=='conteúdo'||!L.on)continue;for(const e of L.els){try{drawElement(pbg,e)}catch(err){}}}}
 const view={z:1,x:0,y:0,fitted:true};
 let tool='sel',spaceDown=false,spaceUsed=false,hoverId=null,act=null,penPts=null,penHover=null;
-function applyView(){if(typeof layoutOthers==='function')queueMicrotask(layoutOthers);const BH=baseH();sheet.style.width='1080px';sheet.style.height=BH+'px';sheet.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;
+function applyView(){if(typeof layoutOthers==='function')queueMicrotask(layoutOthers);const BH=baseH();sheet.style.width='1080px';sheet.style.height=BH+'px';sheet.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;ws.style.setProperty('--iz',1/view.z);
   ov.setAttribute('viewBox',`0 0 1080 ${BH}`);const zl=$('#zoomLbl');if(zl)zl.textContent=Math.round(view.z*100)+'%';renderOverlay()}
 /* área livre do canvas, descontando painéis, linha do tempo e a faixa de composições no topo */
 function viewArea(){const r0=ws.getBoundingClientRect();if(!r0.width)return null;const nar=isNarrow(),res=nar?0:dockReserve(),tle=document.getElementById('tl'),top=nar?0:44;
   return{w:Math.max(200,r0.width-res),h:Math.max(200,r0.height-top-(tle&&!nar?tle.offsetHeight+8:0)),top}}
-function fitTo(x,w,hh){const r=viewArea();if(!r)return;const px=r.w<700?14:56,py=r.w<700?14:34;view.z=Math.max(.02,Math.min((r.w-px*2)/w,(r.h-py*2)/hh));view.x=(r.w-w*view.z)/2-x*view.z;view.y=r.top+(r.h-hh*view.z)/2}
+function fitTo(x,w,hh,y=0){const r=viewArea();if(!r)return;const px=r.w<700?14:56,py=r.w<700?14:34;view.z=Math.max(.02,Math.min((r.w-px*2)/w,(r.h-py*2)/hh));view.x=(r.w-w*view.z)/2-x*view.z;view.y=r.top+(r.h-hh*view.z)/2-y*view.z}
 function fitView(){if(!ws.getBoundingClientRect().width)return;fitTo(0,1080,baseH());view.fitted=true;applyView()}
 /* v13.2: enquadra todas as pranchetas */
-function fitAll(){const cur=BOARDS.list[BOARDS.cur],ps=prList();if(!isPr(cur)||ps.length<2){fitView();return}fitTo(-prOff(cur),ps.length*1080+(ps.length-1)*GAP,Math.max(...ps.map(bhOf)));view.fitted=false;applyView()}
+function fitAll(){const cur=BOARDS.list[BOARDS.cur],ps=prList();if(!isPr(cur)||ps.length<2){fitView();return}prPlace();const R=ps.map(relOf),x0=Math.min(...R.map(r=>r.x)),y0=Math.min(...R.map(r=>r.y));fitTo(x0,Math.max(...R.map(r=>r.x+r.w))-x0,Math.max(...R.map(r=>r.y+r.h))-y0,y0);view.fitted=false;applyView()}
 function zoomAt(f,cx,cy){const r=ws.getBoundingClientRect();if(cx==null){cx=r.width/2;cy=r.height/2}const z=clamp(view.z*f,.05,8);
   view.x=cx-(cx-view.x)*z/view.z;view.y=cy-(cy-view.y)*z/view.z;view.z=z;view.fitted=false;applyView()}
 new ResizeObserver(()=>{if(view.fitted)fitView();else applyView()}).observe(ws);
@@ -3670,7 +3678,7 @@ function renderOverlay(){if(!state)return;const z=view.z,hs=4.5/z;let s='';const
   ov.innerHTML=s}
 
 /* eventos no espaço de trabalho */
-function setTool(t){if(penPts&&t!=='caneta')finishPen(false);tool=t;editPath=null;document.querySelectorAll('#toolbar [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
+function setTool(t){if(penPts&&t!=='caneta')finishPen(false);tool=t;editPath=null;if(t==='prancheta'&&sel.length){sel=[];refreshPanels('elemento')}document.querySelectorAll('#toolbar [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
   ws.dataset.tool=t;renderOverlay();status()}
 function finishPen(close){if(penPts&&penPts.length>=2){const e=makePathEl('caminho',penPts,!!close&&penPts.length>2);if(close)Object.assign(e.p,{preencher:'cor',contorno:0});addElement(e)}penPts=null;penHover=null;renderOverlay()}
 ws.addEventListener('pointerdown',ev=>{if(ev.target.closest('#toolbar,.txed,.tl'))return;if(txEdit)endTextEdit(true);ws.setPointerCapture(ev.pointerId);const pt=toBase(ev),scr={x:ev.clientX,y:ev.clientY};
@@ -3716,7 +3724,7 @@ ws.addEventListener('pointermove',ev=>{const pt=toBase(ev);
     const inBox=allEls().filter(({e,L})=>L.on&&L.kind==='conteúdo'&&corners(e).some(p=>p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1)).map(({e})=>e.id);sel=[...new Set([...act.base,...inBox])];renderOverlay();return}
   if(act.kind==='lasso'){const l=act.pts[act.pts.length-1];if(Math.hypot(pt.x-l.x,pt.y-l.y)>3/view.z){act.pts.push(pt);renderOverlay()}return}
   if(act.kind==='penDrag'){const a=act.a;a.ox=pt.x;a.oy=pt.y;a.ix=2*a.x-pt.x;a.iy=2*a.y-pt.y;renderOverlay()}});
-function endAct(ev){if(!act)return;const a=act;act=null;ws.classList.remove('panning');
+let elMoved=false;function endAct(ev){if(!act)return;const a=act;act=null;if(a.kind==='move'&&a.moved)elMoved=true;ws.classList.remove('panning');
   if(a.kind==='move'||a.kind==='scale'||a.kind==='rotate'||a.kind==='grad'){if(a.moved){refreshPanels('elemento');dirty()}}
   else if(a.kind==='pt'){if(a.moved){renormalize(a.e);a.L._dirty=true;refreshPanels('elemento');dirty()}}
   else if(a.kind==='marquee'){refreshPanels('elemento');const f=sel.length?findEl(sel[sel.length-1]):null;if(f&&state.active!==f.L.id){state.active=f.L.id;refreshPanels('camadas','camada')}}
@@ -4063,9 +4071,9 @@ function buildElemento(){const P=PANELS.elemento.el;P.replaceChildren();const it
   hd.querySelector('[data-x=dup]').addEventListener('click',duplicateSel);hd.querySelector('[data-x=del]').addEventListener('click',deleteSel);
   const pb=hd.querySelector('[data-x=pts]');if(pb)pb.addEventListener('click',()=>{editPath=e.id;renderOverlay();toast('Editando pontos: arraste âncoras e alças; Esc sai')});P.append(hd);
   if(e.type==='comp'){const p=e.p,b=boardById(p.ref),box=h('div','pad hose');const R=(k,l,a,z,st)=>`<div class="row"><label for="c-${k}"><span>${l}</span><output>${+(+p[k]).toFixed(2)}</output></label><input type="range" id="c-${k}" data-k="${k}" min="${a}" max="${z}" step="${st}" value="${p[k]}"></div>`;
-    box.innerHTML=`<p class="hint">Pré-composição: mostra a composição <b>${esc(b?b.name:'(apagada)')}</b> como um elemento. Mexa nela abrindo a composição.</p><div class="line"><button class="btn pri" type="button" data-op>Abrir composição</button></div>
+    box.innerHTML=`<p class="hint">Pré-composição: mostra a composição <b>${esc(b?b.name:'(apagada)')}</b> como um elemento. Mexa nela abrindo a composição.</p><div class="line"><button class="btn pri" type="button" data-op>Abrir composição</button>${b&&compUses(p.ref)>1?`<button class="btn" type="button" data-ind title="Cria uma cópia só para este lugar">Tornar independente</button>`:''}</div>${b&&compUses(p.ref)>1?`<p class="hint">Ela aparece em ${compUses(p.ref)} lugares. Editar muda todos.</p>`:''}
       ${R('vel','Velocidade',-4,4,.05)}${R('off','Deslocamento no tempo (s)',-30,30,.05)}`;
-    box.querySelector('[data-op]').addEventListener('click',()=>enterComp(p.ref));
+    box.querySelector('[data-op]').addEventListener('click',()=>enterComp(p.ref));box.querySelector('[data-ind]')?.addEventListener('click',()=>detachComp(e));
     box.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>{p[r.dataset.k]=+r.value;r.previousElementSibling.querySelector('output').textContent=(+r.value).toFixed(2);L._dirty=true;dirty(L);commitSoon()}));P.append(box);return}
   if(e.type==='grade'){const p=e.p,box=h('div','pad hose');const R=(k,l,a,b,st)=>`<div class="row"><label for="g-${k}"><span>${l}</span><output>${+(+p[k]).toFixed(2)}</output></label><input type="range" id="g-${k}" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${p[k]}"></div>`;
     box.innerHTML=`<p class="hint">Módulo vetorial: lê tudo o que está nas camadas abaixo e desenha cada célula como forma de verdade. Fica nítido em qualquer tamanho e sai no SVG.</p>
@@ -4551,8 +4559,9 @@ function loadComp(s,{hist=true,playing}={}){HIST.lock=true;endTextEdit(false);if
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)state.playing=false;sel=[];editPath=null;phase=0;simClock=0;jreseed(state.seed);
   W=0;H=0;setSize(...dims(state.quality));fitView();syncTop();HIST.lock=false;applyKeys(true);afterStructural();refreshPanels('paleta','cartaz','exportar');if(hist)commitNow();saveSoon()}
 /* arquivo de projeto .motorkv.json (ADR-003): schema + migrações em cadeia */
-const SCHEMA=10,APPV='loopy 13.2';
-const MIGR={9:s=>s,8:s=>s,7:s=>s,6:s=>{const f=OLDFMT[s.format]||s.format;return{...s,format:DOCS[f]!==undefined?f:'A3 · 297×420 mm',doc:s.doc||DOCS[OLDFMT[s.format]]||DOCS['A3 · 297×420 mm']}}};
+const SCHEMA=11,APPV='loopy 14';
+/* 10 → 11: pranchetas ganham x, y e cw; quem não tem vai para a fila lado a lado (prPlace) */
+const MIGR={10:s=>s,9:s=>s,8:s=>s,7:s=>s,6:s=>{const f=OLDFMT[s.format]||s.format;return{...s,format:DOCS[f]!==undefined?f:'A3 · 297×420 mm',doc:s.doc||DOCS[OLDFMT[s.format]]||DOCS['A3 · 297×420 mm']}}};
 function projectData(){const s=serial(),ui={quality:s.quality,guides:s.guides,snap:s.snap,active:s.active};['quality','guides','snap','active'].forEach(k=>delete s[k]);
   return{schema:SCHEMA,app:APPV,saved:new Date().toISOString(),...s,ui,boards:projectBoards()}}
 /* o arquivo leva as imagens dentro; o histórico guarda só os ids delas */
@@ -4648,7 +4657,7 @@ document.addEventListener('keydown',ev=>{const tg=ev.target,mod=ev.ctrlKey||ev.m
   if(!mod&&(tg.tagName==='SELECT'||(tg.tagName==='INPUT'&&(ev.key==='Tab'||ev.key==='Enter'||(tg.type==='range'?/^(Arrow|Home|End|Page)/.test(ev.key):ev.code==='Space')))))return;
   if(ev.code==='Space'&&tg.tagName==='BUTTON'&&kbFocus)return;
   if(mod&&k==='c'){copySel(false);ev.preventDefault();return}if(mod&&k==='x'){copySel(true);ev.preventDefault();return}if(mod&&k==='v'){paste();ev.preventDefault();return}
-  if(mod&&k==='d'){ev.preventDefault();duplicateSel();return}if(mod&&k==='0'){ev.preventDefault();fitView();return}
+  if(mod&&k==='d'){ev.preventDefault();if(tool==='prancheta'){if(!ev.repeat)newBoard(true)}else duplicateSel();return}if(mod&&k==='0'){ev.preventDefault();fitView();return}
   if(mod&&(k==='='||k==='+')){ev.preventDefault();zoomAt(1.25);return}if(mod&&k==='-'){ev.preventDefault();zoomAt(.8);return}
   if(mod&&k==='g'){ev.preventDefault();ev.shiftKey?ungroupSel():groupSel();return}
   if(mod&&k==='a'){ev.preventDefault();const L=activeLayer();if(L)sel=L.els.map(e=>e.id);refreshPanels('elemento');renderOverlay();return}
@@ -4658,7 +4667,7 @@ document.addEventListener('keydown',ev=>{const tg=ev.target,mod=ev.ctrlKey||ev.m
   if(ev.key==='Tab'){ev.preventDefault();document.body.classList.toggle('hidewins');return}
   if(ev.key==='Escape'){if(pickMode){stopPick();toast('Escolha cancelada');return}if(penPts){penPts=null;penHover=null;renderOverlay();return}if(editPath){editPath=null;renderOverlay();return}if(sel.length){sel=[];refreshPanels('elemento');renderOverlay()}return}
   if(ev.key==='Enter'&&penPts){finishPen(false);return}
-  if(ev.key==='Delete'||ev.key==='Backspace'){if(sel.length){ev.preventDefault();deleteSel()}return}
+  if(ev.key==='Delete'||ev.key==='Backspace'){if(tool==='prancheta'&&isPr(BOARDS.list[BOARDS.cur])){ev.preventDefault();if(!ev.repeat)deleteBoard()}else if(sel.length){ev.preventDefault();deleteSel()}return}
   if(ev.key.startsWith('Arrow')&&sel.length){ev.preventDefault();const st=ev.shiftKey?10:1,dx=ev.key==='ArrowLeft'?-st:ev.key==='ArrowRight'?st:0,dy=ev.key==='ArrowUp'?-st:ev.key==='ArrowDown'?st:0;
     pauseKeyed(sel.map(id=>findEl(id)?.e));sel.forEach(id=>{const f=findEl(id);if(f){f.e.x+=dx;f.e.y+=dy;f.L._dirty=true}});renderOverlay();syncPos();dirty();return}
   if(k==='g'){ev.shiftKey?toggleSnap():toggleGuides();return}
@@ -4803,6 +4812,9 @@ new ResizeObserver(()=>renderTLsoon()).observe(ws);
 
 /* ================= balões "Novo" (v7.3): cada versão aponta o que mudou, uma linha por novidade ================= */
 const NEWS=[
+ {id:'v14-livre',v:'14',q:'#toolbar [data-tool="prancheta"]',side:'right',t:'Pranchetas livres: arraste o nome para mover. Com a ferramenta Prancheta (Shift+O), puxe as bordas para mudar o tamanho.'},
+ {id:'v14-painel',v:'14',q:'.sbtn[data-t="pranchetas"],.wtab[data-t="pranchetas"]',side:'left',t:'Renomear, duplicar, excluir e organizar em fila, direto no painel Pranchetas.'},
+ {id:'v14-ind',v:'14',q:'.sbtn[data-t="elemento"],.wtab[data-t="elemento"]',side:'left',t:'Composição usada em vários lugares ganhou “Tornar independente”: uma cópia só para aquele lugar.'},
  {id:'v132-salvar',v:'13.2',q:'.mrow .mbar',side:'bottom',t:'Ctrl+S agora salva um arquivo de verdade, com as imagens dentro. No app, grava sempre no mesmo arquivo.'},
  {id:'v132-undo',v:'13.2',q:'#undoB',side:'bottom',t:'Desfazer vale para o projeto inteiro: trocar, criar, excluir pranchetas e mover elementos entre elas. Nada se perde ao trocar.'},
  {id:'v132-exp',v:'13.2',q:'.wtab[data-t="exportar"],.sbtn[data-t="exportar"]',side:'left',t:'Vídeo e sequência agora saem com as chaves animando. MP4, WebM e GIF funcionam sem internet e o SVG leva máscara e recorte.'},
@@ -4858,7 +4870,7 @@ const NEWS=[
  {id:'v7-proj',v:'7',q:'[data-sv]',side:'left',t:'Salve e abra o projeto inteiro em .motorkv.json.'},
  {id:'v7-alfa',v:'7',q:'#ex-a',side:'left',t:'Fundo transparente: o papel vira transparência no PNG e na sequência.'},
 ];
-const NEWSKEY='motorkv:novos-vistos',NEWSV='13.2';let newsAll=false;let newsSeen=new Set((()=>{try{return JSON.parse(LS.get(NEWSKEY)||'[]')}catch(e){return[]}})());
+const NEWSKEY='motorkv:novos-vistos',NEWSV='14';let newsAll=false;let newsSeen=new Set((()=>{try{return JSON.parse(LS.get(NEWSKEY)||'[]')}catch(e){return[]}})());
 const newsLayer=h('div','newslayer');newsLayer.setAttribute('aria-live','polite');document.body.append(newsLayer);
 function seeNews(id){newsSeen.add(id);LS.set(NEWSKEY,JSON.stringify([...newsSeen]));placeNews()}
 function placeNews(){const vis=[];if(document.querySelector('.over,.ncomp')||!mdrop.hidden){newsLayer.hidden=true;return}newsLayer.hidden=false;for(const n of NEWS){if(newsSeen.has(n.id)||(!newsAll&&n.v!==NEWSV))continue;const el=document.querySelector(n.q);if(!el)continue;const r=el.getBoundingClientRect();
@@ -4898,7 +4910,7 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   ['Space Mono','IBM Plex Mono'].forEach(f=>{if(allEls().some(({e})=>e.p.font===f))loadFont(f)});renderTL();requestAnimationFrame(loop)})();
 /* ================= v10: várias pranchetas + barra de menus ================= */
 /* Só a prancheta ativa é renderizada; as outras guardam o estado serializado e uma miniatura (ADR-007) */
-var BOARDS=STORE.proj?{cur:clamp(STORE.proj.cur|0,0,STORE.proj.list.length-1),bg:STORE.proj.bg||'',pid:STORE.proj.pid||uid(),list:STORE.proj.list.map((b,i)=>({id:b.id||uid(),kind:b.kind,name:String(b.name||'Composição '+(i+1)),data:b.data||null,thumb:b.thumb||''}))}
+var BOARDS=STORE.proj?{cur:clamp(STORE.proj.cur|0,0,STORE.proj.list.length-1),bg:STORE.proj.bg||'',pid:STORE.proj.pid||uid(),list:STORE.proj.list.map((b,i)=>({id:b.id||uid(),kind:b.kind,...readPos(b),name:String(b.name||'Composição '+(i+1)),data:b.data||null,thumb:b.thumb||''}))}
   :{cur:0,bg:'',pid:uid(),list:[{id:uid(),name:'Composição 1',data:null,thumb:''}]};STORE.proj=null;
 function boardThumb(){try{renderFrame();const c=document.createElement('canvas'),w=72,h=Math.max(8,Math.round(72*glc.height/glc.width));c.width=w;c.height=h;c.getContext('2d').drawImage(glc,0,0,w,h);return c.toDataURL('image/jpeg',.7)}catch(e){return''}}
 function boardsPersist(){if(TEMP)return;saveGen++;return persistNow()}
@@ -4908,8 +4920,9 @@ function boardLoad(i,como='novo'){const playing=state.playing;BOARDS.cur=i;const
   if(como!=='fora')commitNow(como==='vista');boardsPersist();updateUndoUI()}
 function blankBoard(){const s=clone(serial());s.layers.forEach(L=>{if(Array.isArray(L.els))L.els=[]});return s}
 function switchBoard(i){if(i===BOARDS.cur||!BOARDS.list[i]||busy||TEMP)return;boardSnap();boardLoad(i,'vista');toast(BOARDS.list[i].name)}
+function copyName(n){const b=n.replace(/ cópia( \d+)?$/,'').slice(0,30)+' cópia';let k=b,i=2;while(BOARDS.list.some(x=>x.name===k))k=b+' '+i++;return k}
 function newBoard(dup){if(busy||TEMP)return;boardSnap();const n=BOARDS.list.length+1,d=dup?clone(BOARDS.list[BOARDS.cur].data):blankBoard();
-  BOARDS.list.splice(BOARDS.cur+1,0,{id:uid(),kind:BOARDS.list[BOARDS.cur].kind||'comp',name:dup?BOARDS.list[BOARDS.cur].name+' cópia':kindName(BOARDS.list[BOARDS.cur])+' '+n,data:d,thumb:''});boardLoad(BOARDS.cur+1);toast(kindName(BOARDS.list[BOARDS.cur])+(dup?' duplicada':' nova'))}
+  BOARDS.list.splice(BOARDS.cur+1,0,{id:uid(),kind:BOARDS.list[BOARDS.cur].kind||'comp',...(isPr(BOARDS.list[BOARDS.cur])?prSpot(BOARDS.list[BOARDS.cur],BOARDS.list[BOARDS.cur].cw,bhOf(BOARDS.list[BOARDS.cur])*BOARDS.list[BOARDS.cur].cw/1080):{}),name:dup?copyName(BOARDS.list[BOARDS.cur].name):kindName(BOARDS.list[BOARDS.cur])+' '+n,data:d,thumb:''});boardLoad(BOARDS.cur+1);toast(kindName(BOARDS.list[BOARDS.cur])+(dup?' duplicada':' nova'))}
 /* v13.2: onde uma composição está sendo usada (nas outras pranchetas e composições) */
 const usesOf=id=>BOARDS.list.map((b,i)=>{const d=i===BOARDS.cur?state:b.data,n=(d?.layers||[]).reduce((a,L)=>a+(L.els||[]).filter(e=>e.type==='comp'&&e.p.ref===id).length,0);return{b,n}}).filter(x=>x.n&&x.b.id!==id);
 function deleteBoard(id){if(busy||TEMP)return;const b=typeof id==='string'?boardById(id):BOARDS.list[BOARDS.cur];if(!b)return;const K=kindName(b);
@@ -4939,9 +4952,9 @@ var mbReady=false;function renderBoards(){if(mbReady)renderMbar();if(typeof refr
 bbar.addEventListener('click',ev=>{if(ev.target.closest('[data-nav]')){const j=+ev.target.closest('[data-nav]').dataset.nav,id=NAV[j];NAV=NAV.slice(0,j);const i=BOARDS.list.findIndex(x=>x.id===id);if(i>=0)switchBoard(i);renderBoards();return}const b=ev.target.closest('[data-b]');if(b&&b.querySelector('.bn').contentEditable!=='true'){NAV=[];switchBoard(+b.dataset.b);renderBoards();return}if(ev.target.closest('[data-bnew]'))newCompDialog('comp')});
 bbar.addEventListener('dblclick',ev=>{const b=ev.target.closest('[data-b]');if(b){switchBoard(+b.dataset.b);renameBoard(+b.dataset.b)}});
 /* projeto: schema 8 guarda todas as pranchetas */
-const projectBoards=()=>({cur:BOARDS.cur,bg:BOARDS.bg||'',list:BOARDS.list.map((b,i)=>({id:b.id,kind:b.kind,name:b.name,data:i===BOARDS.cur?serial():b.data}))});
+const projectBoards=()=>({cur:BOARDS.cur,bg:BOARDS.bg||'',list:BOARDS.list.map((b,i)=>({id:b.id,kind:b.kind,name:b.name,...posOf(b),data:i===BOARDS.cur?serial():b.data}))});
 function openBoards(o){if(!o.boards||!Array.isArray(o.boards.list)||!o.boards.list.length){BOARDS={cur:0,bg:'',pid:uid(),list:[{id:uid(),name:'Composição 1',data:null,thumb:''}]};return false}
-  BOARDS={cur:Math.max(0,Math.min(o.boards.cur|0,o.boards.list.length-1)),bg:/^#[0-9a-f]{3,8}$/i.test(o.boards.bg)?o.boards.bg:'',pid:uid(),list:o.boards.list.map((b,i)=>({id:b.id||uid(),kind:b.kind||'comp',name:String(b.name||'Composição '+(i+1)).slice(0,40),data:b.data||null,thumb:''}))};return true}
+  BOARDS={cur:Math.max(0,Math.min(o.boards.cur|0,o.boards.list.length-1)),bg:/^#[0-9a-f]{3,8}$/i.test(o.boards.bg)?o.boards.bg:'',pid:uid(),list:o.boards.list.map((b,i)=>({id:b.id||uid(),kind:b.kind||'comp',...readPos(b),name:String(b.name||'Composição '+(i+1)).slice(0,40),data:b.data||null,thumb:''}))};return true}
 async function exportAllBoards(){if(busy||TEMP)return;const files=[];boardSnap();TEMP=true;const id0=BOARDS.cur,ph0=phase,sel0=[...sel],pl0=state.playing;setPlaying(false);toast('Gerando os PNGs…');
   try{await imgsReady();for(let i=0;i<BOARDS.list.length;i++){if(i!==BOARDS.cur)boardLoad(i,'fora');await new Promise(r=>setTimeout(r,60));const sc=expScale('png'),[w,hh]=dims(sc),keep=[W,H];busy=true;
       try{setSize(w,hh);renderFrame();const b=await canvasPNG(glc);if(!b)throw new Error('o navegador não gerou a imagem');files.push({name:`${String(i+1).padStart(2,'0')}-${BOARDS.list[i].name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')}.png`,data:new Uint8Array(await b.arrayBuffer())})}
@@ -4994,12 +5007,12 @@ const MENUS=()=>{const K=kindName(BOARDS.list[BOARDS.cur]),k=K.toLowerCase();ret
  {t:'Editar',it:[{t:'Desfazer',k:'Ctrl+Z',f:undo},{t:'Refazer',k:'Ctrl+Shift+Z',f:redo},'-',{t:'Recortar',k:'Ctrl+X',f:()=>copySel(true),dis:!sel.length},{t:'Copiar',k:'Ctrl+C',f:()=>copySel(false),dis:!sel.length},{t:'Colar',k:'Ctrl+V',f:paste},
    {t:'Duplicar',k:'Ctrl+D',f:duplicateSel,dis:!sel.length},{t:'Excluir',k:'Delete',f:deleteSel,dis:!sel.length},'-',{t:'Agrupar',k:'Ctrl+G',f:groupSel,dis:sel.length<2},{t:'Desagrupar',k:'Ctrl+Shift+G',f:ungroupSel,dis:!sel.length},
    {t:'Selecionar tudo',k:'Ctrl+A',f:()=>{const L=activeLayer();if(L)sel=L.els.map(e=>e.id);refreshPanels('elemento');renderOverlay()}}]},
- {t:'Ferramentas',it:Object.entries(TOOLKEYS).map(([k,v])=>({t:{sel:'Seleção',texto:'Texto',ret:'Retângulo',elipse:'Elipse',linha:'Linha',caneta:'Caneta',laco:'Laço',lente:'Lente',mao:'Mão'}[v]||v,k:k.toUpperCase(),f:()=>setTool(v),on:tool===v})).concat(['-',{t:'Novo nulo (para parenting)',k:'Ctrl+Alt+Y',f:addNull}])},
- {t:K,it:[{t:'Nova prancheta…',k:'Ctrl+Shift+K',f:()=>newCompDialog('prancheta')},{t:'Nova composição…',k:'Ctrl+K',f:()=>newCompDialog('comp')},{t:'Inserir composição como camada…',f:()=>showPanel('projeto'),dis:BOARDS.list.length<2},'-',{t:'Duplicar '+k,f:()=>newBoard(true)},{t:'Renomear '+k+'…',f:()=>renameBoard()},{t:'Excluir '+k,f:()=>deleteBoard(),dis:BOARDS.list.length<2},'-',
+ {t:'Ferramentas',it:Object.entries(TOOLKEYS).map(([k,v])=>({t:{sel:'Seleção',texto:'Texto',ret:'Retângulo',elipse:'Elipse',linha:'Linha',caneta:'Caneta',laco:'Laço',lente:'Lente',mao:'Mão'}[v]||v,k:k.toUpperCase(),f:()=>setTool(v),on:tool===v})).concat([{t:'Prancheta',k:'Shift+O',f:()=>setTool('prancheta'),on:tool==='prancheta'},'-',{t:'Novo nulo (para parenting)',k:'Ctrl+Alt+Y',f:addNull}])},
+ {t:K,it:[{t:'Nova prancheta…',k:'Ctrl+Shift+K',f:()=>newCompDialog('prancheta')},{t:'Nova composição…',k:'Ctrl+K',f:()=>newCompDialog('comp')},{t:'Inserir composição como camada…',f:()=>showPanel('projeto'),dis:BOARDS.list.length<2},{t:'Tornar composição independente',f:()=>detachComp(findEl(sel[0]).e),dis:!(sel.length===1&&findEl(sel[0])?.e.type==='comp'&&compUses(findEl(sel[0]).e.p.ref)>1)},'-',{t:'Duplicar '+k,f:()=>newBoard(true)},{t:'Renomear '+k+'…',f:()=>renameBoard()},{t:'Excluir '+k,f:()=>deleteBoard(),dis:BOARDS.list.length<2},'-',
    {t:'Anterior',k:'Ctrl+[',f:()=>switchBoard(BOARDS.cur-1),dis:BOARDS.cur<1},{t:'Próxima',k:'Ctrl+]',f:()=>switchBoard(BOARDS.cur+1),dis:BOARDS.cur>=BOARDS.list.length-1},'-',
    ...BOARDS.list.map((b,i)=>({t:(isPr(b)?'':'Comp · ')+b.name,f:()=>switchBoard(i),on:i===BOARDS.cur}))]},
  {t:'Janela',it:[...Object.entries(PANELS).map(([k,p])=>({t:p.t,f:()=>showPanel(k)})),'-',{t:'Linha do tempo',f:()=>tlEl.querySelector('[data-a="tog"]')?.click()},{t:'Esconder painéis',k:'Tab',f:()=>document.body.classList.toggle('hidewins')},
-   {t:'Ajustar à tela',k:'Ctrl+0',f:fitView},{t:'Ver todas as pranchetas',k:'Ctrl+Alt+0',f:fitAll}]},
+   {t:'Ajustar à tela',k:'Ctrl+0',f:fitView},{t:'Ver todas as pranchetas',k:'Ctrl+Alt+0',f:fitAll},{t:'Organizar pranchetas em fila',f:prRow,dis:!isPr(BOARDS.list[BOARDS.cur])||prList().length<2}]},
  {t:'Preferências',it:[{t:'Grid',k:'G',f:toggleGuides,on:state.guides},{t:'Snap',k:'Shift+G',f:toggleSnap,on:state.snap},'-',
    ...[['.5','Prévia 50%'],['.75','Prévia 75%'],['1','Prévia 100%']].map(([v,t])=>({t,on:Math.abs(state.quality-v)<.01,f:()=>{const q=$('#quality');q.value=[...q.options].find(o=>Math.abs(o.value-v)<.01)?.value||q.value;q.dispatchEvent(new Event('change'))}})),'-',
    {t:'Prévia leve ao tocar (50%)',on:PVW.lite,f:()=>{PVW.lite=!PVW.lite;LS.set('motorkv:prev-leve',PVW.lite?'1':'0');prevLite();toast(PVW.lite?'Tocando em 50%, pausado em qualidade cheia':'Prévia leve desligada')}},
@@ -5027,59 +5040,122 @@ document.addEventListener('keydown',ev=>{const mod=ev.ctrlKey||ev.metaKey,k=ev.k
 mbReady=true;renderBoards();
 /* ================= v12: canvas com pranchetas (ADR-008) ================= */
 var GAP=160;function isPr(b){return!!b&&b.kind==='prancheta'}function prList(){return BOARDS.list.filter(isPr)}
-function prOff(b){let x=0;for(const p of prList()){if(p===b)return x;x+=1080+GAP}return 0}
-var bhOf=b=>{const d=mkDoc(b===BOARDS.list[BOARDS.cur]?state.doc:b.data?.doc);return 1080*d.h/d.w};
+var bhOf=b=>{const d=mkDoc(b===BOARDS.list[BOARDS.cur]?state.doc:b.data?.doc);return Math.round(1080*clamp(d.h/d.w,.2,5))};
+/* v14: cada prancheta tem lugar livre no canvas (x, y) e largura própria (cw). Por dentro continua com 1080 de largura, então cw só muda o tamanho com que ela aparece. */
+var chOf=b=>bhOf(b)*b.cw/1080;
+function prHit(x,y,w,h,skip){return prList().find(p=>p!==skip&&isFinite(p.x)&&x<p.x+p.cw+GAP/2&&x+w+GAP/2>p.x&&y<p.y+chOf(p)&&y+h>p.y)}
+/* primeiro lugar vago à direita da prancheta de referência */
+function prSpot(ref,cw,ch){if(!ref||!isFinite(ref.x))return{};let x=ref.x+ref.cw+GAP;for(let n=0;n<500;n++){const o=prHit(x,ref.y,cw,ch);if(!o)break;x=o.x+o.cw+GAP}return{x,y:ref.y,cw}}
+function prPlace(){let ref=null;for(const b of prList()){if(!isFinite(b.x)||!isFinite(b.y)){b.cw=1080;Object.assign(b,ref?prSpot(ref,1080,bhOf(b)):{x:0,y:0});if(!ref){const o=prList().filter(p=>p!==b&&isFinite(p.x));if(o.length)Object.assign(b,prSpot(o[o.length-1],1080,bhOf(b)))}}if(!b.cw)b.cw=1080;ref=b}}
+/* retângulo de uma prancheta nas medidas da que está aberta */
+function relOf(b){const c=BOARDS.list[BOARDS.cur],k=1080/c.cw;return{x:(b.x-c.x)*k,y:(b.y-c.y)*k,w:b.cw*k,h:chOf(b)*k}}
+/* a vista presa ao canvas, e não à prancheta aberta: serve para trocar, mover e redimensionar sem a tela pular */
+function cvGet(){const c=BOARDS.list[BOARDS.cur];if(!isPr(c)||!isFinite(c.x))return null;const z=view.z*1080/c.cw;return{z,x:view.x-c.x*z,y:view.y-c.y*z}}
+function cvSet(V){const c=BOARDS.list[BOARDS.cur];if(!V||!isPr(c)||!isFinite(c.x))return;view.z=V.z*c.cw/1080;view.x=V.x+c.x*V.z;view.y=V.y+c.y*V.z;view.fitted=false;applyView()}
+function boardGo(b){const i=BOARDS.list.indexOf(b);if(i<0||i===BOARDS.cur||busy||TEMP)return;const V=cvGet();NAV=[];switchBoard(i);cvSet(V);renderBoards()}
+/* medidas em px de um elemento, para mudar de escala sem mudar o desenho */
+const PXK=EL_DEFS.filter(d=>d.t==='range'&&/\(px\)/.test(d.l)).map(d=>d.k).concat('cTraco','cVao','hComp','hEsp'),LPXK=['blur','mosaico','celula','tcel'];
+function scaleEl(e,r){if(Math.abs(r-1)<1e-9)return;for(const k of['x','y','w','h'])e[k]*=r;for(const k of PXK)if(typeof e.p[k]==='number')e.p[k]*=r;
+  for(const k of['x','y','w','h','contorno'])if(e.k&&e.k[k])e.k[k].forEach(q=>{q.v*=r});(e.b||[]).forEach(q=>{if(['x','y'].includes(q.prop)&&typeof q.amp==='number')q.amp*=r})}
+function shiftEl(e,dx,dy){e.x+=dx;e.y+=dy;if(e.k){(e.k.x||[]).forEach(q=>{q.v+=dx});(e.k.y||[]).forEach(q=>{q.v+=dy})}}
+/* muda a moldura: o desenho fica parado no canvas e o documento ganha ou perde área */
+function prResize(b,q){const K1=q.w/1080,r=b.cw/q.w,V=cvGet(),d=state.doc,un=d.unit==='px'?1:10,nw=Math.max(1/un,Math.round(d.w*q.w/b.cw*un)/un),nh=Math.max(1/un,Math.round(d.w/b.cw*q.h*un)/un);
+  for(const L of state.layers){for(const k of LPXK)if(typeof L.p[k]==='number'&&L.p[k])L.p[k]*=r;for(const e of L.els){scaleEl(e,r);shiftEl(e,(b.x-q.x)/K1,(b.y-q.y)/K1)}}
+  b.x=q.x;b.y=q.y;b.cw=q.w;state.doc=mkDoc({...d,w:nw,h:nh});state.format='Personalizado';setSize(...dims(state.quality));cvSet(V);dirty(true);syncTop();refreshPanels('cartaz','exportar','elemento','camada')}
+/* põe todas em fila, na ordem da lista */
+function prRow(){if(busy||TEMP)return;let x=0;const V=cvGet();for(const b of prList()){b.x=x;b.y=0;x+=b.cw+GAP}cvSet(V);layoutOthers();commitNow();boardsPersist();fitAll();toast('Pranchetas em fila')}
 var GT=0,oth=document.createElement('div');oth.id='others';ws.insertBefore(oth,ws.firstChild);var OTH=new Map(),othDirty=true;
 function applyCanvasBg(){ws.style.background=BOARDS.bg||''}
-function layoutOthers(){const cur=BOARDS.list[BOARDS.cur],o0=prOff(cur),want=isPr(cur)?prList().filter(b=>b!==cur):[];oth.style.transform=sheet.style.transform;
+const prSeen=r=>{const w=ws.clientWidth,h=ws.clientHeight,x=view.x+r.x*view.z,y=view.y+r.y*view.z;return x<w&&y<h&&x+r.w*view.z>0&&y+r.h*view.z>0};
+function layoutOthers(){const cur=BOARDS.list[BOARDS.cur],pr=isPr(cur);if(pr)prPlace();const want=pr?prList().filter(b=>b!==cur):[];oth.style.transform=sheet.style.transform;
   for(const[id,w]of OTH)if(!want.some(b=>b.id===id)){w.remove();OTH.delete(id)}
-  for(const b of want){let w=OTH.get(b.id);if(!w){w=document.createElement('div');w.className='oth';w.innerHTML='<span></span><canvas></canvas>';w.dataset.id=b.id;
-      w.addEventListener('pointerdown',ev=>{ev.stopPropagation()});w.addEventListener('click',()=>{const i=BOARDS.list.indexOf(boardById(b.id));if(i>=0){NAV=[];switchBoard(i);renderBoards()}});oth.append(w);OTH.set(b.id,w);othDirty=true}
-    w.querySelector('span').textContent=b.name;w.title=b.name+' · clique para editar esta prancheta';const bh=bhOf(b);Object.assign(w.style,{left:(prOff(b)-o0)+'px',top:'0px',width:'1080px',height:bh+'px'})}
-  let lab=sheet.querySelector('.prl');if(isPr(cur)){if(!lab){lab=document.createElement('span');lab.className='prl';sheet.append(lab)}lab.textContent=cur.name}else if(lab)lab.remove()}
-function renderOthers(){if(!OTH.size||busy)return;if(!state.playing&&!othDirty)return;othDirty=false;const S0=state,ph0=phase,sr=simRun;
-  try{for(const[id,w]of OTH){const b=boardById(id);if(!b)continue;const cs=preState(b),Wp=W,Hp=H;state=cs;PRE.w0=Wp;swapSize(...sizeFor());phase=((GT/cs.loop)%1+1)%1;if(cs.time&&cs.time.rep===false&&GT>=cs.loop)phase=.999999;
+  for(const b of want){let w=OTH.get(b.id);if(!w){w=document.createElement('div');w.className='oth';w.innerHTML='<span></span><canvas></canvas>';w.dataset.id=b.id;w._need=true;
+      w.addEventListener('pointerdown',ev=>{if(ev.button===0&&!spaceDown&&tool!=='mao')ev.stopPropagation()});w.addEventListener('click',()=>{if(tool!=='mao'&&!spaceDown)boardGo(boardById(b.id))});oth.append(w);OTH.set(b.id,w)}
+    const s=w.querySelector('span');if(s.textContent!==b.name)s.textContent=b.name;s.title='Arraste para mover · clique duplo para renomear';w.title=b.name+' · clique para editar esta prancheta';
+    const r=w._r=relOf(b);Object.assign(w.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});if((w._need||othDirty)&&prSeen(r))needs=true}
+  let lab=sheet.querySelector('.prl');if(pr){if(!lab){lab=document.createElement('span');lab.className='prl';lab.title='Arraste para mover a prancheta · clique duplo para renomear';sheet.append(lab)}if(lab.textContent!==cur.name)lab.textContent=cur.name}else if(lab)lab.remove();
+  let hs=sheet.querySelector('.prhs');if(pr&&!hs){hs=document.createElement('div');hs.className='prhs';hs.innerHTML=['nw','n','ne','e','se','s','sw','w'].map(k=>`<i class="prh" data-h="${k}"></i>`).join('');sheet.append(hs)}else if(!pr&&hs)hs.remove()}
+/* prancheta sem nada que mude com o tempo: desenhada uma vez, não a cada quadro */
+const isStill=s=>!s.graoAnim&&!s.rastro&&!(s.colorama&&s.colorVoltas)&&s.layers.every(L=>!L.on||(L.kind==='conteúdo'&&!layerAnimated(L)&&!L.tin&&L.tout==null&&!Object.values(L.mods||{}).some(m=>m&&m.on)&&!(L.p.onda&&L.p.ondaCiclos)&&!L.p.drotv&&!(L.p.warp&&L.p.warpEvol)));
+let othTurn=0;const OTHMAX=3;
+/* só o que está à vista; as animadas se revezam quando são muitas, para a prancheta aberta não engasgar */
+function renderOthers(){if(!OTH.size||busy)return;const all=othDirty;othDirty=false;let list=[],anim=[];
+  for(const[id,w]of OTH){if(all)w._need=true;const b=boardById(id);if(!b||!w._r||!prSeen(w._r))continue;if(w._need)list.push([b,w]);else if(state.playing){const cs=preState(b);if(cs._still==null)cs._still=isStill(cs);if(!cs._still)anim.push([b,w])}}
+  if(anim.length>OTHMAX){const n=anim.length,a=othTurn%n;othTurn=(a+OTHMAX)%n;anim=Array.from({length:OTHMAX},(_,i)=>anim[(a+i)%n])}
+  list=list.concat(anim);if(!list.length)return;const S0=state,ph0=phase,sr=simRun;
+  try{for(const[b,w]of list){w._need=false;const cs=preState(b),Wp=W,Hp=H;state=cs;PRE.w0=Wp;swapSize(...sizeFor());phase=((GT/cs.loop)%1+1)%1;if(cs.time&&cs.time.rep===false&&GT>=cs.loop)phase=.999999;
       keysT=-1;applyKeys(true);renderPrecomps(1,[b.id]);cs.layers.forEach(L=>{L._dirty=true});simRun=false;PRE.busy=true;renderFrame();PRE.busy=false;
-      const c=w.querySelector('canvas');const cw=Math.round(W/2),ch=Math.round(H/2);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}c.getContext('2d').drawImage(glc,0,0,cw,ch);state=S0;swapSize(Wp,Hp);PRE.w0=0;phase=ph0}}
+      const c=w.querySelector('canvas'),q=clamp(.5*w._r.w/1080,.25,1),cw=Math.round(W*q),ch=Math.round(H*q);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch}c.getContext('2d').drawImage(glc,0,0,cw,ch);state=S0;swapSize(Wp,Hp);PRE.w0=0;phase=ph0}}
   catch(e){console.error(e)}finally{state=S0;phase=ph0;keysT=-1;applyKeys(true);simRun=sr;PRE.busy=false}}
-/* elemento arrastado para outra prancheta muda de dono */
-function checkTransfer(){const cur=BOARDS.list[BOARDS.cur];if(!isPr(cur)||!sel.length)return;const o0=prOff(cur);let moved=0,tgt=null;
-  for(const id of[...sel]){const f=findEl(id);if(!f)continue;const cx=f.e.x+f.e.w/2,cy=f.e.y+f.e.h/2;if(cx>=0&&cx<=1080)continue;
-    const b=prList().find(p=>p!==cur&&cx>=prOff(p)-o0&&cx<=prOff(p)-o0+1080&&cy>=0&&cy<=bhOf(p));if(!b)continue;
+/* elemento arrastado para outra prancheta muda de dono, no mesmo lugar e tamanho em que estava no canvas */
+function checkTransfer(){const cur=BOARDS.list[BOARDS.cur];if(!isPr(cur)||!sel.length)return;const BH=baseH();let moved=0,tgt=null;
+  for(const id of[...sel]){const f=findEl(id);if(!f)continue;const cx=f.e.x+f.e.w/2,cy=f.e.y+f.e.h/2;if(cx>=0&&cx<=1080&&cy>=0&&cy<=BH)continue;
+    const b=prList().reverse().find(p=>{if(p===cur)return false;const r=relOf(p);return cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.h});if(!b)continue;
     const d=b.data?clone(b.data):(()=>{const s=clone(serial());s.layers=[];return s})();let L=(d.layers||[]).slice().reverse().find(x=>x.kind==='conteúdo');
     if(!L){L=mkLayer('conteúdo',{});L.name='Conteúdo';L.els=[];d.layers=d.layers||[];d.layers.push({id:L.id,name:L.name,kind:L.kind,on:true,off:{},p:L.p,mods:{},els:[]});L=d.layers[d.layers.length-1]}
-    const e=clone(cleanEl(f.e)),dxp=prOff(b)-o0;e.x-=dxp;if(e.k&&e.k.x)e.k.x.forEach(k=>{k.v-=dxp});L.els.push(e);f.L.els=f.L.els.filter(x=>x.id!==id);f.L._dirty=true;b.data=d;dropPre(b);moved++;tgt=b}
+    const e=clone(cleanEl(f.e)),R=relOf(b),r=1080/R.w;scaleEl(e,r);shiftEl(e,-R.x*r,-R.y*r);L.els.push(e);f.L.els=f.L.els.filter(x=>x.id!==id);f.L._dirty=true;b.data=d;dropPre(b);moved++;tgt=b}
   if(moved){sel=[];afterStructural();dirty(true);commitNow();othDirty=true;boardsPersist();toast(`${moved} elemento${moved>1?'s':''} foi para “${tgt.name}”`)}}
-ws.addEventListener('pointerup',()=>setTimeout(checkTransfer,0));
+ws.addEventListener('pointerup',()=>{if(elMoved){elMoved=false;setTimeout(checkTransfer,0)}});
+/* uma cópia da composição só para este elemento (ADR-008) */
+function detachComp(e){const b=boardById(e.p.ref);if(!b||busy||TEMP)return;const at=BOARDS.list.indexOf(b),n={id:uid(),kind:'comp',name:(b.name.slice(0,26)+' independente'),data:b.data?clone(b.data):null,thumb:b.thumb||''};
+  BOARDS.list.splice(at+1,0,n);if(at<BOARDS.cur)BOARDS.cur++;e.p.ref=n.id;const f=findEl(e.id);if(f)f.L._dirty=true;needs=true;commitNow();boardsPersist();renderBoards();refreshPanels('elemento');renderTL();toast(`“${n.name}” criada: mexer nela não muda as outras`,4000)}
+const compUses=id=>usesOf(id).reduce((a,x)=>a+x.n,0);
 /* migração: projeto sem pranchetas → as composições vão para o Projeto e nasce uma prancheta com a composição aberta dentro */
 function ensurePranchetas(){BOARDS.list.forEach(b=>{if(!b.kind)b.kind='comp'});if(prList().length)return;const cur=BOARDS.list[BOARDS.cur];boardSnap();
   const s=clone(cur.data),BH=1080*mkDoc(s.doc).h/mkDoc(s.doc).w,L=mkLayer('conteúdo',{});s.layers=[{id:L.id,name:'Conteúdo',kind:'conteúdo',on:true,off:{},p:L.p,mods:{},els:[clone(cleanEl(mkEl('comp',0,0,1080,BH,{ref:cur.id,vel:1,off:0})))]}];
   BOARDS.list.unshift({id:uid(),kind:'prancheta',name:'Prancheta 1',data:s,thumb:''});boardLoad(0,'fora')}
-function buildPranchetas(){const P=PANELS.pranchetas.el;P.replaceChildren();if(typeof BOARDS==='undefined')return;const box=h('div','pad');const prs=prList();
-  box.innerHTML=`<p class="hint">Pranchetas ficam lado a lado no canvas; cada uma tem a sua linha do tempo e exporta só o que está dentro dela. Arraste um elemento para outra prancheta para mudar de dono.</p>
-    <div class="plist">${prs.map(b=>{const i=BOARDS.list.indexOf(b),d=mkDoc(i===BOARDS.cur?state.doc:b.data?.doc),dd=i===BOARDS.cur?serial():b.data;return`<div class="pitem${i===BOARDS.cur?' cur':''}" data-i="${i}">${b.thumb&&i!==BOARDS.cur?`<img src="${b.thumb}" alt="">`:'<i></i>'}<span><b>${esc(b.name)}</b><small>${+d.w.toFixed(1)}×${+d.h.toFixed(1)} ${d.unit} · ${dd?.time?.fps||30} fps · ${+(+(dd?.loop)||8).toFixed(2)} s</small></span>
-      <span class="qa"><button class="ib" type="button" data-l="${i}" aria-label="Para a esquerda" title="Para a esquerda">←</button><button class="ib" type="button" data-r="${i}" aria-label="Para a direita" title="Para a direita">→</button></span></div>`}).join('')}</div>
-    <div class="line"><button class="btn pri" type="button" data-np>Nova prancheta…</button></div>
+function buildPranchetas(){const P=PANELS.pranchetas.el;P.replaceChildren();if(typeof BOARDS==='undefined')return;const box=h('div','pad');const prs=prList(),aberta=isPr(BOARDS.list[BOARDS.cur]);
+  box.innerHTML=`<p class="hint">No canvas, arraste o nome para mover. Com a ferramenta Prancheta (Shift+O), puxe as bordas para mudar o tamanho.</p>
+    <div class="plist">${prs.map((b,k)=>{const i=BOARDS.list.indexOf(b),d=mkDoc(i===BOARDS.cur?state.doc:b.data?.doc),dd=i===BOARDS.cur?state:b.data;return`<div class="pitem${i===BOARDS.cur?' cur':''}" data-i="${i}">${b.thumb&&i!==BOARDS.cur?`<img src="${b.thumb}" alt="">`:'<i></i>'}<span><b>${esc(b.name)}</b><small>${+d.w.toFixed(1)}×${+d.h.toFixed(1)} ${d.unit} · ${dd?.time?.fps||30} fps · ${+(+(dd?.loop)||8).toFixed(2)} s</small></span>
+      <span class="qa"><button class="ib" type="button" data-l="${i}" aria-label="Subir ${esc(b.name)} na ordem" title="Subir na ordem"${k?'':' disabled'}>↑</button><button class="ib" type="button" data-r="${i}" aria-label="Descer ${esc(b.name)} na ordem" title="Descer na ordem"${k<prs.length-1?'':' disabled'}>↓</button></span></div>`}).join('')}</div>
+    ${aberta?`<div class="line"><button class="btn" type="button" data-rn>Renomear</button><button class="btn" type="button" data-dp>Duplicar</button><button class="btn" type="button" data-dl${prs.length<2?' disabled':''}>Excluir</button></div>`:''}
+    <div class="line"><button class="btn pri" type="button" data-np>Nova prancheta…</button><button class="btn" type="button" data-row${prs.length<2?' disabled':''} title="Põe todas lado a lado, na ordem da lista">Organizar em fila</button></div>
     <div class="row"><label for="cv-bg"><span>Fundo do canvas</span></label><input type="color" id="cv-bg" value="${BOARDS.bg||'#cdd1c6'}"><button class="btn sm" type="button" data-bg0>Padrão</button></div>`;
+  const on=(q,f)=>box.querySelector(q)?.addEventListener('click',f);
   box.querySelectorAll('.pitem[data-i]').forEach(r=>r.addEventListener('click',ev=>{if(ev.target.closest('.ib'))return;NAV=[];switchBoard(+r.dataset.i);renderBoards()}));
   const mv=(i,dir)=>{const ps=prList(),k=ps.indexOf(BOARDS.list[i]),o=ps[k+dir];if(!o)return;const a=BOARDS.list.indexOf(o),cur=BOARDS.list[BOARDS.cur];[BOARDS.list[i],BOARDS.list[a]]=[BOARDS.list[a],BOARDS.list[i]];BOARDS.cur=BOARDS.list.indexOf(cur);commitNow();boardsPersist();renderBoards();layoutOthers()};
   box.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>mv(+b.dataset.l,-1)));box.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>mv(+b.dataset.r,1)));
-  box.querySelector('[data-np]').addEventListener('click',()=>newCompDialog('prancheta'));
-  box.querySelector('#cv-bg').addEventListener('input',ev=>{BOARDS.bg=ev.target.value;applyCanvasBg();commitSoon();saveSoon()});box.querySelector('[data-bg0]').addEventListener('click',()=>{BOARDS.bg='';applyCanvasBg();commitNow();boardsPersist();buildPranchetas()});P.append(box)}
+  on('[data-np]',()=>newCompDialog('prancheta'));on('[data-rn]',()=>renameBoard());on('[data-dp]',()=>newBoard(true));on('[data-dl]',()=>deleteBoard());on('[data-row]',prRow);
+  box.querySelector('#cv-bg').addEventListener('input',ev=>{BOARDS.bg=ev.target.value;applyCanvasBg();commitSoon();saveSoon()});on('[data-bg0]',()=>{BOARDS.bg='';applyCanvasBg();commitNow();boardsPersist();buildPranchetas()});P.append(box)}
 ensurePranchetas();applyCanvasBg();layoutOthers();renderBoards();
 
-/* v12.1: ferramenta Prancheta (Shift+O), como no Illustrator: arrastar no canvas cria, clicar escolhe */
-(function(){const rb=document.createElement('div');rb.id='prrect';rb.hidden=true;ws.append(rb);let d=null;
-  ws.addEventListener('pointerdown',ev=>{if(tool!=='prancheta'||ev.button!==0||ev.target.closest('#toolbar,.tl,#boards,#fpsb'))return;ev.stopImmediatePropagation();ev.preventDefault();
-    const r=ws.getBoundingClientRect();d={x0:ev.clientX,y0:ev.clientY,r,p0:toBase(ev)};ws.setPointerCapture(ev.pointerId)},true);
-  ws.addEventListener('pointermove',ev=>{if(!d)return;ev.stopImmediatePropagation();const x=Math.min(d.x0,ev.clientX)-d.r.left,y=Math.min(d.y0,ev.clientY)-d.r.top;
-    Object.assign(rb.style,{left:x+'px',top:y+'px',width:Math.abs(ev.clientX-d.x0)+'px',height:Math.abs(ev.clientY-d.y0)+'px'});rb.hidden=Math.abs(ev.clientX-d.x0)<6},true);
-  ws.addEventListener('pointerup',ev=>{if(!d)return;ev.stopImmediatePropagation();rb.hidden=true;const p1=toBase(ev),dd=d;d=null;const w=Math.abs(p1.x-dd.p0.x),hh=Math.abs(p1.y-dd.p0.y);
-    if(w<20||hh<20){const cur=BOARDS.list[BOARDS.cur],o0=prOff(cur),b=prList().find(p=>p1.x>=prOff(p)-o0&&p1.x<=prOff(p)-o0+1080&&p1.y>=0&&p1.y<=bhOf(p));
-      if(b&&b!==cur){NAV=[];switchBoard(BOARDS.list.indexOf(b));renderBoards()}return}
-    const k=docPx()[0]/1080,wp=Math.max(16,Math.round(w*k)),hp=Math.max(16,Math.round(hh*k)),sd=clone(serial());sd.layers=[];sd.doc=mkDoc({w:wp,h:hp,unit:'px',dpi:72});sd.format='Personalizado';
-    boardSnap();const last=Math.max(...prList().map(b=>BOARDS.list.indexOf(b)));const n=prList().length+1;BOARDS.list.splice(last+1,0,{id:uid(),kind:'prancheta',name:'Prancheta '+n,data:sd,thumb:''});
-    boardLoad(last+1);othDirty=true;layoutOthers();renderBoards();toast(`Prancheta ${n} criada: ${wp} × ${hp} px. Troque o formato no painel Documento`)},true)})();
+/* v14: mover pelo nome (qualquer ferramenta); com a ferramenta Prancheta (Shift+O) também por dentro, mudar o tamanho pelas bordas e criar arrastando no vazio */
+(function(){const rb=document.createElement('div');rb.id='prrect';rb.hidden=true;rb.innerHTML='<b></b>';ws.append(rb);const gx=document.createElement('div'),gy=document.createElement('div');gx.className='prg v';gy.className='prg h';gx.hidden=gy.hidden=true;ws.append(gx,gy);let d=null,tap={t:0,id:''};
+  const toCv=ev=>{const r=ws.getBoundingClientRect(),V=d&&d.V||cvGet()||{z:view.z,x:view.x,y:view.y};return{x:(ev.clientX-r.left-V.x)/V.z,y:(ev.clientY-r.top-V.y)/V.z}};
+  const cur=()=>BOARDS.list[BOARDS.cur],at=p=>{const c=cur(),l=prList().reverse();if(isPr(c))l.unshift(c);return l.find(b=>p.x>=b.x&&p.x<=b.x+b.cw&&p.y>=b.y&&p.y<=b.y+chOf(b))};
+  const pxTxt=(w,hh,b)=>{const k=(b?docPx()[0]/b.cw:docPx()[0]/(isPr(cur())?cur().cw:1080));return`${Math.max(1,Math.round(w*k))} × ${Math.max(1,Math.round(hh*k))} px`};
+  const show=(q,t)=>{const V=d.V;Object.assign(rb.style,{left:V.x+q.x*V.z+'px',top:V.y+q.y*V.z+'px',width:q.w*V.z+'px',height:q.h*V.z+'px'});rb.firstChild.textContent=t;rb.hidden=false};
+  const guide=(vx,vy)=>{const V=d.V;gx.hidden=vx==null;gy.hidden=vy==null;if(vx!=null)gx.style.left=V.x+vx*V.z+'px';if(vy!=null)gy.style.top=V.y+vy*V.z+'px'};
+  /* encosta nas bordas e centros das vizinhas, ou no espaço padrão entre elas */
+  const near=(mine,ys,skip)=>{let best=null;const thr=7/d.V.z;for(const p of prList()){if(p===skip)continue;const a=ys?p.y:p.x,l=ys?chOf(p):p.cw,C=[[a,'aA'],[a+l,'aA'],[a+l/2,'c'],[a+l+GAP,'a'],[a-GAP,'A']];
+      for(const[v,k]of mine)for(const[c,ks]of C)if(ks.includes(k)&&Math.abs(c-v)<thr&&(!best||Math.abs(c-v)<Math.abs(best.d)))best={d:c-v,at:c}}return best};
+  const stop=ev=>{ev.stopImmediatePropagation();ev.preventDefault()};
+  const cancel=()=>{if(!d)return;const D=d;d=null;rb.hidden=gx.hidden=gy.hidden=true;ws.classList.remove('prmove');if(D.kind==='move'&&D.moved){D.b.x=D.x;D.b.y=D.y;cvSet(D.V)}};
+  ws.addEventListener('pointerdown',ev=>{if(d||ev.button!==0||busy||TEMP||spaceDown||pickMode||tool==='mao'||ev.target.closest('#toolbar,.tl,#boards,#fpsb,.txed'))return;const lab=ev.target.closest('.prl,#others span'),pt=tool==='prancheta';if(!lab&&!pt)return;
+    if(txEdit)endTextEdit(true);if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();stop(ev);ws.setPointerCapture(ev.pointerId);const o=lab&&lab.closest('.oth'),hd=!lab&&ev.target.closest('.prh'),p=toCv(ev);
+    if(hd){const b=cur();d={kind:'size',h:hd.dataset.h,b,p0:p,V:cvGet(),q:{x:b.x,y:b.y,w:b.cw,h:chOf(b)}};return}
+    const b=lab?(o?boardById(o.dataset.id):cur()):at(p);
+    if(b&&isPr(b)){if(b!==cur())boardGo(b);d={kind:'move',b,p0:p,x:b.x,y:b.y,V:cvGet(),lab:!!lab,sx:ev.clientX,sy:ev.clientY};return}
+    d={kind:'new',p0:p,V:cvGet()||{z:view.z,x:view.x,y:view.y}}},true);
+  ws.addEventListener('pointermove',ev=>{if(!d)return;ev.stopImmediatePropagation();const p=toCv(ev);let dx=p.x-d.p0.x,dy=p.y-d.p0.y;const snap=state.snap&&!ev.altKey;
+    if(d.kind==='move'){if(!d.moved&&Math.hypot(ev.clientX-d.sx,ev.clientY-d.sy)<4)return;d.moved=true;ws.classList.add('prmove');if(ev.shiftKey){if(Math.abs(dx)>Math.abs(dy))dy=0;else dx=0}
+      const b=d.b,hh=chOf(b);let x=d.x+dx,y=d.y+dy,sx=null,sy=null;if(snap){sx=near([[x,'a'],[x+b.cw,'A'],[x+b.cw/2,'c']],false,b);sy=near([[y,'a'],[y+hh,'A'],[y+hh/2,'c']],true,b);if(sx)x+=sx.d;if(sy)y+=sy.d}
+      b.x=Math.round(x);b.y=Math.round(y);cvSet(d.V);guide(sx&&sx.at,sy&&sy.at);return}
+    if(d.kind==='size'){const q=d.q,k=d.h;let x0=q.x,y0=q.y,x1=q.x+q.w,y1=q.y+q.h,sx=null,sy=null;if(k.includes('w'))x0+=dx;if(k.includes('e'))x1+=dx;if(k.includes('n'))y0+=dy;if(k.includes('s'))y1+=dy;
+      if(snap){if(/[we]/.test(k)){sx=near([[k.includes('w')?x0:x1,k.includes('w')?'a':'A']],false,d.b);if(sx)k.includes('w')?x0+=sx.d:x1+=sx.d}if(/[ns]/.test(k)){sy=near([[k.includes('n')?y0:y1,k.includes('n')?'a':'A']],true,d.b);if(sy)k.includes('n')?y0+=sy.d:y1+=sy.d}}
+      let w=Math.max(80,x1-x0),hh=Math.max(80,y1-y0);if(ev.shiftKey&&k.length===2){const f=Math.max(w/q.w,hh/q.h);w=q.w*f;hh=q.h*f;sx=sy=null}
+      /* o documento aceita de 1:5 a 5:1 */
+      if(/[ns]/.test(k))hh=clamp(hh,w*.2,w*5);else w=clamp(w,hh*.2,hh*5);w=Math.round(w);hh=Math.round(hh);
+      d.r={x:k.includes('w')?q.x+q.w-w:q.x,y:k.includes('n')?q.y+q.h-hh:q.y,w,h:hh};show(d.r,pxTxt(w,hh,d.b));guide(sx&&sx.at,sy&&sy.at);return}
+    let w=Math.abs(dx),hh=Math.abs(dy);if(ev.shiftKey)w=hh=Math.max(w,hh);d.r={x:dx<0?d.p0.x-w:d.p0.x,y:dy<0?d.p0.y-hh:d.p0.y,w,h:hh};if(w*d.V.z>6)show(d.r,pxTxt(w,hh))},true);
+  ws.addEventListener('pointerup',ev=>{if(!d)return;ev.stopImmediatePropagation();const D=d;d=null;rb.hidden=gx.hidden=gy.hidden=true;ws.classList.remove('prmove');
+    if(D.kind==='move'){if(D.moved){commitNow();boardsPersist();return}
+      if(D.lab){const now=performance.now();if(tap.id===D.b.id&&now-tap.t<400){tap.t=0;setTimeout(()=>renameBoard(),0)}else tap={t:now,id:D.b.id}}return}
+    if(D.kind==='size'){const r=D.r;if(r&&(r.w!==D.q.w||Math.abs(r.h-D.q.h)>.5||r.x!==D.q.x||r.y!==D.q.y)){prResize(D.b,r);commitNow();boardsPersist();renderBoards();const[a,b]=docPx();toast(`Prancheta com ${a} × ${b} px`)}return}
+    const r=D.r;if(!r||r.w*D.V.z<20||r.h*D.V.z<20)return;const k=docPx()[0]/(isPr(cur())?cur().cw:1080),w=Math.round(r.w),hh=clamp(Math.round(r.h),w*.2,w*5),wp=Math.max(16,Math.round(w*k)),hp=Math.max(16,Math.round(hh*k)),sd=clone(serial());sd.layers=[];sd.doc=mkDoc({w:wp,h:hp,unit:'px',dpi:72});sd.format='Personalizado';
+    boardSnap();const pr=isPr(cur()),last=Math.max(...prList().map(b=>BOARDS.list.indexOf(b))),n=prList().length+1;BOARDS.list.splice(last+1,0,{id:uid(),kind:'prancheta',name:'Prancheta '+n,data:sd,thumb:'',...(pr?{x:Math.round(r.x),y:Math.round(r.y),cw:w}:{})});
+    boardLoad(last+1);if(pr)cvSet(D.V);toast(`Prancheta ${n} criada: ${wp} × ${hp} px. Troque o formato no painel Documento`)},true);
+  ws.addEventListener('pointercancel',cancel,true);document.addEventListener('keydown',ev=>{if(d&&ev.key==='Escape'){ev.stopImmediatePropagation();cancel()}},true)})();
 
 HIST.stack=[];HIST.i=-1;commitNow();boardsPersist();needs=true;renderTL();setTimeout(()=>imgClean().catch(e=>console.error(e)),15000);
 
