@@ -2,7 +2,7 @@
 
 
 ## v18.2 (26/12/2026)
-- **PC:** a v18 foi levada ao app do PC em 25/12, com cópia em `LOOPY\\backups\\backup-2026-12-25-antes-da-v18`. Abre, salva e exporta ProRes 422 HQ de 2 s (1080×1920) no Windows.
+- **PC:** a v18 foi levada ao app do PC em 25/12, com cópia em `LOOPY\backups\backup-2026-12-25-antes-da-v18`. Abre, salva e exporta ProRes 422 HQ de 2 s (1080×1920) no Windows.
 - **Feito:** os dois defeitos do ProRes que esses testes mostraram (#019).
 - **Testado:** ProRes 422 e 4444 no app em Linux (FFmpeg 6.1). Falta conferir a etiqueta no Windows com o FFmpeg 9 e a cor no Premiere ou no Resolve.
 - **Taste skill:** é a `design-taste-frontend`, no PC. Ela é feita para sites, não para programas; por isso a v18.1 seguiu o VectorLab.
