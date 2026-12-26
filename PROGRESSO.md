@@ -1,6 +1,81 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v18.3 (26/12/2026)
+- **Pedido do Lama:** usar a Taste Skill para melhorar a interface do Loopy.
+- **Feito:** interface refeita na direção "worktop": a arte domina, as ferramentas ficam presas nas bordas (#020). Nenhum recurso saiu.
+- **Testado:** 71 testes; claro, escuro, 1440, 1366, 1280, 1024 e celular no Chromium. Falta ver no app do Windows.
+- **PC:** continua na v18. Só atualizar quando o Lama pedir.
+- **Próximo passo:** ouvir o Lama sobre a interface nova e seguir a v19.
+
+## v18.2 (26/12/2026)
+- **PC:** a v18 foi levada ao app do PC em 25/12, com cópia em `LOOPY\backups\backup-2026-12-25-antes-da-v18`. Abre, salva e exporta ProRes 422 HQ de 2 s (1080×1920) no Windows.
+- **Feito:** os dois defeitos do ProRes que esses testes mostraram (#019).
+- **Testado:** ProRes 422 e 4444 no app em Linux (FFmpeg 6.1). Falta conferir a etiqueta no Windows com o FFmpeg 9 e a cor no Premiere ou no Resolve.
+- **Taste skill:** é a `design-taste-frontend`, no PC. Ela é feita para sites, não para programas; por isso a v18.1 seguiu o VectorLab.
+- **Próximo passo:** levar a v18.2 ao PC, se o Lama aprovar, e seguir a v19.
+
+## v18.1 (26/12/2026)
+- **Pedido do Lama:** usar as skills novas de UI/UX e a "taste skill" para melhorar a interface.
+- **Feito:** revisão visual e de uso com o pacote VectorLab (parte "visual taste") e a skill design-elevation. Lista no CHANGELOG (#018).
+- **Decisão:** as regras da skill valem onde ajudam num editor denso. Os textos ficaram em 12 e 13 px, não em 14 e 16, para não perder espaço.
+- **Pendente:** nenhuma skill com o nome "Taste Skill" apareceu na conta; o Lama vai conferir.
+- **Testado:** 68 testes no Chromium, mais telas clara, escura, 1280 px e celular.
+- **Próximo passo:** v19, com os testes no PC do Lama.
+
+## v18 (26/12/2026)
+- **Feito:** caminho completo do projeto novo à exportação, lista de atalhos, loop das simulações e SVG com Transformar, Repetir e Simetria (#017).
+- **Decisão:** as simulações só fecham o loop na exportação. Na tela elas continuam correndo soltas.
+- **Correção da entrada da v17:** faltava mais uma coisa da v13.2 do PC, o cartão de fundo do Histórico. Entrou agora.
+- **Testado:** 63 testes no Chromium, inclusive todos os itens de menu e o nome de cada controle visível.
+- **Não testado:** partículas dentro de uma composição aninhada ainda não fecham o loop.
+- **Próximo passo:** v19, que depende de testar no Windows, no Safari, no Firefox e numa placa de vídeo real.
+
+## v17 (26/12/2026)
+- **Feito:** auditoria de todos os controles (`testes/auditoria/`), correção do que ela achou e junção com a v13.2 do PC (#016).
+- **v13.2 do PC:** outra sessão fez uma v13.2 direto na pasta LOOPY, fora do GitHub. Comparada com esta linha, só faltavam o título com • e a última pasta usada, que entraram agora. Cópia guardada em `motor-kv/versoes/motor-kv-v13.2-pc.html`. **Antes de atualizar a pasta do PC, guardar uma cópia dela**, porque os documentos e testes de lá só existem lá.
+- **Lista de testes:** uma só, no documento "Loopy: lista de testes e plano até a v20". A `docs/testes-v13.2.md` do PC foi juntada nela.
+- **Testado:** 59 testes no Chromium; título e última pasta no app em Linux; eixos de três fontes do Google.
+- **Onde dá para melhorar:** partículas e reação-difusão não fecham o loop; Transformar, Repetir e Simetria ainda não saem em SVG; falta uma lista de atalhos.
+- **Próximo passo:** v18, revisão de uso.
+
+## v16 (26/12/2026)
+- **Feito:** cancelar exportação, tempo que falta, linha do tempo mais leve, sequências fora da memória (#015).
+- **Decisão do Lama (25/12):** a marca Pico sai do plano por enquanto. O foco é ter as ferramentas que já existem funcionando, testadas, e achar onde melhorar. O plano até a v20 mudou em `docs/04-versionamento.md`.
+- **Testado:** 51 testes no Chromium; cancelar e refazer um ProRes no app em Linux.
+- **Não testado:** app no Windows, Safari, Firefox, placa de vídeo real, sequência perto de 4 GB. MP4 e WebM ainda são montados na memória.
+- **Próximo passo:** v17, conferir cada efeito, gerador e ferramenta, um por um.
+
+## v15 (26/12/2026)
+- **Feito:** seleção de várias chaves, copiar e colar, curva livre com alças, J e K, e um defeito que criava chaves sozinhas (#014).
+- **Decisões:** a curva livre é `e:'curva'` com `c:[x1,y1,x2,y2]` na chave, valendo até a próxima. A estrutura continua 11: a v14 abre o arquivo e lê a curva livre como Suave. A seleção vale para um elemento por vez.
+- **Testado:** 43 testes no Chromium. Continua sem teste em placa de vídeo real, app no Windows, Safari e Firefox.
+- **Próximo passo:** ouvir os testes do Lama. A v16 (marca Pico) depende das cores, fonte, logo e formatos; se demorar, a v17 (velocidade) pode vir antes.
+
+## v14 (26/12/2026)
+- **Feito:** pranchetas livres (#013): mover, mudar o tamanho, criar no lugar, duplicar, excluir, organizar em fila, "Tornar independente" e prévia mais leve.
+- **Decisões:** cada prancheta ganha x, y e cw, e por dentro continua com 1080 de largura (ADR-011). O Lama pediu para seguir sem esperar os testes dele e para projetar o plano até a v20 (`docs/04-versionamento.md`).
+- **Limites:** ao mudar a largura, camadas geradoras se ajustam à nova área em vez de ficar paradas. Grão animado, geradores e efeitos contam como animação.
+- **Testado:** 39 testes no Chromium. Não testado: placa de vídeo real, app no Windows, Safari e Firefox.
+- **Próximo passo:** v15 (linha do tempo), conforme o plano; ajustar com o que o Lama achar nos testes.
+
+## v13.2 (26/12/2026)
+- **Feito:** pedidos #001 a #012 do `HANDOFF.md` (7 defeitos graves, os menores, polimento de UI e UX e testes). O Lama escolheu "v13.2 completa"; as pranchetas livres ficaram para a v14.
+- **Decisões:** projeto num registro só no IndexedDB (ADR-009); bibliotecas de vídeo e GIF dentro do `index.html` (ADR-010); desfazer guarda o projeto inteiro; a estrutura do arquivo continua 10 (campos novos `images` e `p.img` são opcionais). Se um projeto da v13.2 for aberto na v13.1, só as imagens não aparecem.
+- **App no PC:** o executável agora se chama sempre `Loopy.exe` (atalho da área de trabalho aponta para `dist\Loopy.exe`). Cada geração grava por cima; guardar o anterior antes.
+- **Testado:** 31 testes no Chromium (`testes/`), incluindo MP4, WebM e GIF sem internet, projetos antigos (v6, v7 e v13.1) e celular em 390 px. App Electron 45 no Linux: salvar, salvar como, abrir, fila e ProRes 422 HQ e 4444 (rosa #FF4F7B saiu #FE4D7A e #FF4F7B).
+- **Não testado:** app no Windows, Safari, Firefox, vídeos longos.
+- **Pendente do Lama:** no PC, em `LOOPY\app`, rodar `npm install` e `npm run dist`; testar um ProRes real no Windows.
+- **Próximo passo:** v14 (pranchetas livres, #013). A v15 (presets) depende das cores, fonte, logo e formatos da Pico.
+
+## Revisão da v13.1.2 (25/12/2026)
+- **Feito:** revisão do código (salvar, abrir, exportar, linha do tempo, pranchetas, app) e testes no Chromium e no app Electron 45 no Linux. O motor não foi alterado.
+- **Achados:** 7 defeitos P1 (o mais grave: chaves não animam na exportação) e uma lista de P2. Tudo virou pedido no `HANDOFF.md` (#001 a #013).
+- **Funcionou:** 11 painéis sem erro, amostras v6 e v7 abrem, ProRes 422 HQ e 4444 gravados com FFmpeg real.
+- **Não testado:** ProRes no Windows em tamanho cheio, Safari, Firefox, vídeos longos, desempenho com placa de vídeo. Efeitos e geradores tiveram só leitura rápida.
+- **Proposta (falta o ok do Lama):** v13.2 defeitos e polimento; v14 pranchetas; v15 presets da Pico.
+- **Próximo passo:** Lama aprova a v13.2 e, para a v15, define cores, fonte, logo e formatos.
+
 ## v13.1.2 (19/12/2026)
 - App abre o projeto com dois cliques no arquivo `.motorkv.json` (o Windows passa o caminho; `main.js` lê e manda pra página via `loopyNative.onOpenFile`). Com o app já aberto, o arquivo vai pra janela existente (uma instância só).
 - Sem associação automática de `.json` no instalador (pegaria todo .json do Windows); o Lama já escolheu "Abrir com › Loopy".

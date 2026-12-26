@@ -11,7 +11,27 @@ e, quando houver a ferramenta, a documentação da versão em `.docx` em `docs/v
 - O Motor KV tem numeração própria (v1–v5). Quando o design system depender de uma versão do motor, anotar
   "requer Motor KV vX".
 
-## Roteiro (proposta, ajustar com o Raphael)
+## Loopy: plano até a v20 (proposta de 26/12/2026)
+
+Meta do Lama: chegar à v20, a "2.0", com uma versão bem polida do que já existe. Cada versão sai com testes, e o que o Lama achar nos testes entra na versão seguinte.
+
+| Versão | Foco | O que entra | Situação |
+| --- | --- | --- | --- |
+| v13.2 | Confiança | Defeitos graves, salvar em arquivo, polimento | **Feita** (26/12) |
+| v14 | Pranchetas | Mover, mudar o tamanho, tornar independente | **Feita** (26/12) |
+| v15 | Linha do tempo | Selecionar, mover e copiar várias chaves; curva com alças | **Feita** (26/12) |
+| v16 | Velocidade | Cancelar exportação, tempo que falta, linha do tempo leve com muitos elementos | **Feita** (26/12) |
+| v17 | Ferramentas conferidas | Cada efeito, gerador, módulo e controle testado um por um; defeitos corrigidos; v13.2 do PC juntada | **Feita** (26/12) |
+| v18 | Revisão de uso | Caminho completo do zero à exportação, lista de atalhos, loop das simulações, mais efeitos no SVG | **Feita** (26/12) |
+| v18.1 | Interface | Controles em uma linha, dicas com atalho, marca do que mudou, textos e alvos maiores | **Feita** (26/12) |
+| v18.2 | Cor do ProRes | Etiqueta de cor completa e cancelamento seguro no app | **Feita** (26/12) |
+| v18.3 | Interface com a Taste Skill | A arte ocupa a janela, ferramentas nas bordas, Exportar à vista, fonte e cores novas | **Feita** (26/12) |
+| v19 | Outros ambientes | App no Windows, Safari, Firefox, placa de vídeo real, vídeos longos | Próxima, precisa dos testes do Lama |
+| v20 | Fechamento (2.0) | Sem recurso novo: manual, formato do arquivo estável, últimos acertos | Proposta |
+
+**Fora do plano por enquanto (Lama, 25/12):** marca Pico. **Para depois da v20:** parâmetros que reagem ao som.
+
+## Roteiro do design system (proposta, ajustar com o Raphael)
 
 | Versão | Nome | O que entra | Situação |
 | --- | --- | --- | --- |

@@ -1,7 +1,7 @@
 {
   "name": "loopy",
   "productName": "Loopy",
-  "version": "13.1.2",
+  "version": "18.3.0",
   "description": "Loopy como app local: mesmo motor do navegador, com exportação ProRes pelo FFmpeg do computador.",
   "main": "main.js",
   "private": true,
@@ -33,7 +33,12 @@
         "nsis"
       ]
     },
+    "portable": {
+      "artifactName": "Loopy.exe",
+      "unpackDirName": true
+    },
     "nsis": {
+      "artifactName": "Loopy Setup.exe",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
