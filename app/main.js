@@ -1,4 +1,4 @@
-// Loopy v13 — app local. Abre o mesmo motor/index.html e grava ProRes chamando o FFmpeg do computador.
+// Loopy: app local. Abre o mesmo motor-kv/index.html, salva o projeto direto no arquivo e grava ProRes com o FFmpeg do computador.
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const { spawn, spawnSync } = require('child_process');
 const path = require('path');
@@ -13,8 +13,47 @@ const fileFromArgs = (argv) => argv.slice(1).find((a) => /\.json$/i.test(a) && f
 let pendingFile = fileFromArgs(process.argv);
 function sendFile(p) {
   if (!p || !mainWin) return;
-  try { const text = fs.readFileSync(p, 'utf8'); mainWin.webContents.send('open-file', { name: path.basename(p), text }); } catch (e) {}
+  try { mainWin.webContents.send('open-file', readProject(p)); } catch (e) { dialog.showErrorBox('Não deu para abrir o projeto', e.message); }
 }
+// Projeto: a página nunca informa um caminho. Quem lê e escolhe é o programa; a página devolve só um código
+// dizendo "este abriu bem", e aí o Ctrl+S passa a gravar nesse arquivo.
+let projectPath = null;
+const opened = new Map();
+let nextToken = 1;
+function readProject(p) {
+  const token = nextToken++;
+  const text = fs.readFileSync(p, 'utf8');
+  opened.set(token, p);
+  return { name: path.basename(p), text, token };
+}
+const FILTERS = [{ name: 'Projeto do Loopy', extensions: ['motorkv.json', 'json'] }];
+ipcMain.handle('project:opened', (ev, token) => { projectPath = opened.get(token) || null; opened.delete(token); });
+ipcMain.handle('project:open', async (ev) => {
+  const { canceled, filePaths } = await dialog.showOpenDialog(BrowserWindow.fromWebContents(ev.sender), { title: 'Abrir projeto', properties: ['openFile'], filters: FILTERS });
+  return canceled || !filePaths[0] ? null : readProject(filePaths[0]);
+});
+ipcMain.handle('project:save', async (ev, o) => {
+  let p = projectPath;
+  if (!p || o.as) {
+    const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(ev.sender), { title: 'Salvar projeto', defaultPath: p || path.basename(String(o.name || 'projeto.motorkv.json')), filters: FILTERS });
+    if (r.canceled || !r.filePath) return { canceled: true };
+    p = /\.json$/i.test(r.filePath) ? r.filePath : r.filePath + '.motorkv.json';
+  }
+  // Grava ao lado e troca no fim: se faltar luz ou espaço no meio, o arquivo anterior continua inteiro.
+  const tmp = p + '.tmp';
+  try { fs.writeFileSync(tmp, String(o.text)); fs.renameSync(tmp, p); } catch (e) { try { fs.rmSync(tmp, { force: true }); } catch (_) {} return { ok: false, err: e.message }; }
+  projectPath = p;
+  return { ok: true, path: p };
+});
+// Fila: pergunta a pasta uma vez e grava tudo nela, sem uma janela por arquivo.
+let queueDir = null;
+const freePath = (dir, name) => { const f = path.parse(path.basename(name)); let p = path.join(dir, f.base); for (let i = 2; fs.existsSync(p); i++) p = path.join(dir, `${f.name}-${i}${f.ext}`); return p; };
+ipcMain.handle('queue:start', async (ev) => {
+  const { canceled, filePaths } = await dialog.showOpenDialog(BrowserWindow.fromWebContents(ev.sender), { title: 'Pasta para os arquivos da fila', properties: ['openDirectory', 'createDirectory'] });
+  queueDir = canceled ? null : filePaths[0] || null;
+  return !!queueDir;
+});
+ipcMain.handle('queue:end', () => { if (queueDir) shell.openPath(queueDir); queueDir = null; });
 // Uma janela só: abrir outro arquivo com o app aberto manda pra janela que já existe.
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', (ev, argv) => { const p = fileFromArgs(argv); if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } sendFile(p); });
@@ -31,6 +70,7 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.setMenuBarVisibility(false);
+  win.webContents.session.on('will-download', (ev, item) => { if (queueDir) item.setSavePath(freePath(queueDir, item.getFilename())); });
   win.loadFile(enginePath());
   win.webContents.on('did-finish-load', () => { setTimeout(() => { sendFile(pendingFile); pendingFile = null; }, 1200); });
   // Links externos abrem no navegador, não dentro do app.
@@ -44,18 +84,21 @@ ipcMain.handle('ffmpeg:info', () => {
 
 ipcMain.handle('prores:start', async (ev, o) => {
   const win = BrowserWindow.fromWebContents(ev.sender);
-  const { canceled, filePath } = await dialog.showSaveDialog(win, {
-    title: 'Salvar ProRes', defaultPath: o.name || 'loopy.mov', filters: [{ name: 'QuickTime ProRes', extensions: ['mov'] }],
+  const name = path.basename(String(o.name || 'loopy.mov')), fromQueue = !!queueDir;
+  const { canceled, filePath } = fromQueue ? { filePath: freePath(queueDir, name) } : await dialog.showSaveDialog(win, {
+    title: 'Salvar ProRes', defaultPath: name, filters: [{ name: 'QuickTime ProRes', extensions: ['mov'] }],
   });
   if (canceled || !filePath) return null;
   const alpha = !!o.alpha;
   const profile = alpha ? '4' : ({ proxy: '0', lt: '1', '422': '2', hq: '3' }[o.profile] || '3');
   const args = ['-hide_banner', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(o.fps || 30), '-i', '-',
     '-c:v', 'prores_ks', '-profile:v', profile, '-vendor', 'apl0',
-    '-pix_fmt', alpha ? 'yuva444p10le' : 'yuv422p10le', filePath];
+    '-pix_fmt', alpha ? 'yuva444p10le' : 'yuv422p10le',
+    // Converte e etiqueta como Rec. 709; sem isso o Premiere e o Resolve mostram a cor deslocada.
+    '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', filePath];
   const p = spawn(FFMPEG, args, { stdio: ['pipe', 'ignore', 'pipe'] });
   const id = nextId++;
-  const job = { p, filePath, err: '', done: null };
+  const job = { p, filePath, fromQueue, err: '', done: null };
   p.stderr.on('data', (d) => { job.err = (job.err + d.toString()).slice(-4000); });
   // Se o FFmpeg fechar no meio, o pipe dá erro: guarda em vez de derrubar o app.
   p.stdin.on('error', (e) => { job.pipeErr = e.message; });
@@ -82,7 +125,7 @@ ipcMain.handle('prores:frame', (ev, id, bytes) => new Promise((res, rej) => {
 ipcMain.handle('prores:finish', async (ev, id) => {
   const job = jobs.get(id); if (!job) return { ok: false, err: 'exportação não encontrada' };
   job.p.stdin.end(); const r = await job.done; jobs.delete(id);
-  if (r.ok) shell.showItemInFolder(r.path);
+  if (r.ok && !job.fromQueue) shell.showItemInFolder(r.path);
   return r;
 });
 

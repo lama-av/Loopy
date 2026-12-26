@@ -21,7 +21,7 @@ ou traduza o jargão.
 ## Família de projetos (pastas irmãs em `E:\CODE\AI PROJECTS`)
 
 - **Motor KV** — motion procedural e cartazes generativos. Código em `motor-kv/index.html` (fonte da verdade),
-  versão atual **v13.1.2** (também como app local em `app/`). O artefato do claude.ai (link em `docs/01-contexto.md`) é republicado a partir desse
+  versão atual **v13.2** (também como app local em `app/`). O artefato do claude.ai (link em `docs/01-contexto.md`) é republicado a partir desse
   arquivo, nunca editado à parte (ADR-002). Versões antigas em `motor-kv/versoes/`.
 - **GRÃO** — caderno de animação riso para tablet (`lama-av/Grao`).
 - **SINAL** — dithering + tipografia variável (pasta `SINAL`). Já é "da Pico".
@@ -81,4 +81,5 @@ mas nunca alterar nada fora de `DESIGN SYSTEM`.
 - Datas no formato DD/MM/AAAA. Fuso do Raphael: São Paulo (UTC−3).
 - Não inventar dados da marca (cores, fonte, logo). Se não foi decidido, marcar **a definir**.
 
+- **Testes:** antes de fechar uma versão, `npm test` em `testes/` (Playwright). Defeito corrigido ganha um teste.
 - **Toda versão nova do Motor KV** acrescenta suas novidades na lista `NEWS` do motor-kv/index.html (balões laranja "Novo", uma linha cada). Pedido do Raphael, 18/12/2026.

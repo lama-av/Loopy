@@ -1,6 +1,15 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v13.2 (26/12/2026)
+- **Feito:** pedidos #001 a #012 do `HANDOFF.md` (7 defeitos graves, os menores, polimento de UI e UX e testes). O Lama escolheu "v13.2 completa"; as pranchetas livres ficaram para a v14.
+- **Decisões:** projeto num registro só no IndexedDB (ADR-009); bibliotecas de vídeo e GIF dentro do `index.html` (ADR-010); desfazer guarda o projeto inteiro; a estrutura do arquivo continua 10 (campos novos `images` e `p.img` são opcionais). Se um projeto da v13.2 for aberto na v13.1, só as imagens não aparecem.
+- **App no PC:** o executável agora se chama sempre `Loopy.exe` (atalho da área de trabalho aponta para `dist\Loopy.exe`). Cada geração grava por cima; guardar o anterior antes.
+- **Testado:** 31 testes no Chromium (`testes/`), incluindo MP4, WebM e GIF sem internet, projetos antigos (v6, v7 e v13.1) e celular em 390 px. App Electron 45 no Linux: salvar, salvar como, abrir, fila e ProRes 422 HQ e 4444 (rosa #FF4F7B saiu #FE4D7A e #FF4F7B).
+- **Não testado:** app no Windows, Safari, Firefox, vídeos longos.
+- **Pendente do Lama:** no PC, em `LOOPY\app`, rodar `npm install` e `npm run dist`; testar um ProRes real no Windows.
+- **Próximo passo:** v14 (pranchetas livres, #013). A v15 (presets) depende das cores, fonte, logo e formatos da Pico.
+
 ## Revisão da v13.1.2 (25/12/2026)
 - **Feito:** revisão do código (salvar, abrir, exportar, linha do tempo, pranchetas, app) e testes no Chromium e no app Electron 45 no Linux. O motor não foi alterado.
 - **Achados:** 7 defeitos P1 (o mais grave: chaves não animam na exportação) e uma lista de P2. Tudo virou pedido no `HANDOFF.md` (#001 a #013).

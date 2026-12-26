@@ -1,0 +1,218 @@
+// Testes do Loopy no navegador (Playwright). Uso:
+//   npm test              roda todos
+//   node rodar.js 001 005 roda só os que começam com esses números
+// O motor vive numa função fechada: a cópia servida aqui ganha uma porta de teste (window.__ev). O arquivo original não muda.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
+const MOTOR = path.join(__dirname, '..', 'motor-kv', 'index.html');
+const src = fs.readFileSync(MOTOR, 'utf8'), fim = src.lastIndexOf('})();\n</script>');
+if (fim < 0) throw new Error('Não achei o fim do motor em ' + MOTOR);
+const pagina = src.slice(0, fim) + 'window.__ev=c=>eval(c);\n' + src.slice(fim);
+const testes = [];
+const teste = (nome, f) => testes.push({ nome, f });
+const igual = (a, b, m) => { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) throw new Error(`${m || 'valor'}: esperado ${y}, veio ${x}`); };
+const certo = (v, m) => { if (!v) throw new Error(m || 'condição falsa'); };
+
+let browser, url;
+// Abre o Loopy num navegador limpo. opt.antes roda antes da página (para preparar localStorage, por exemplo).
+async function abrir(opt = {}) {
+  const ctx = await browser.newContext({ viewport: opt.vp || { width: 1440, height: 900 }, acceptDownloads: true, ...(opt.ctx || {}) });
+  await ctx.route('**/*', (r) => (r.request().url().startsWith(url) || !/^https?:/.test(r.request().url()) ? r.continue() : r.abort())); // sem internet
+  if (opt.antes) await ctx.addInitScript(opt.antes);
+  const p = await ctx.newPage(), erros = [];
+  p.on('pageerror', (e) => erros.push(e.message));
+  const pronto = () => p.waitForFunction(() => window.__ev && document.querySelector('.win,.wstrip'), null, { timeout: 30000 });
+  await p.goto(url); await pronto();
+  const E = (c) => p.evaluate((c) => window.__ev(c), c);
+  const calmo = () => E(`hideAllNews();setPlaying(false);state.quality=.25;0`);
+  await calmo();
+  return { p, ctx, E, erros, calmo, recarregar: async () => { await p.reload(); await pronto(); await calmo(); }, fechar: () => ctx.close() };
+}
+// Prancheta 1 com um retângulo só; devolve o id dele
+const limpa = (o) => o.E(`(()=>{const pr=BOARDS.list.find(isPr);if(BOARDS.list[BOARDS.cur]!==pr)switchBoard(BOARDS.list.indexOf(pr));setDoc(DOCS['Post 1080×1350']||{w:1080,h:1350,unit:'px',dpi:72});state.layers=[mkLayer('conteúdo')];state.active=state.layers[0].id;state.grao=0;
+  const e=mkEl('retângulo',100,100,300,300,{cor:'2'});state.layers[0].els.push(e);sel=[e.id];afterStructural();dirty(true);commitNow();return e.id})()`);
+const NOVA = (n) => `(()=>{boardSnap();BOARDS.list.push({id:uid(),kind:'prancheta',name:'${n}',data:{...clone(serial()),layers:[]},thumb:''});boardLoad(BOARDS.list.length-1);return BOARDS.list[BOARDS.cur].id})()`;
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAk+Uzr4AAAAASUVORK5CYII=';
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+async function baixar(o, acao) { const [d] = await Promise.all([o.p.waitForEvent('download', { timeout: 45000 }), acao()]); const f = path.join(os.tmpdir(), 'loopy-teste-' + process.pid + '-' + d.suggestedFilename()); await d.saveAs(f); const b = fs.readFileSync(f); fs.unlinkSync(f); return { nome: d.suggestedFilename(), b }; }
+
+teste('001 chaves animam na exportação', async (o) => {
+  await limpa(o);
+  const r = await o.E(`(async()=>{const e=state.layers[0].els[0];e.k={x:[{t:0,v:0,e:'linear'},{t:state.loop,v:700,e:'linear'}]};phase=.3;keysT=-1;applyKeys(true);const x0=e.x;const s=[],b=document.createElement('button'),p=document.createElement('div');p.innerHTML='<i></i>';
+    await runFrames(.1,2,1,async()=>{s.push(glc.toDataURL())},b,p);return{n:s.length,d:new Set(s).size,volta:Math.abs(e.x-x0)<1e-6}})()`);
+  igual(r.d, r.n, 'quadros diferentes'); certo(r.n > 5, 'poucos quadros'); certo(r.volta, 'o elemento não voltou ao tempo de antes');
+});
+teste('002 Ctrl+S baixa um projeto que reabre igual', async (o) => {
+  await limpa(o);
+  const f = await baixar(o, () => o.p.keyboard.press('Control+s'));
+  certo(/\.motorkv\.json$/.test(f.nome), f.nome);
+  const j = JSON.parse(f.b); igual(j.boards.list.length, 2, 'pranchetas no arquivo');
+  const antes = await o.E(`JSON.stringify(serial().layers)`);
+  await o.E(`state.layers[0].els=[];dirty(true);commitNow();0`);
+  await o.p.locator('body > input[type=file]').setInputFiles({ name: 'a.motorkv.json', mimeType: 'application/json', buffer: f.b });
+  await o.p.waitForFunction(() => window.__ev('state.layers[0].els.length') === 1);
+  igual(await o.E(`JSON.stringify(serial().layers)`), antes, 'camadas');
+});
+teste('002 PNG mostra prévia com Baixar', async (o) => {
+  await limpa(o); await o.E(`exportPNG(.25,false)`);
+  const f = await baixar(o, () => o.p.click('.over a[download]')); igual(f.b.subarray(1, 4).toString(), 'PNG');
+});
+teste('002 no claude.ai sem permissão de download, o projeto aparece como texto', async (o) => {
+  await limpa(o); await o.E(`window.claude={};saveProject()`); igual(JSON.parse(await o.p.inputValue('.over textarea')).boards.list.length, 2);
+});
+teste('003 com o localStorage cheio o projeto continua salvo', async (o) => {
+  await limpa(o);
+  await o.E(`(()=>{let s='x'.repeat(1<<20);for(let i=0;s.length>10;i++){try{localStorage.setItem('lixo'+i,s)}catch(e){s=s.slice(0,s.length>>1)}}})()`);
+  await o.E(`state.layers[0].els[0].x=321;dirty(true);persistNow()`); await o.E(`histSnap(true)`);
+  await o.recarregar(); igual(await o.E(`state.layers[0].els[0].x`), 321); certo(await o.E(`STORE.hist.length>0`), 'histórico vazio');
+});
+teste('003 sem banco e sem espaço, avisa', async (o) => {
+  await limpa(o); await o.E(`(()=>{STORE.db.close();STORE.db=null;LS.set=()=>false;return persistNow()})()`);
+  certo(/Sem espaço/.test(await o.p.textContent('.toast')), 'não avisou');
+});
+teste('003 projeto da v13.1 (duas chaves no localStorage) abre inteiro', async (o) => {
+  const L = (t) => ({ format: 'A3 · 297×420 mm', loop: 8, layers: [{ id: 'l' + t, kind: 'conteúdo', name: t, p: {}, els: [{ id: 'e' + t, type: 'retângulo', x: 10, y: 10, w: 50, h: 50, p: {} }] }] });
+  await o.p.evaluate((d) => new Promise((ok) => { localStorage.clear(); localStorage.setItem('motorkv4:auto', JSON.stringify(d.a)); localStorage.setItem('motorkv:pranchetas', JSON.stringify({ cur: 1, bg: '', list: [{ id: 'aa11', kind: 'comp', name: 'Uma', data: d.b }, { id: 'bb22', kind: 'prancheta', name: 'Dois', data: null }] })); window.__ev(`TEMP=true;STORE.db.close();0`); const r = indexedDB.deleteDatabase('loopy'); r.onsuccess = r.onerror = r.onblocked = () => ok(); }), { a: L('aberta'), b: L('outra') });
+  await o.recarregar();
+  igual(await o.E(`[BOARDS.list.map(b=>b.name),BOARDS.cur,state.layers[0].name,BOARDS.list[0].data.layers[0].name]`), [['Uma', 'Dois'], 1, 'aberta', 'outra']);
+});
+teste('004 trocar de prancheta e recarregar em seguida mantém as duas', async (o) => {
+  await limpa(o); await o.E(NOVA('B')); await o.E(`(()=>{state.layers=[mkLayer('conteúdo')];state.layers[0].els.push(mkEl('elipse',5,5,99,99));dirty(true);switchBoard(BOARDS.list.findIndex(isPr))})()`);
+  await o.recarregar();
+  igual(await o.E(`[BOARDS.list[BOARDS.cur].name,state.layers[0].els.length,BOARDS.list.find(b=>b.name==='B').data.layers[0].els[0].w]`), ['Prancheta 1', 1, 99]);
+});
+teste('004 mudança feita logo antes de fechar não se perde', async (o) => {
+  await limpa(o); await espera(700); await o.E(`state.layers[0].els[0].x=77;dirty(true);0`); await o.recarregar(); igual(await o.E(`state.layers[0].els[0].x`), 77);
+});
+teste('005 mover para outra prancheta e desfazer deixa só na origem', async (o) => {
+  const id = await limpa(o); await o.E(NOVA('B')); await o.E(`switchBoard(BOARDS.list.findIndex(isPr))`);
+  const conta = `BOARDS.list.map((b,i)=>(i===BOARDS.cur?serial():b.data).layers.flatMap(L=>L.els).filter(e=>e.id==='${id}').length)`;
+  const antes = await o.E(conta);
+  await o.E(`(()=>{const f=findEl('${id}');f.e.k={x:[{t:0,v:100,e:'linear'},{t:4,v:200,e:'linear'}]};f.e.x=1240+100;sel=['${id}'];checkTransfer()})()`);
+  igual((await o.E(conta)).reduce((a, b) => a + b), 1, 'cópias depois de mover');
+  igual(await o.E(`BOARDS.list.find(b=>b.name==='B').data.layers.flatMap(L=>L.els)[0].k.x.map(k=>k.v)`), [-1140, -1040], 'chaves deslocadas junto');
+  await o.E(`undo()`); igual(await o.E(conta), antes, 'depois de desfazer');
+  await o.E(`redo()`); igual((await o.E(conta)).reduce((a, b) => a + b), 1, 'depois de refazer');
+});
+teste('005 trocar de prancheta com o tempo parado desenha a que abriu', async (o) => {
+  await limpa(o); await o.E(NOVA('B')); await espera(300); await o.E(`switchBoard(BOARDS.list.findIndex(isPr))`); await espera(400);
+  igual(await o.E(`state.playing`), false); certo(await o.E(`(()=>{const c=document.createElement('canvas');c.width=c.height=40;const g=c.getContext('2d');renderBlit=0;g.drawImage(glc,0,0,40,40);const d=(x,y)=>[...g.getImageData(x,y,1,1).data].slice(0,3).join();return d(9,7)!==d(30,30)&&!needs})()`.replace('renderBlit=0;', '')), 'canvas vazio');
+});
+teste('005 trocar de prancheta não apaga o desfazer', async (o) => {
+  await limpa(o); await o.E(NOVA('B')); await o.E(`switchBoard(BOARDS.list.findIndex(isPr))`); await o.E(`state.layers[0].els[0].x=500;dirty(true);commitNow()`);
+  await o.E(`switchBoard(BOARDS.list.findIndex(b=>b.name==='B'))`); await o.E(`undo()`);
+  igual(await o.E(`[BOARDS.list[BOARDS.cur].name,state.layers[0].els[0].x]`), ['Prancheta 1', 100], 'desfez no lugar certo');
+});
+teste('006 abrir projeto guarda o anterior e Ctrl+Z volta', async (o) => {
+  await limpa(o); const n = await o.E(`STORE.hist.length`); const arq = await o.E(`(()=>{const d=projectData();d.boards.list.forEach(b=>b.data.layers=[]);d.layers=[];return JSON.stringify(d)})()`);
+  await o.p.evaluate((t) => window.__ev(`openText`)({ name: 'x', text: t }), arq); await o.E(`histBusy`);
+  igual(await o.E(`state.layers.length`), 0); igual(await o.E(`STORE.hist.length`), n + 1, 'versões guardadas');
+  await o.E(`undo()`); igual(await o.E(`state.layers[0].els.length`), 1, 'Ctrl+Z');
+});
+teste('006 arquivo ruim não mexe no projeto aberto', async (o) => {
+  await limpa(o); await o.p.evaluate(() => window.__ev(`openText`)({ name: 'x', text: '{"a":1}' })); igual(await o.E(`state.layers[0].els.length`), 1);
+});
+teste('007 imagem fica ao trocar, recarregar, desfazer e no arquivo', async (o) => {
+  await limpa(o);
+  await o.E(`(()=>{const L=mkLayer('gerador',{gen:'imagem'});state.layers.push(L);state.active=L.id;afterStructural();dirty(true);commitNow();showPanel('camada')})()`);
+  await o.p.locator('#pn-camada input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') });
+  await o.p.waitForFunction(() => window.__ev('!!imgOf(state.layers[1])'));
+  const tem = async (m) => { await o.p.waitForFunction(() => window.__ev(`!!imgOf(state.layers.find(L=>L.p.gen==='imagem'&&L.kind==='gerador'))`), null, { timeout: 5000 }).catch(() => { throw new Error('imagem sumiu: ' + m); }); };
+  await o.E(`switchBoard(BOARDS.list.findIndex(b=>!isPr(b)))`); await o.E(`switchBoard(BOARDS.list.findIndex(isPr))`); await tem('troca');
+  await o.E(`state.seed=9;dirty();commitNow();undo()`); await tem('desfazer'); await o.recarregar(); await tem('recarregar');
+  const arq = await o.E(`projectFile().then(JSON.stringify)`); await o.E(`(async()=>{const id=state.layers.find(L=>L.p.img).p.img;IMGB.clear();IMGS.clear();await kvPut({['img:'+id]:undefined})})()`);
+  await o.p.evaluate((t) => window.__ev(`openText`)({ name: 'x', text: t }), arq); await tem('arquivo');
+});
+teste('008 Ctrl+Alt+D e Ctrl+Alt+Y sem abrir o seletor de fontes', async (o) => {
+  await limpa(o); const d = await o.E(`DARK`); await o.p.keyboard.press('Control+Alt+KeyD'); igual(await o.E(`[DARK,state.layers[0].els.length]`), [!d, 1]);
+  await o.p.keyboard.press('Control+Alt+KeyY'); igual(await o.E(`state.layers[0].els.filter(e=>e.type==='nulo').length`), 1);
+});
+teste('008 Ctrl+Z e Espaço funcionam depois de mexer num slider ou botão', async (o) => {
+  await limpa(o); await o.E(`showPanel('camada')`); const r = o.p.locator('#pn-camada input[type=range]').first(); await r.focus(); await o.p.keyboard.press('ArrowRight'); await espera(500);
+  const i = await o.E(`HIST.i`); await o.p.keyboard.press('Control+z'); igual(await o.E(`HIST.i`), i - 1, 'desfazer');
+  await o.p.keyboard.press('Space'); igual(await o.E(`state.playing`), true, 'Espaço no slider');
+  await o.p.click('#play'); igual(await o.E(`state.playing`), false); await o.p.keyboard.press('Space'); igual(await o.E(`state.playing`), true, 'Espaço depois de clicar em Tocar');
+});
+teste('009 MP4 de A3 começa num tamanho que o formato aceita', async (o) => {
+  await o.E(`setDoc(DOCS['A3 · 297×420 mm'],'A3 · 297×420 mm')`);
+  const r = await o.E(`[mp4Fits(expScale('mp4')),dims(expScale('mp4')),expScale('png')===docPx()[0]/1080]`); certo(r[0], 'não cabe'); certo(r[1][0] >= 1080, 'pequeno demais'); certo(r[2], 'PNG deixou de usar o tamanho do documento');
+});
+teste('009 GIF de 30 qps não acelera e sai sem internet', async (o) => {
+  await limpa(o); await o.E(`state.loop=1;0`); await o.E(`showPanel('exportar')`);
+  const f = await baixar(o, () => o.E(`qRun=true;exportGIF({fmt:'gif',scale:.05,fps:30,loops:1},document.createElement('button'),Object.assign(document.createElement('div'),{innerHTML:'<i></i>'})).finally(()=>{qRun=false})`));
+  let cs = 0, n = 0; for (let i = 0; i < f.b.length - 7; i++) if (f.b[i] === 0x21 && f.b[i + 1] === 0xf9 && f.b[i + 2] === 4 && f.b[i + 7] === 0) { cs += f.b.readUInt16LE(i + 4); n++; }
+  igual([n, cs], [30, 100], 'quadros e centésimos');
+});
+teste('009 WebM sai sem internet', async (o) => {
+  await limpa(o); await o.E(`state.loop=1;0`);
+  const f = await baixar(o, () => o.E(`qRun=true;exportCodec({fmt:'webm',scale:.25,fps:12,loops:1},document.createElement('button'),Object.assign(document.createElement('div'),{innerHTML:'<i></i>'})).finally(()=>{qRun=false})`));
+  certo(f.b.length > 500 && f.b.readUInt32BE(0) === 0x1a45dfa3, 'não é WebM');
+});
+teste('009 fila marca falhou quando falha e pronto quando sai', async (o) => {
+  await limpa(o); await o.E(`EXPO.fmt='gif';EXPO.scale=.05;state.loop=1;queueAdd();EXPO.fmt='png';queueAdd();window.GifEnc={GIFEncoder(){return{}},quantize(){throw new Error('teste')}};0`);
+  const h0 = await o.E(`HIST.stack.length`), f = await baixar(o, () => o.E(`queueRun()`)); certo(/\.png$/.test(f.nome), f.nome); await o.p.waitForFunction(() => !window.__ev('qRun'));
+  igual(await o.E(`QUEUE.map(q=>q.st)`), ['falhou', 'pronto']); await espera(500); igual(await o.E(`HIST.stack.length`), h0, 'a fila criou passos no desfazer');
+});
+teste('009 SVG leva máscara, máscara invertida e recorte', async (o) => {
+  await limpa(o);
+  const px = await o.E(`(async()=>{const M=state.layers[0];M.on=false;const A=mkLayer('conteúdo');A.els.push(mkEl('retângulo',0,0,1080,1350,{cor:'2'}));A.p.mask=M.id;A.off={};state.layers.push(A);state.guides=false;
+    const conta=async()=>{const{svg}=svgString({paper:false}),im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();const c=document.createElement('canvas');c.width=108;c.height=135;const g=c.getContext('2d');g.drawImage(im,0,0,108,135);const a=(x,y)=>g.getImageData(x,y,1,1).data[3]>128;return[a(25,25),a(80,100)]};
+    const pos=await conta();A.p.maskInv=true;const neg=await conta();A.p.mask='';A.p.maskInv=false;A.p.clip=true;M.on=true;const cl=await conta();return[pos,neg,cl]})()`);
+  igual(px.slice(0, 2), [[true, false], [false, true]], 'máscara e invertida'); igual(px[2], [true, false], 'recorte');
+});
+teste('010 prévia leve continua leve enquanto toca', async (o) => {
+  await limpa(o); await o.E(`state.quality=1;PVW.lite=true;setPlaying(true);0`); await espera(600); igual(await o.E(`W`), 540, 'tocando'); await o.E(`setPlaying(false)`); await espera(300); igual(await o.E(`W`), 1080, 'pausado');
+});
+teste('010 arrastar elemento com chaves tocando pausa e guarda', async (o) => {
+  const id = await limpa(o); await o.E(`(()=>{const e=findEl('${id}').e;e.k={x:[{t:0,v:100,e:'linear'},{t:8,v:110,e:'linear'}]};state.snap=false;setTool('sel');setPlaying(true)})()`); await espera(200);
+  const q = await o.E(`(()=>{const r=ws.getBoundingClientRect();return[r.left+view.x+250*view.z,r.top+view.y+250*view.z,view.z]})()`);
+  await o.p.mouse.move(q[0], q[1]); await o.p.mouse.down(); await o.p.mouse.move(q[0] + 20, q[1]); await o.p.mouse.move(q[0] + 60, q[1], { steps: 4 }); await o.p.mouse.up(); await espera(600);
+  const r = await o.E(`[state.playing,findEl('${id}').e.x]`); igual(r[0], false, 'pausou'); certo(r[1] > 100 + 30 / q[2], 'voltou para ' + r[1]);
+});
+teste('010 excluir composição usada avisa onde, tira a referência e desfaz', async (o) => {
+  await o.E(`switchBoard(BOARDS.list.findIndex(b=>!isPr(b)))`); await o.E(`deleteBoard()`);
+  certo(/Prancheta 1/.test(await o.p.textContent('.ask')), 'não disse onde'); await o.p.click('.ask [data-y]');
+  const refs = `BOARDS.list.flatMap((b,i)=>(i===BOARDS.cur?serial():b.data).layers.flatMap(L=>L.els)).filter(e=>e.type==='comp').length`;
+  igual(await o.E(`[BOARDS.list.length,${refs}]`), [1, 0]); await o.E(`undo()`); igual(await o.E(`[BOARDS.list.length,${refs}]`), [2, 1], 'desfeito');
+});
+teste('011 textos com 11 px ou mais e Exportar à vista', async (o) => {
+  await o.E(`showPanel('exportar')`); await espera(200);
+  const r = await o.p.evaluate(() => { const ruins = new Set(); for (const e of document.querySelectorAll('.app *')) { if (!e.offsetParent || e.closest('svg')) continue; if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 11) ruins.add(e.className || e.tagName); }
+    const b = document.querySelector('#pn-exportar [data-go]').getBoundingClientRect(), w = document.querySelector('#pn-exportar').closest('.wb').getBoundingClientRect(); return { ruins: [...ruins], vis: b.top >= w.top && b.bottom <= w.bottom + 1 }; });
+  igual(r.ruins, [], 'textos pequenos'); certo(r.vis, 'botão Exportar fora da vista');
+});
+teste('011 a página não estoura a largura no celular', async (o) => { const r = await o.p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); certo(r[0] <= r[1], r.join(' > ')); });
+testes[testes.length - 1].opt = { vp: { width: 390, height: 844 } };
+
+teste('009 MP4 sai sem internet, com os quadros certos', async (o) => {
+  await limpa(o); await o.E(`state.loop=1;0`);
+  if (!(await o.E(`(async()=>{for(const c of['avc1.640028','avc1.42003e'])if((await VideoEncoder.isConfigSupported({codec:c,width:270,height:338,bitrate:14e6,framerate:12})).supported)return true;return false})()`))) { console.log('  (este navegador não codifica H.264: só confere a biblioteca)'); certo(await o.E(`typeof Mp4Muxer.Muxer==='function'`)); return; }
+  const f = await baixar(o, () => o.E(`qRun=true;exportCodec({fmt:'mp4',scale:.25,fps:12,loops:1},document.createElement('button'),Object.assign(document.createElement('div'),{innerHTML:'<i></i>'})).finally(()=>{qRun=false})`));
+  igual(f.b.subarray(4, 8).toString(), 'ftyp'); const i = f.b.indexOf('stsz'); igual(f.b.readUInt32BE(i + 12), 12, 'quadros');
+});
+for (const a of ['exemplo-v6.json', 'exemplo-v7.motorkv.json']) teste('012 projeto antigo abre: ' + a, async (o) => {
+  const t = fs.readFileSync(path.join(path.dirname(MOTOR), 'amostras', a), 'utf8'), n = JSON.parse(t).layers.length;
+  await o.p.evaluate((t) => window.__ev(`openText`)({ name: 'x', text: t }), t); igual(await o.E(`BOARDS.list.map((b,i)=>(i===BOARDS.cur?serial():b.data).layers.length)`), [1, n]);
+});
+teste('012 todos os painéis e menus abrem sem erro', async (o) => {
+  const erros = []; o.p.on('console', (m) => m.type() === 'error' && !/Failed to load/.test(m.text()) && erros.push(m.text()));
+  for (const k of await o.E(`Object.keys(PANELS)`)) { await o.E(`showPanel('${k}')`); await espera(60); certo(await o.E(`PANELS['${k}'].el.childElementCount>0`), 'painel vazio: ' + k); }
+  for (let i = 0; i < await o.E(`MENUS().length`); i++) { await o.E(`openMenu(${i})`); certo((await o.p.locator('.mdrop button').count()) > 2, 'menu ' + i); } await o.E(`openMenu(-1)`);
+  await o.E(`histDialog()`); await o.p.waitForSelector('.over [role=dialog]'); igual(erros, []);
+});
+
+(async () => {
+  const filtros = process.argv.slice(2), lista = testes.filter((t) => !filtros.length || filtros.some((f) => t.nome.startsWith(f)));
+  const srv = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(q.url === '/' ? pagina : ''); }).listen(0);
+  await new Promise((r) => srv.once('listening', r)); url = `http://localhost:${srv.address().port}/`;
+  browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  let falhas = 0;
+  for (const t of lista) {
+    const t0 = Date.now(); let o;
+    try { o = await abrir(t.opt); await Promise.race([t.f(o), espera(60000).then(() => { throw new Error('passou de 60 s'); })]); if (o.erros.length) throw new Error('erro na página: ' + o.erros[0]); console.log(`✓ ${t.nome} (${((Date.now() - t0) / 1000).toFixed(1)} s)`); }
+    catch (e) { falhas++; console.log(`✗ ${t.nome}\n    ${e.message.split('\n')[0]}`); }
+    if (o) await o.fechar();
+  }
+  await browser.close(); srv.close();
+  console.log(falhas ? `\n${falhas} de ${lista.length} falharam` : `\n${lista.length} testes passaram`); process.exit(falhas ? 1 : 0);
+})();

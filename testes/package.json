@@ -1,0 +1,7 @@
+{
+  "name": "loopy-testes",
+  "private": true,
+  "description": "Testes do Loopy no navegador. Um comando: npm test",
+  "scripts": { "test": "node rodar.js" },
+  "devDependencies": { "playwright": "^1.56.0" }
+}

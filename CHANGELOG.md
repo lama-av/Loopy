@@ -3,6 +3,25 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.8.0 — v13.2 (26/12/2026)
+### Corrigido
+- Vídeo, sequência, GIF, SVG em sequência e Lottie saem com as chaves animando.
+- Ctrl+S grava um arquivo de verdade (no navegador baixa; no app grava sempre no mesmo arquivo, com "Salvar como…").
+- Projeto, histórico e imagens guardados no banco do navegador, num registro só, com aviso se faltar espaço (ADR-009).
+- Trocar de prancheta e fechar em seguida não perde mais nada.
+- Desfazer vale para o projeto inteiro: mover entre pranchetas, criar, excluir, renomear, reordenar e abrir projeto.
+- Abrir outro projeto guarda antes uma versão do atual; arquivo com defeito não mexe no que está aberto.
+- Imagens ficam no projeto e vão dentro do `.motorkv.json`.
+- Atalhos Ctrl+Alt+D e Ctrl+Alt+Y; Ctrl+Z e Espaço funcionam depois de mexer em sliders e botões.
+- MP4 limitado ao tamanho que o formato aceita; GIF de 30 quadros por segundo na velocidade certa; ProRes convertido e etiquetado em Rec. 709; fila mostra "falhou" quando falha; SVG com máscara e recorte.
+- Prévia leve; elemento com chaves arrastado enquanto toca; exclusão de composição em uso avisa onde ela aparece.
+### Mudou
+- MP4, WebM e GIF funcionam sem internet (bibliotecas dentro do arquivo, ADR-010).
+- Exportar vem primeiro no painel, com o botão sempre à vista; textos de 11 px ou mais; contraste maior; nomes inteiros na faixa de painéis; painel Cartaz agora se chama Documento; duração só na linha do tempo; um balão de novidade por vez; celular sem estourar a largura.
+### Novo
+- Ver todas as pranchetas (Ctrl+Alt+0). Renomear prancheta com clique duplo no nome. Fila do app pergunta a pasta uma vez só.
+- Testes automáticos em `testes/` (`npm test`).
+
 ## 0.7.3 — v13.1.2 (19/12/2026)
 - App abre o projeto clicado duas vezes no Windows.
 
