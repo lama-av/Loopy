@@ -36,7 +36,7 @@ Ponte entre as conversas:
 
 ## Fila
 
-> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. v16 (#015) e v17 (#016) feitas. Próximo: v18, conforme `docs/04-versionamento.md`.
+> **Estado (26/12/2026):** v13.2 feita (#001 a #012, em **Feitos**). v14 (#013) e v15 (#014) feitas. v16 (#015) e v17 (#016) e v18 (#017) feitas. Próximo: v19, conforme `docs/04-versionamento.md`.
 > A marca Pico está fora do plano por enquanto (decisão do Lama, 25/12).
 
 _(nenhum)_
@@ -46,6 +46,16 @@ _(nenhum)_
 _(nenhuma)_
 
 ## Feitos
+
+### #017 — Revisão de uso
+- **Status:** Feito (v18, 26/12/2026) · **Prioridade:** P1
+- **Versão alvo:** v18
+- **Origem:** plano até a v20 e lista "Onde dá para melhorar"
+- **O que fazer:** percorrer o caminho completo, listar os atalhos, fechar o loop das simulações, levar mais efeitos ao SVG.
+- **Pronto quando:**
+  - [x] a emenda do loop não passa do passo normal entre dois quadros
+  - [x] o SVG dos três efeitos bate com a tela
+- **Resposta:** `simKeep` e `simBlend` guardam e fundem os quadros por camada; `layerMat`, `repTiles` e `svgFx` montam o SVG; `KEYS` é a lista de atalhos (atalho novo entra lá).
 
 ### #016 — Conferir cada ferramenta e juntar a v13.2 do PC
 - **Status:** Feito (v17, 26/12/2026) · **Prioridade:** P1

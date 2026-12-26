@@ -11,6 +11,8 @@ for(const b of BLENDS)await cmp('blend '+b,[C([R({cor:'3'},'elipse')]),C([(()=>{
 await cmp('tinta',[C([R()],{tmodo:'tinta',ink:4})]);await cmp('mapa',[C([R()],{tmodo:'mapa de cores',mapa:['1','5']})]);await cmp('opac camada',[C([R()],{opac:.4})]);
 await cmp('clip',[C([R({},'elipse')]),C([(()=>{const e=R({cor:'3'});e.x=400;return e})()],{clip:true})]);
 {const m=C([R({},'elipse')]);const t=C([(()=>{const e=R({cor:'3'});e.x=400;return e})()]);t.p.mask=m.id;await cmp('mask',[m,t]);t.p.maskInv=true;await cmp('mask inv',[m,t])}
+for(const t of [{dzoom:.6},{skx:.4,sky:.2,drot:40,dzoom:.8},{drotv:1},{sim:'espelho Y'},{sim:'quatro'},{sim:'caleidoscópio',lados:5,drot:20},{repetir:2,drot:25,dzoom:.7},{repetir:3,sim:'quatro',drot:15}])await cmp(JSON.stringify(t),[C([R({arred:.3},'retângulo',{x:600,y:250})],t)]);
+{const m=C([R()],{drot:30,repetir:2});m.on=false;const t=C([mkEl('retângulo',0,0,1080,1350,{cor:'3'})]);t.p.mask=m.id;await cmp('máscara transformada',[m,t])}
 await cmp('transformar',[C([R()],{dzoom:1.5,drot:30})]);await cmp('desfoque',[C([R()],{blur:20})]);await cmp('simetria',[C([R()],{sim:'espelho X'})]);await cmp('retícula',[C([R()],{ret:'pontos',celula:30})]);await cmp('repetir',[C([R()],{repetir:3})]);await cmp('inverter',[C([R()],{inverter:true})]);
 await cmp('contorno gradiente',[C([R({preencher:'nenhum',contorno:20,corContorno:'2'})])]);
 for(const m of Object.keys(GMODS))if(m!=='emoji'&&m!=='ascii')await cmp('grade '+m,[C([R({cor:'3'},'elipse')]),C([mkEl('grade',100,100,880,1100,{cor:'4',gCols:20,gMod:m})])]);

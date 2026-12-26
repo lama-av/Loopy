@@ -197,7 +197,7 @@ for (const a of ['exemplo-v6.json', 'exemplo-v7.motorkv.json']) teste('012 proje
 teste('012 todos os painéis e menus abrem sem erro', async (o) => {
   const erros = []; o.p.on('console', (m) => m.type() === 'error' && !/Failed to load/.test(m.text()) && erros.push(m.text()));
   for (const k of await o.E(`Object.keys(PANELS)`)) { await o.E(`showPanel('${k}')`); await espera(60); certo(await o.E(`PANELS['${k}'].el.childElementCount>0`), 'painel vazio: ' + k); }
-  for (let i = 0; i < await o.E(`MENUS().length`); i++) { await o.E(`openMenu(${i})`); certo((await o.p.locator('.mdrop button').count()) > 2, 'menu ' + i); } await o.E(`openMenu(-1)`);
+  for (let i = 0; i < await o.E(`MENUS().length`); i++) { await o.E(`openMenu(${i})`); certo((await o.p.locator('.mdrop button').count()) > 1, 'menu ' + i); } await o.E(`openMenu(-1)`);
   await o.E(`histDialog()`); await o.p.waitForSelector('.over [role=dialog]'); igual(erros, []);
 });
 
@@ -338,6 +338,26 @@ teste('016 exportar partículas duas vezes dá os mesmos quadros', async (o) => 
 teste('016 título mostra o arquivo e • quando falta salvar', async (o) => {
   await limpa(o); igual(await o.p.title(), 'Loopy'); await baixar(o, () => o.p.keyboard.press('Control+s')); await o.p.waitForFunction(() => /· Loopy$/.test(document.title)); certo(!(await o.p.title()).startsWith('•'), 'não mudou nada');
   await o.E('state.layers[0].els[0].x=444;dirty(true);commitNow()'); certo((await o.p.title()).startsWith('• '), await o.p.title()); await o.E('undo()'); certo(!(await o.p.title()).startsWith('•'), 'desfez até o salvo');
+});
+
+teste('017 partículas e reação-difusão repetem sem corte', async (o) => {
+  await limpa(o); const r = await o.E(`(async()=>{const c=document.createElement('canvas');c.width=160;c.height=200;const g=c.getContext('2d',{willReadFrequently:true}),dif=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s},out=[];
+    for(const gen of['partículas','reação-difusão']){state.layers=[mkLayer('gerador',{gen})];state.active=state.layers[0].id;state.loop=1;state.grao=0;afterStructural();const F=[];await runFrames(.25,20,1,async()=>{g.drawImage(glc,0,0,160,200);F.push(g.getImageData(0,0,160,200).data)},${NADA});const p=F.slice(1).map((f,i)=>dif(F[i],f));out.push([gen,dif(F.at(-1),F[0])<=Math.max(...p)*1.3&&Math.min(...p)>0,!state.layers[0]._xf])}return out})()`);
+  igual(r, [['partículas', true, true], ['reação-difusão', true, true]]);
+});
+teste('017 lista de atalhos abre com ? e fecha com Esc', async (o) => {
+  await limpa(o); await o.p.keyboard.press('Shift+?'); certo(await o.p.locator('.keysd').isVisible(), 'não abriu'); await o.p.keyboard.press('Delete'); await o.p.keyboard.press('Escape'); igual(await o.p.locator('.keysd').count(), 0); igual(await o.E('state.layers[0].els.length'), 1, 'o atalho agiu por trás');
+  await o.E('histDialog()'); certo(await o.p.locator('.histd').evaluate((x) => getComputedStyle(x).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(x).position !== 'fixed'), 'histórico sem cartão');
+});
+teste('017 todos os itens de menu rodam sem erro', async (o) => {
+  await limpa(o); const n = await o.E('MENUS().map(m=>m.it.length)'); let k = 0;
+  for (let i = 0; i < n.length; i++) for (let j = 0; j < n[i]; j++) { const t = await o.E(`(()=>{const x=MENUS()[${i}]?.it[${j}];if(!x||x==='-'||x.dis)return'';x.f();return x.t})()`); if (!t) continue; k++; await espera(25); if (o.erros.length) throw new Error(t + ': ' + o.erros[0]); await o.E(`document.querySelectorAll('.over,.ncomp').forEach(x=>x.remove());setPlaying(false);0`); }
+  certo(k > 45, 'poucos itens: ' + k);
+});
+teste('017 todo controle visível tem nome', async (o) => {
+  await limpa(o); const ruins = [];
+  for (const k of await o.E('Object.keys(PANELS)')) { await o.E(`showPanel('${k}')`); await espera(40); ruins.push(...await o.p.evaluate(() => [...document.querySelectorAll('button,input,select,textarea,[role=button],a[href]')].filter((x) => x.offsetParent && !((x.getAttribute('aria-label') || x.title || x.textContent || x.placeholder || '').trim() && x.tagName !== 'SELECT' || x.getAttribute('aria-label') || x.title || [...(x.labels || [])].some((l) => l.textContent.trim()))).map((x) => x.outerHTML.slice(0, 90)))); }
+  igual([...new Set(ruins)], []);
 });
 
 (async () => {

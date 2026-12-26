@@ -3,6 +3,16 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 `MAIOR.MENOR.CORREÇÃO` (regras em [docs/04-versionamento.md](docs/04-versionamento.md)).
 
+## 0.13.0 — v18 (26/12/2026)
+### Novo
+- Lista de atalhos: menu Ajuda ou a tecla `?`.
+- Vídeos com partículas e reação-difusão repetem sem corte: os últimos quadros se fundem com os primeiros.
+- Transformar, Repetir e Simetria saem no SVG como curvas. No Lottie, só Transformar.
+### Mudou
+- "Mostrar ou esconder novidades" foi de Preferências para Ajuda. A Fila ganhou ícone próprio.
+### Corrigido
+- O Histórico de versões abria sem o cartão de fundo, com o texto solto sobre a tela.
+
 ## 0.12.0 — v17 (26/12/2026)
 Todos os controles foram conferidos um por um: mudam a imagem, fecham o loop e se repetem iguais.
 ### Novo

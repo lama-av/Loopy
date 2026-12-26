@@ -1,4 +1,4 @@
-# Loopy como app (v17)
+# Loopy como app (v18)
 
 O mesmo Loopy do navegador, rodando como programa no computador. As diferenças: o projeto é salvo **direto no arquivo**, e existe a exportação **ProRes (.mov)**, feita pelo FFmpeg instalado na máquina.
 

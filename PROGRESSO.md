@@ -1,6 +1,14 @@
 # PROGRESSO — registro do projeto DESIGN SYSTEM (PICO)
 
 
+## v18 (26/12/2026)
+- **Feito:** caminho completo do projeto novo à exportação, lista de atalhos, loop das simulações e SVG com Transformar, Repetir e Simetria (#017).
+- **Decisão:** as simulações só fecham o loop na exportação. Na tela elas continuam correndo soltas.
+- **Correção da entrada da v17:** faltava mais uma coisa da v13.2 do PC, o cartão de fundo do Histórico. Entrou agora.
+- **Testado:** 63 testes no Chromium, inclusive todos os itens de menu e o nome de cada controle visível.
+- **Não testado:** partículas dentro de uma composição aninhada ainda não fecham o loop.
+- **Próximo passo:** v19, que depende de testar no Windows, no Safari, no Firefox e numa placa de vídeo real.
+
 ## v17 (26/12/2026)
 - **Feito:** auditoria de todos os controles (`testes/auditoria/`), correção do que ela achou e junção com a v13.2 do PC (#016).
 - **v13.2 do PC:** outra sessão fez uma v13.2 direto na pasta LOOPY, fora do GitHub. Comparada com esta linha, só faltavam o título com • e a última pasta usada, que entraram agora. Cópia guardada em `motor-kv/versoes/motor-kv-v13.2-pc.html`. **Antes de atualizar a pasta do PC, guardar uma cópia dela**, porque os documentos e testes de lá só existem lá.

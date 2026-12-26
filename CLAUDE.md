@@ -21,7 +21,7 @@ ou traduza o jargão.
 ## Família de projetos (pastas irmãs em `E:\CODE\AI PROJECTS`)
 
 - **Motor KV** — motion procedural e cartazes generativos. Código em `motor-kv/index.html` (fonte da verdade),
-  versão atual **v17** (também como app local em `app/`). O artefato do claude.ai (link em `docs/01-contexto.md`) é republicado a partir desse
+  versão atual **v18** (também como app local em `app/`). O artefato do claude.ai (link em `docs/01-contexto.md`) é republicado a partir desse
   arquivo, nunca editado à parte (ADR-002). Versões antigas em `motor-kv/versoes/`.
 - **GRÃO** — caderno de animação riso para tablet (`lama-av/Grao`).
 - **SINAL** — dithering + tipografia variável (pasta `SINAL`). Já é "da Pico".
